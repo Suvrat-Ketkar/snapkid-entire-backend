@@ -1,0 +1,30 @@
+"""Student model for database operations."""
+
+from datetime import datetime
+from typing import List, Optional
+from uuid import UUID
+
+from sqlmodel import SQLModel, Field, Relationship
+
+from .base import BaseTable
+
+
+class Student(BaseTable, table=True):
+    """Student model representing preschool children."""
+    
+    __tablename__ = "student"
+    
+    name: str = Field(max_length=255, index=True)
+    date_of_birth: datetime = Field(index=True)
+    parent_phone: str = Field(max_length=20, index=True)
+    parent_email: Optional[str] = Field(None, max_length=255)
+    emergency_contact_name: Optional[str] = Field(None, max_length=255)
+    emergency_contact_phone: Optional[str] = Field(None, max_length=20)
+    medical_notes: Optional[str] = Field(None, max_length=1000)
+    
+    # Foreign Keys
+    branch_id: UUID = Field(foreign_key="branch.id", index=True)
+    
+    # Relationships
+    branch: Optional["Branch"] = Relationship(back_populates="students")  # type: ignore
+    media: List["Media"] = Relationship(back_populates="student")  # type: ignore
