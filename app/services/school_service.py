@@ -60,13 +60,13 @@ class SchoolService:
         """Create auto-generated owner account for a school."""
         try:
             # Generate a temporary unique phone number
-            temp_phone = self._generate_temp_phone(str(school.id)[:8])
+            #temp_phone = self._generate_temp_phone(str(school.id)[:8])
             
             # Create owner user
             user_service = UserService(self.session)
             owner = await user_service.create_user(
                 name=f"{school.name} Owner",
-                phone=temp_phone,
+                phone=school.phone,
                 role=UserRole.OWNER,
                 school_id=school.id,
                 email=school.owner_email
@@ -77,7 +77,7 @@ class SchoolService:
                 # This would integrate with an email service
                 print(f"✅ Auto-generated Owner account for {school.name}")
                 print(f"   Email: {school.owner_email}")
-                print(f"   Temp Phone: {temp_phone}")
+                print(f"   Temp Phone: {school.phone}")
                 print(f"   Note: Owner should update their phone number after first login")
             
             return owner
