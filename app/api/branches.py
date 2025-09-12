@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_session
 from app.core.dependencies import get_current_user
 from app.core.permissions import PermissionChecker, EntityType, Action
+from app.core.validation_helpers import ValidationHelper
 from app.services.branch_service import BranchService
 from app.services.school_service import SchoolService
 from app.models.user import UserRole
@@ -34,17 +35,25 @@ async def create_branch(
     """
     Create a new branch.
     
-    **Requires:** Owner role
-    - **name**: Branch name (2-255 chars)
-    - **address**: Branch address (5-500 chars)  
-    - **phone**: Optional branch phone number (10-20 chars)
-    - **email**: Optional branch email
-    - **school_id**: ID of the school this branch belongs to
-    """
-    user_role = UserRole(current_user["role"])
+    **Permissions:**
+    - **GLOBAL_ADMIN**: Can create branches for any school
+    - **OWNER**: Can only create branches for their own school
     
-    # Check permissions - only Owner can create branches
-    PermissionChecker.check_permission(user_role, EntityType.BRANCH, Action.CREATE)
+    **Request Body:**
+    - **name**: Branch name (2-255 chars, unique within school)
+    - **address**: Branch address (5-500 chars)
+    - **phone**: Branch phone number (10-20 chars) - optional
+    - **email**: Branch email address - optional
+    - **school_id**: ID of the school this branch belongs to (required)
+    
+    **Access Control:**
+    - OWNER users can only create branches within their assigned school
+    - School existence is validated before branch creation
+    """
+    # Check permissions and get user context
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.BRANCH, Action.CREATE
+    )
     
     # Verify school exists and user has access to it
     school_service = SchoolService(session)
@@ -55,6 +64,11 @@ async def create_branch(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="School not found"
         )
+    
+    # Validate OWNER can only create branches in their own school
+    await ValidationHelper.validate_owner_school_access_for_entity(
+        user_context, current_user, session, branch_data.school_id, "branch"
+    )
     
     # Create branch
     branch_service = BranchService(session)
@@ -84,30 +98,62 @@ async def list_branches(
     List branches with pagination.
     
     **Permissions:**
-    - **Owner**: Can see all branches
-    - **Admin**: Can see all branches
-    - **Teacher/Parent**: Can see only their own branch
+    - **GLOBAL_ADMIN**: Can see all branches in the system
+    - **OWNER**: Can see all branches within their school (filtered automatically)
+    - **BRANCH_ADMIN**: Can see only their assigned branches
+    - **TEACHER/PARENT**: Can see only their assigned branch
+    
+    **Query Parameters:**
+    - **page**: Page number (default: 1)
+    - **page_size**: Items per page (1-100, default: 20)
+    - **search**: Search term for branch names
+    - **school_id**: Filter by school ID (optional)
+    
+    **Access Control:**
+    - Users see branches based on their role and assignments
+    - BRANCH_ADMIN with no assignments will see empty results
     """
-    user_role = UserRole(current_user["role"])
-    user_branch_id = current_user.get("branch_id")
+    # Check permissions and get user context
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.BRANCH, Action.LIST
+    )
     
-    # Check permissions
-    PermissionChecker.check_permission(user_role, EntityType.BRANCH, Action.LIST)
+    # Get branch filtering based on user role
+    branch_ids_filter = await ValidationHelper.get_user_filtered_branch_ids(
+        current_user, session
+    )
     
-    # For branch-level users, restrict to their branch only
+    # Handle empty access case for BRANCH_ADMIN with no assignments
+    if branch_ids_filter is not None and len(branch_ids_filter) == 0:
+        return BranchListResponse(
+            branches=[],
+            total=0,
+            page=page,
+            page_size=page_size,
+            total_pages=0
+        )
+    
+    # Set school filter based on user role
     filtered_school_id = school_id
-    if user_role in [UserRole.BRANCH_ADMIN, UserRole.TEACHER, UserRole.PARENT] and user_branch_id:
-        # Get user's branch to find school_id
+    if user_context["user_role"] == UserRole.BRANCH_ADMIN and branch_ids_filter:
+        # Get school_id from first assigned branch for BRANCH_ADMIN
         branch_service = BranchService(session)
-        user_branch = await branch_service.get_branch_by_id(UUID(user_branch_id))
-        
+        first_branch = await branch_service.get_branch_by_id(branch_ids_filter[0])
+        if first_branch:
+            filtered_school_id = first_branch.school_id
+    elif user_context["user_role"] in [UserRole.TEACHER, UserRole.PARENT] and user_context["user_branch_id"]:
+        # Get school_id from user's branch
+        branch_service = BranchService(session)
+        user_branch = await branch_service.get_branch_by_id(UUID(user_context["user_branch_id"]))
         if user_branch:
             filtered_school_id = user_branch.school_id
     
     # Get branches
     branch_service = BranchService(session)
     params = EntityListParams(page=page, page_size=page_size, search=search)
-    branches, total = await branch_service.get_branches_with_pagination(params, filtered_school_id)
+    branches, total = await branch_service.get_branches_with_pagination(
+        params, filtered_school_id, branch_ids_filter
+    )
     
     # Add student counts to each branch
     branches_with_counts = []
@@ -138,15 +184,22 @@ async def get_branch(
     Get branch by ID.
     
     **Permissions:**
-    - **Owner**: Can view any branch
-    - **Admin**: Can view any branch
-    - **Teacher/Parent**: Can view only their associated branch
-    """
-    user_role = UserRole(current_user["role"])
-    user_branch_id = current_user.get("branch_id")
+    - **GLOBAL_ADMIN**: Can view any branch in the system
+    - **OWNER**: Can view branches within their school only
+    - **BRANCH_ADMIN**: Can view only their assigned branches
+    - **TEACHER/PARENT**: Can view only their assigned branch
     
-    # Check permissions
-    PermissionChecker.check_permission(user_role, EntityType.BRANCH, Action.READ)
+    **Response:**
+    - Returns branch details with student count
+    - Includes: id, name, address, phone, email, school_id
+    
+    **Access Control:**
+    - Branch access is validated based on user's role and assignments
+    """
+    # Check permissions and validate branch access
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.BRANCH, Action.READ
+    )
     
     # Get branch
     branch_service = BranchService(session)
@@ -158,13 +211,10 @@ async def get_branch(
             detail="Branch not found"
         )
     
-    # Additional access check for branch-level users
-    if user_role in [UserRole.BRANCH_ADMIN, UserRole.TEACHER, UserRole.PARENT] and user_branch_id:
-        if UUID(user_branch_id) != branch_id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You can only access your associated branch"
-            )
+    # Validate user can access this branch
+    await ValidationHelper.validate_branch_access_for_role(
+        user_context, branch_id, session
+    )
     
     return branch
 
@@ -179,17 +229,38 @@ async def update_branch(
     """
     Update a branch.
     
-    **Requires:** Owner role
-    - Updates only provided fields
-    - **name**: Branch name (2-255 chars)
-    - **address**: Branch address (5-500 chars)
-    - **phone**: Optional branch phone number (10-20 chars)  
-    - **email**: Optional branch email
-    """
-    user_role = UserRole(current_user["role"])
+    **Permissions:**
+    - **GLOBAL_ADMIN**: Can update any branch
+    - **OWNER**: Can only update branches within their school
     
-    # Check permissions
-    PermissionChecker.check_permission(user_role, EntityType.BRANCH, Action.UPDATE)
+    **Request Body:**
+    - **name**: Branch name (2-255 chars, unique within school) - optional
+    - **address**: Branch address (5-500 chars) - optional
+    - **phone**: Branch phone number (10-20 chars) - optional
+    - **email**: Branch email address - optional
+    
+    **Access Control:**
+    - OWNER users can only update branches in their assigned school
+    - Updates only provided fields (partial updates allowed)
+    """
+    # Check permissions and get user context
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.BRANCH, Action.UPDATE
+    )
+    
+    # Get branch to validate school access for OWNER
+    branch_service = BranchService(session)
+    existing_branch = await branch_service.get_branch_by_id(branch_id)
+    if not existing_branch:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Branch not found"
+        )
+    
+    # Validate OWNER can only update branches in their own school
+    await ValidationHelper.validate_owner_school_access_for_entity(
+        user_context, current_user, session, existing_branch.school_id, "branch"
+    )
     
     # Update branch
     branch_service = BranchService(session)
@@ -215,13 +286,36 @@ async def delete_branch(
     """
     Delete a branch.
     
-    **Requires:** Owner role
-    **Note:** Cannot delete branches that have students
-    """
-    user_role = UserRole(current_user["role"])
+    **Permissions:**
+    - **GLOBAL_ADMIN**: Can delete any branch
+    - **OWNER**: Can only delete branches within their school
     
-    # Check permissions
-    PermissionChecker.check_permission(user_role, EntityType.BRANCH, Action.DELETE)
+    **Business Rules:**
+    - Cannot delete branches that have students
+    - Cannot delete branches that have active users assigned
+    - Must delete all students first before deleting branch
+    
+    **Access Control:**
+    - OWNER users can only delete branches in their assigned school
+    """
+    # Check permissions and get user context
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.BRANCH, Action.DELETE
+    )
+    
+    # Get branch to validate school access for OWNER
+    branch_service = BranchService(session)
+    existing_branch = await branch_service.get_branch_by_id(branch_id)
+    if not existing_branch:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Branch not found"
+        )
+    
+    # Validate OWNER can only delete branches in their own school
+    await ValidationHelper.validate_owner_school_access_for_entity(
+        user_context, current_user, session, existing_branch.school_id, "branch"
+    )
     
     # Delete branch
     branch_service = BranchService(session)
@@ -254,20 +348,33 @@ async def get_branch_students(
     session: AsyncSession = Depends(get_session)
 ):
     """
-    Get all students for a branch.
+    Get all students for a branch with pagination.
     
     **Permissions:**
-    - **Owner**: Can view students for any branch
-    - **Admin**: Can view students for any branch  
-    - **Teacher**: Can view students only for their associated branch
-    - **Parent**: Can view only their own children (filtered automatically)
-    """
-    user_role = UserRole(current_user["role"])
-    user_branch_id = current_user.get("branch_id")
-    user_phone = current_user.get("phone")
+    - **GLOBAL_ADMIN**: Can view students for any branch
+    - **OWNER**: Can view students for branches in their school
+    - **BRANCH_ADMIN**: Can view students for their assigned branches
+    - **TEACHER**: Can view students only for their assigned branch
+    - **PARENT**: Can view only their own children (filtered automatically)
     
-    # Check branch read permission
-    PermissionChecker.check_permission(user_role, EntityType.BRANCH, Action.READ)
+    **Query Parameters:**
+    - **page**: Page number (default: 1)
+    - **page_size**: Items per page (1-100, default: 20)
+    - **search**: Search term for student names
+    
+    **Response:**
+    - Returns paginated list of students with full details
+    - Includes student info: name, DOB, parent contacts, medical notes
+    - Parent users only see their own children regardless of branch
+    
+    **Access Control:**
+    - Branch access is validated based on user's role
+    - PARENT role gets additional filtering by phone number
+    """
+    # Check permissions and validate branch access
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.BRANCH, Action.READ
+    )
     
     # Verify branch exists
     branch_service = BranchService(session)
@@ -279,13 +386,10 @@ async def get_branch_students(
             detail="Branch not found"
         )
     
-    # Additional access check for branch-level users
-    if user_role in [UserRole.BRANCH_ADMIN, UserRole.TEACHER, UserRole.PARENT] and user_branch_id:
-        if UUID(user_branch_id) != branch_id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You can only access students for your associated branch"
-            )
+    # Validate user can access this branch
+    await ValidationHelper.validate_branch_access_for_role(
+        user_context, branch_id, session
+    )
     
     # Get students
     from app.services.student_service import StudentService
@@ -293,7 +397,7 @@ async def get_branch_students(
     params = EntityListParams(page=page, page_size=page_size, search=search)
     
     # For parents, filter by their phone number
-    parent_phone_filter = user_phone if user_role == UserRole.PARENT else None
+    parent_phone_filter = user_context["user_phone"] if user_context["user_role"] == UserRole.PARENT else None
     
     students, total = await student_service.get_students_with_pagination(
         params, branch_id, parent_phone_filter

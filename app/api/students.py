@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_session
 from app.core.dependencies import get_current_user
 from app.core.permissions import PermissionChecker, EntityType, Action
+from app.core.validation_helpers import ValidationHelper
 from app.services.student_service import StudentService
 from app.services.branch_service import BranchService
 from app.models.user import UserRole
@@ -44,13 +45,12 @@ async def create_student(
     - **medical_notes**: Optional medical notes (max 1000 chars)
     - **branch_id**: ID of the branch this student belongs to
     """
-    user_role = UserRole(current_user["role"])
-    user_branch_id = current_user.get("branch_id")
+    # Check permissions and get user context
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.STUDENT, Action.CREATE
+    )
     
-    # Check permissions - Owner and Admin can create students
-    PermissionChecker.check_permission(user_role, EntityType.STUDENT, Action.CREATE)
-    
-    # Verify branch exists and user has access to it
+    # Verify branch exists
     branch_service = BranchService(session)
     branch = await branch_service.get_branch_by_id(student_data.branch_id)
     
@@ -60,13 +60,10 @@ async def create_student(
             detail="Branch not found"
         )
     
-    # For branch-level admins, ensure they can only create students in their branch
-    if user_role == UserRole.BRANCH_ADMIN and user_branch_id:
-        if UUID(user_branch_id) != student_data.branch_id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You can only create students in your associated branch"
-            )
+    # Validate user can create students in this branch
+    await ValidationHelper.validate_branch_access_for_role(
+        user_context, student_data.branch_id, session
+    )
     
     # Create student
     student_service = StudentService(session)
@@ -99,42 +96,51 @@ async def list_students(
     - **Branch Admin/Teacher**: Can see students in their branch
     - **Parent**: Can see only their own children
     """
-    user_role = UserRole(current_user["role"])
-    user_branch_id = current_user.get("branch_id")
-    user_phone = current_user.get("phone")
+    # Use centralized permission check
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.STUDENT, Action.LIST
+    )
     
-    # Check permissions
-    PermissionChecker.check_permission(user_role, EntityType.STUDENT, Action.LIST)
+    user_role = user_context["user_role"]
+    user_phone = user_context["user_phone"]
     
-    # Determine filters based on user role
-    filtered_branch_id = branch_id
+    # Get filtered branch IDs using centralized helper
+    accessible_branch_ids = await ValidationHelper.get_user_filtered_branch_ids(
+        current_user, session, branch_id
+    )
+    
+    # Determine filtering parameters
+    filtered_branch_id = None
+    branch_ids_filter = None
     parent_phone_filter = None
     
+    # Handle role-specific filtering
     if user_role == UserRole.PARENT:
-        # Parents can only see their own children
         parent_phone_filter = user_phone
-        # If they specify a branch, it must be their branch
-        if branch_id and user_branch_id and UUID(user_branch_id) != branch_id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You can only access students from your associated branch"
-            )
-        filtered_branch_id = UUID(user_branch_id) if user_branch_id else None
     
-    elif user_role in [UserRole.BRANCH_ADMIN, UserRole.TEACHER] and user_branch_id:
-        # Branch-level users can only see students in their branch
-        if branch_id and UUID(user_branch_id) != branch_id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You can only access students from your associated branch"
-            )
-        filtered_branch_id = UUID(user_branch_id)
+    if accessible_branch_ids is None:
+        # Unrestricted access (OWNER/GLOBAL_ADMIN)
+        filtered_branch_id = branch_id
+    elif not accessible_branch_ids:
+        # No access - return empty result
+        return StudentListResponse(
+            students=[], total=0, page=page, page_size=page_size, total_pages=0
+        )
+    elif len(accessible_branch_ids) == 1:
+        # Single branch access
+        filtered_branch_id = accessible_branch_ids[0] if not branch_id else branch_id
+    else:
+        # Multiple branch access (BRANCH_ADMIN)
+        if branch_id:
+            filtered_branch_id = branch_id
+        else:
+            branch_ids_filter = accessible_branch_ids
     
     # Get students
     student_service = StudentService(session)
     params = EntityListParams(page=page, page_size=page_size, search=search)
-    students, total = await student_service.get_students_with_pagination(
-        params, filtered_branch_id, parent_phone_filter
+    students, total = await student_service.get_students_with_branch_filter(
+        params, filtered_branch_id, branch_ids_filter, parent_phone_filter
     )
     
     # Calculate pagination info
@@ -164,12 +170,10 @@ async def get_student(
     - **Branch Admin/Teacher**: Can view students in their branch
     - **Parent**: Can view only their own children
     """
-    user_role = UserRole(current_user["role"])
-    user_branch_id = current_user.get("branch_id")
-    user_phone = current_user.get("phone")
-    
-    # Check permissions
-    PermissionChecker.check_permission(user_role, EntityType.STUDENT, Action.READ)
+    # Use centralized permission check and context extraction
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.STUDENT, Action.READ
+    )
     
     # Get student
     student_service = StudentService(session)
@@ -181,22 +185,10 @@ async def get_student(
             detail="Student not found"
         )
     
-    # Additional access checks based on user role
-    if user_role == UserRole.PARENT:
-        # Parents can only see their own children
-        if student.parent_phone != user_phone:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You can only access your own children"
-            )
-    
-    elif user_role in [UserRole.BRANCH_ADMIN, UserRole.TEACHER] and user_branch_id:
-        # Branch-level users can only see students in their branch
-        if student.branch_id != UUID(user_branch_id):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You can only access students from your associated branch"
-            )
+    # Use centralized student access validation
+    await ValidationHelper.validate_student_access(
+        current_user, session, student.branch_id, student.parent_phone
+    )
     
     return student
 
@@ -221,11 +213,10 @@ async def update_student(
     - **emergency_contact_phone**: Optional emergency contact phone
     - **medical_notes**: Optional medical notes
     """
-    user_role = UserRole(current_user["role"])
-    user_branch_id = current_user.get("branch_id")
-    
-    # Check permissions
-    PermissionChecker.check_permission(user_role, EntityType.STUDENT, Action.UPDATE)
+    # Check permissions and get user context
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.STUDENT, Action.UPDATE
+    )
     
     # Get student first to check access
     student_service = StudentService(session)
@@ -237,13 +228,10 @@ async def update_student(
             detail="Student not found"
         )
     
-    # For branch admins, ensure they can only update students in their branch
-    if user_role == UserRole.BRANCH_ADMIN and user_branch_id:
-        if student.branch_id != UUID(user_branch_id):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You can only update students in your associated branch"
-            )
+    # Validate user can access and update this student
+    await ValidationHelper.validate_student_access(
+        current_user, session, student.branch_id, student.parent_phone
+    )
     
     # Update student
     updated_student = await student_service.update_student(student_id, student_data)
@@ -268,10 +256,25 @@ async def delete_student(
     
     **Requires:** Owner role
     """
-    user_role = UserRole(current_user["role"])
+    # Check permissions and get user context
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.STUDENT, Action.DELETE
+    )
     
-    # Check permissions
-    PermissionChecker.check_permission(user_role, EntityType.STUDENT, Action.DELETE)
+    # Get student to check access before deletion
+    student_service = StudentService(session)
+    student = await student_service.get_student_by_id(student_id)
+    
+    if not student:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Student not found"
+        )
+    
+    # Validate user can access this student
+    await ValidationHelper.validate_student_access(
+        current_user, session, student.branch_id, student.parent_phone
+    )
     
     # Delete student
     student_service = StudentService(session)

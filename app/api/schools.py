@@ -9,7 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_session
 from app.core.dependencies import get_current_user
-from app.core.permissions import PermissionChecker, EntityType, Action
+from app.core.permissions import EntityType, Action
+from app.core.validation_helpers import ValidationHelper
 from app.services.school_service import SchoolService
 from app.models.user import UserRole
 from app.schemas.entities import (
@@ -41,10 +42,10 @@ async def create_school(
     - **gst_no**: Optional GST number
     - **owner_email**: Email for auto-generated owner account
     """
-    user_role = UserRole(current_user["role"])
-    
     # Check permissions - only Global Admin can create schools
-    PermissionChecker.check_permission(user_role, EntityType.SCHOOL, Action.CREATE)
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.SCHOOL, Action.CREATE
+    )
     
     # Create school with auto-generated owner
     school_service = SchoolService(session)
@@ -84,19 +85,30 @@ async def list_schools(
     List schools with pagination.
     
     **Permissions:**
-    - **Owner**: Can see all schools
-    - **Admin**: Can see all schools
-    - **Teacher/Parent**: Can see schools (filtered by their branch)
+    - **GLOBAL_ADMIN**: Can see all schools in the system
+    - **OWNER**: Can only see their own school (filtered automatically)
+    - **BRANCH_ADMIN**: Can see their assigned school through branch context
+    - **TEACHER/PARENT**: Can see their school through branch context
+    
+    **Access Control:**
+    - OWNER users are automatically filtered to only see their own school
+    - Other roles see schools based on their branch assignments
     """
-    user_role = UserRole(current_user["role"])
+    # Check permissions and get user context
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.SCHOOL, Action.LIST
+    )
     
-    # Check permissions
-    PermissionChecker.check_permission(user_role, EntityType.SCHOOL, Action.LIST)
+    # Apply role-based filtering for OWNER users
+    school_id_filter = None
+    if user_context["user_role"] == UserRole.OWNER and user_context["user_school_id"]:
+        # OWNER users can only see their own school
+        school_id_filter = UUID(user_context["user_school_id"])
     
-    # Get schools
+    # Get schools with role-based filtering
     school_service = SchoolService(session)
     params = EntityListParams(page=page, page_size=page_size, search=search)
-    schools, total = await school_service.get_schools_with_pagination(params)
+    schools, total = await school_service.get_schools_with_pagination(params, school_id_filter)
     
     # Add branch counts to each school
     schools_with_counts = []
@@ -127,15 +139,19 @@ async def get_school(
     Get school by ID.
     
     **Permissions:**
-    - **Owner**: Can view any school
-    - **Admin**: Can view any school
-    - **Teacher/Parent**: Can view their associated school only
-    """
-    user_role = UserRole(current_user["role"])
-    user_branch_id = current_user.get("branch_id")
+    - **GLOBAL_ADMIN**: Can view any school in the system
+    - **OWNER**: Can only view their own school (validated automatically)
+    - **BRANCH_ADMIN**: Can view their school through branch assignments
+    - **TEACHER/PARENT**: Can view their school through branch context
     
-    # Check permissions
-    PermissionChecker.check_permission(user_role, EntityType.SCHOOL, Action.READ)
+    **Access Control:**
+    - School access is validated based on user's role and assignments
+    - Returns school details with branch count
+    """
+    # Check permissions and get user context
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.SCHOOL, Action.READ
+    )
     
     # Get school
     school_service = SchoolService(session)
@@ -147,18 +163,10 @@ async def get_school(
             detail="School not found"
         )
     
-    # Additional access check for branch-level users
-    if user_role in [UserRole.BRANCH_ADMIN, UserRole.TEACHER, UserRole.PARENT] and user_branch_id:
-        # Get user's branch to find school_id
-        from app.services.branch_service import BranchService
-        branch_service = BranchService(session)
-        user_branch = await branch_service.get_branch_by_id(UUID(user_branch_id))
-        
-        if not user_branch or user_branch.school_id != school_id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You can only access your associated school"
-            )
+    # Validate user can access this school
+    await ValidationHelper.validate_owner_school_access_for_entity(
+        user_context, current_user, session, school_id, "school"
+    )
     
     return school
 
@@ -173,17 +181,30 @@ async def update_school(
     """
     Update a school.
     
-    **Requires:** Owner role
-    - Updates only provided fields
-    - **name**: School name (2-255 chars)
-    - **address**: School address (5-500 chars)
-    - **phone**: School phone number (10-20 chars)  
-    - **email**: Optional school email
-    """
-    user_role = UserRole(current_user["role"])
+    **Permissions:**
+    - **GLOBAL_ADMIN**: Can update any school
+    - **OWNER**: Can only update their own school
     
-    # Check permissions
-    PermissionChecker.check_permission(user_role, EntityType.SCHOOL, Action.UPDATE)
+    **Request Body:**
+    - **name**: School name (2-255 chars) - optional
+    - **address**: School address (5-500 chars) - optional
+    - **phone**: School phone number (10-20 chars) - optional
+    - **email**: School email address - optional
+    - **gst_no**: GST number - optional
+    
+    **Access Control:**
+    - OWNER users can only update their assigned school
+    - Updates only provided fields (partial updates allowed)
+    """
+    # Check permissions and get user context
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.SCHOOL, Action.UPDATE
+    )
+    
+    # Validate OWNER can only update their own school
+    await ValidationHelper.validate_owner_school_access_for_entity(
+        user_context, current_user, session, school_id, "school"
+    )
     
     # Update school
     school_service = SchoolService(session)
@@ -209,13 +230,27 @@ async def delete_school(
     """
     Delete a school.
     
-    **Requires:** Owner role
-    **Note:** Cannot delete schools that have branches
-    """
-    user_role = UserRole(current_user["role"])
+    **Permissions:**
+    - **GLOBAL_ADMIN**: Can delete any school
+    - **OWNER**: Can only delete their own school
     
-    # Check permissions
-    PermissionChecker.check_permission(user_role, EntityType.SCHOOL, Action.DELETE)
+    **Business Rules:**
+    - Cannot delete schools that have branches
+    - Must delete all branches first before deleting school
+    - Cannot delete school if it has active users
+    
+    **Access Control:**
+    - OWNER users can only delete their assigned school
+    """
+    # Check permissions and get user context
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.SCHOOL, Action.DELETE
+    )
+    
+    # Validate OWNER can only delete their own school
+    await ValidationHelper.validate_owner_school_access_for_entity(
+        user_context, current_user, session, school_id, "school"
+    )
     
     # Delete school
     school_service = SchoolService(session)
@@ -248,15 +283,24 @@ async def get_school_branches(
     Get all branches for a school.
     
     **Permissions:**
-    - **Owner**: Can view branches for any school
-    - **Admin**: Can view branches for any school  
-    - **Teacher/Parent**: Can view branches only for their associated school
-    """
-    user_role = UserRole(current_user["role"])
-    user_branch_id = current_user.get("branch_id")
+    - **GLOBAL_ADMIN**: Can view branches for any school
+    - **OWNER**: Can only view branches for their own school
+    - **BRANCH_ADMIN**: Can view branches for their assigned school
+    - **TEACHER/PARENT**: Can view branches for their school
     
-    # Check school read permission
-    PermissionChecker.check_permission(user_role, EntityType.SCHOOL, Action.READ)
+    **Response:**
+    - Returns list of branches with student counts
+    - Includes branch details: id, name, address, phone, email
+    - Shows total branch count for the school
+    
+    **Access Control:**
+    - School access is validated based on user's role
+    - OWNER users are restricted to their own school
+    """
+    # Check permissions and validate school access
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.SCHOOL, Action.READ
+    )
     
     # Verify school exists
     school_service = SchoolService(session)
@@ -268,17 +312,10 @@ async def get_school_branches(
             detail="School not found"
         )
     
-    # Additional access check for branch-level users
-    if user_role in [UserRole.BRANCH_ADMIN, UserRole.TEACHER, UserRole.PARENT] and user_branch_id:
-        from app.services.branch_service import BranchService
-        branch_service = BranchService(session)
-        user_branch = await branch_service.get_branch_by_id(UUID(user_branch_id))
-        
-        if not user_branch or user_branch.school_id != school_id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You can only access branches for your associated school"
-            )
+    # Validate user can access this school
+    await ValidationHelper.validate_owner_school_access_for_entity(
+        user_context, current_user, session, school_id, "school"
+    )
     
     # Get branches
     from app.services.branch_service import BranchService

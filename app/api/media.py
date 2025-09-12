@@ -9,10 +9,9 @@ from fastapi.responses import FileResponse, RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_session
-from app.core.dependencies import (
-    get_current_user, require_teacher, require_branch_admin,
-    require_same_branch_or_admin, require_owner
-)
+from app.core.dependencies import get_current_user
+from app.core.validation_helpers import ValidationHelper
+from app.core.permissions import EntityType, Action
 from app.core.storage import storage, FileValidator
 from app.services.media_service import MediaFolderService, MediaService
 from app.services.branch_service import BranchService
@@ -35,7 +34,7 @@ router = APIRouter(prefix="/media", tags=["media"])
 @router.post("/folders/", response_model=MediaFolderResponse)
 async def create_media_folder(
     folder_data: MediaFolderCreate,
-    current_user: Dict[str, Any] = Depends(require_teacher),
+    current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
     """
@@ -43,6 +42,11 @@ async def create_media_folder(
     
     **Permissions:** Teachers and above can create folders in their branch.
     """
+    # Check permissions using centralized approach
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.MEDIA_FOLDER, Action.CREATE
+    )
+    
     folder_service = MediaFolderService(session)
     branch_service = BranchService(session)
     
@@ -54,16 +58,10 @@ async def create_media_folder(
             detail="Branch not found"
         )
     
-    # Check branch access permissions
-    user_role = current_user.get("role")
-    user_branch_id = current_user.get("branch_id")
-    
-    if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.SCHOOL_ADMIN.value]:
-        if user_branch_id != str(folder_data.branch_id):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You can only create folders in your assigned branch"
-            )
+    # Validate branch access using centralized validation
+    await ValidationHelper.validate_branch_access_for_role(
+        user_context, folder_data.branch_id, session
+    )
     
     folder = await folder_service.create_folder(folder_data, UUID(current_user["sub"]))
     if not folder:
@@ -91,25 +89,27 @@ async def list_media_folders(
     
     **Permissions:** Users can see folders from branches they have access to.
     """
+    # Check permissions and get user context
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.MEDIA_FOLDER, Action.LIST
+    )
+    
     folder_service = MediaFolderService(session)
-    user_role = current_user.get("role")
-    user_branch_id = current_user.get("branch_id")
     
-    # Determine accessible branch IDs
-    branch_ids = None
-    if user_role in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.SCHOOL_ADMIN.value]:
-        # Admins can see all folders (filtered by params.branch_id if provided)
-        pass
-    else:
-        # Teachers and parents can only see their branch folders
-        if user_branch_id:
-            branch_ids = [UUID(user_branch_id)]
-        else:
-            # User not assigned to any branch
-            folders, total = [], 0
+    # Get accessible branch IDs using centralized validation
+    branch_ids = await ValidationHelper.get_user_filtered_branch_ids(current_user, session)
     
-    if branch_ids is not None or user_role in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.SCHOOL_ADMIN.value]:
-        folders, total = await folder_service.get_all_folders(params, branch_ids)
+    # Handle empty access case
+    if branch_ids is not None and len(branch_ids) == 0:
+        return MediaFolderListResponse(
+            folders=[],
+            total=0,
+            page=params.page,
+            page_size=params.page_size,
+            total_pages=0
+        )
+    
+    folders, total = await folder_service.get_all_folders(params, branch_ids)
     
     # Add media counts
     for folder in folders:
@@ -151,7 +151,7 @@ async def get_media_folder(
     user_role = current_user.get("role")
     user_branch_id = current_user.get("branch_id")
     
-    if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.SCHOOL_ADMIN.value]:
+    if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]:
         if user_branch_id != str(folder.branch_id):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -170,7 +170,7 @@ async def get_media_folder(
 async def update_media_folder(
     folder_id: UUID,
     folder_data: MediaFolderUpdate,
-    current_user: Dict[str, Any] = Depends(require_teacher),
+    current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
     """
@@ -192,7 +192,7 @@ async def update_media_folder(
     user_role = current_user.get("role")
     user_branch_id = current_user.get("branch_id")
     
-    if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.SCHOOL_ADMIN.value]:
+    if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]:
         if user_branch_id != str(folder.branch_id):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -217,7 +217,7 @@ async def update_media_folder(
 @router.delete("/folders/{folder_id}")
 async def delete_media_folder(
     folder_id: UUID,
-    current_user: Dict[str, Any] = Depends(require_branch_admin),
+    current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
     """
@@ -239,7 +239,7 @@ async def delete_media_folder(
     user_role = current_user.get("role")
     user_branch_id = current_user.get("branch_id")
     
-    if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.SCHOOL_ADMIN.value]:
+    if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]:
         if user_branch_id != str(folder.branch_id):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -263,7 +263,7 @@ async def upload_media(
     files: List[UploadFile] = File(...),
     folder_id: UUID = Form(...),
     student_id: Optional[UUID] = Form(None),
-    current_user: Dict[str, Any] = Depends(require_teacher),
+    current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
     """
@@ -293,7 +293,7 @@ async def upload_media(
     user_role = current_user.get("role")
     user_branch_id = current_user.get("branch_id")
     
-    if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.SCHOOL_ADMIN.value]:
+    if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]:
         if user_branch_id != str(folder.branch_id):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -385,7 +385,7 @@ async def list_media(
     
     # Determine accessible folder IDs based on user permissions
     folder_ids = None
-    if user_role in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.SCHOOL_ADMIN.value]:
+    if user_role in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]:
         # Admins can see all media (filtered by params if provided)
         pass
     else:
@@ -450,7 +450,7 @@ async def get_media(
     folder_service = MediaFolderService(session)
     folder = await folder_service.get_folder_by_id(media.folder_id)
     
-    if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.SCHOOL_ADMIN.value]:
+    if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]:
         if user_branch_id != str(folder.branch_id):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -512,7 +512,7 @@ async def get_media_download_url(
 async def update_media(
     media_id: UUID,
     media_data: MediaUpdate,
-    current_user: Dict[str, Any] = Depends(require_teacher),
+    current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
     """
@@ -547,7 +547,7 @@ async def update_media(
         user_role = current_user.get("role")
         user_branch_id = current_user.get("branch_id")
         
-        if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.SCHOOL_ADMIN.value]:
+        if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]:
             if user_branch_id != str(new_folder.branch_id):
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
@@ -578,7 +578,7 @@ async def update_media(
 @router.delete("/{media_id}")
 async def delete_media(
     media_id: UUID,
-    current_user: Dict[str, Any] = Depends(require_teacher),
+    current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
     """

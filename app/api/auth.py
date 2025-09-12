@@ -113,6 +113,7 @@ async def verify_otp(
         "phone": user.phone,
         "name": user.name,
         "role": user.role.value,
+        "school_id": str(user.school_id) if user.school_id else None,
         "branch_id": str(user.branch_id) if user.branch_id else None,
         "is_active": user.is_active
     }
@@ -181,6 +182,7 @@ async def refresh_token(
         "phone": user.phone,
         "name": user.name,
         "role": user.role.value,
+        "school_id": str(user.school_id) if user.school_id else None,
         "branch_id": str(user.branch_id) if user.branch_id else None,
         "is_active": user.is_active
     }

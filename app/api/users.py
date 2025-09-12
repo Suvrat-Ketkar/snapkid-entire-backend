@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_session
 from app.core.dependencies import get_current_user
 from app.core.permissions import PermissionChecker, EntityType, Action
+from app.core.validation_helpers import ValidationHelper
 from app.services.user_service import UserService
 from app.services.branch_service import BranchService
 from app.services.school_service import SchoolService
@@ -17,6 +18,7 @@ from app.models.user import UserRole
 from app.schemas.entities import (
     UserCreateRequest,
     UserUpdateRequest,
+    UserRoleUpdateRequest,
     UserResponse,
     UserListResponse,
     EntityListParams
@@ -44,10 +46,10 @@ async def create_user(
     - **email**: Optional email address
     - **is_active**: Whether user account is active (default: true)
     """
-    user_role = UserRole(current_user["role"])
-    
-    # Check permissions - only Owner can create users
-    PermissionChecker.check_permission(user_role, EntityType.USER, Action.CREATE)
+    # Check permissions and get user context
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.USER, Action.CREATE
+    )
     
     # Validate school exists if provided
     if user_data.school_id:
@@ -58,6 +60,11 @@ async def create_user(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="School not found"
             )
+        
+        # Validate OWNER can only create users in their own school
+        await ValidationHelper.validate_owner_school_access_for_entity(
+            user_context, current_user, session, user_data.school_id, "user"
+        )
     
     # Validate branch exists if provided
     if user_data.branch_id:
@@ -116,31 +123,56 @@ async def list_users(
     - **Admin**: Can see all users in their context
     - **Branch Admin**: Can see users in their branch only
     """
-    user_role = UserRole(current_user["role"])
-    user_school_id = current_user.get("school_id")
-    user_branch_id = current_user.get("branch_id")
+    # Check permissions and get user context
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.USER, Action.LIST
+    )
     
-    # Check permissions
-    PermissionChecker.check_permission(user_role, EntityType.USER, Action.LIST)
+    # Get branch filtering based on user role
+    branch_ids_filter = await ValidationHelper.get_user_filtered_branch_ids(
+        current_user, session
+    )
     
-    # Apply role-based filtering
-    if user_role == UserRole.BRANCH_ADMIN and user_branch_id:
-        # Branch admins can only see users in their branch
-        branch_id = UUID(user_branch_id)
-    elif user_role in [UserRole.SCHOOL_ADMIN, UserRole.OWNER] and user_school_id:
-        # School admins and owners can only see users in their school
-        if not school_id:  # If no school filter was provided, apply the user's school
-            school_id = UUID(user_school_id)
+    # Handle empty access case for BRANCH_ADMIN with no assignments
+    if branch_ids_filter is not None and len(branch_ids_filter) == 0:
+        return UserListResponse(
+            users=[],
+            total=0,
+            page=page,
+            page_size=page_size,
+            total_pages=0
+        )
+    
+    # Apply role-based school and branch filtering
+    filtered_school_id = school_id
+    filtered_branch_id = branch_id
+    
+    if user_context["user_role"] == UserRole.BRANCH_ADMIN and branch_ids_filter:
+        # BRANCH_ADMIN: Use first assigned branch's school if no school filter provided
+        if not filtered_school_id:
+            from app.services.branch_service import BranchService
+            branch_service = BranchService(session)
+            first_branch = await branch_service.get_branch_by_id(branch_ids_filter[0])
+            if first_branch:
+                filtered_school_id = first_branch.school_id
+    elif user_context["user_role"] == UserRole.OWNER and user_context["user_school_id"]:
+        # OWNER: Apply their school if no school filter provided
+        if not filtered_school_id:
+            filtered_school_id = UUID(user_context["user_school_id"])
+    elif user_context["user_role"] in [UserRole.TEACHER, UserRole.PARENT] and user_context["user_branch_id"]:
+        # TEACHER/PARENT: Apply their branch
+        filtered_branch_id = UUID(user_context["user_branch_id"])
     
     # Get users using the service
     user_service = UserService(session)
-    users, total = await user_service.list_users(
+    users, total = await user_service.list_users_with_branch_filter(
         page=page,
         page_size=page_size,
         search=search,
         role=role,
-        school_id=school_id,
-        branch_id=branch_id,
+        school_id=filtered_school_id,
+        branch_id=filtered_branch_id,
+        branch_ids_filter=branch_ids_filter,
         is_active=is_active
     )
     
@@ -171,12 +203,10 @@ async def get_user(
     - **Branch Admin**: Can view users in their branch only
     - **All roles**: Can view their own profile
     """
-    user_role = UserRole(current_user["role"])
-    current_user_id = current_user.get("id")
-    user_branch_id = current_user.get("branch_id")
-    
-    # Check permissions
-    PermissionChecker.check_permission(user_role, EntityType.USER, Action.READ)
+    # Check permissions and get user context
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.USER, Action.READ
+    )
     
     # Get user
     user_service = UserService(session)
@@ -188,18 +218,20 @@ async def get_user(
             detail="User not found"
         )
     
-    # Additional access checks
-    if str(user_id) == current_user_id:
-        # Users can always view their own profile
+    # Users can always view their own profile
+    if str(user_id) == current_user.get("sub"):
         return user
     
-    if user_role == UserRole.BRANCH_ADMIN and user_branch_id:
-        # Branch admins can only view users in their branch
-        if not user.branch_id or user.branch_id != UUID(user_branch_id):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You can only access users in your associated branch"
-            )
+    # Validate access based on user role
+    if user.school_id:
+        await ValidationHelper.validate_owner_school_access_for_entity(
+            user_context, current_user, session, user.school_id, "user"
+        )
+    elif user_context["user_role"] == UserRole.BRANCH_ADMIN and user.branch_id:
+        # BRANCH_ADMIN can only view users in their assigned branches
+        await ValidationHelper.validate_branch_access_for_role(
+            user_context, user.branch_id, session
+        )
     
     return user
 
@@ -222,7 +254,6 @@ async def update_user(
     - **school_id**: User's associated school
     - **branch_id**: User's associated branch
     """
-    user_role = UserRole(current_user["role"])
     current_user_id = current_user.get("id")
     
     # Get user first to check access
@@ -250,8 +281,16 @@ async def update_user(
                 detail=f"You can only update these fields: {', '.join(allowed_fields)}"
             )
     else:
-        # Check permissions for updating other users
-        PermissionChecker.check_permission(user_role, EntityType.USER, Action.UPDATE)
+        # Check permissions using centralized approach
+        user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+            current_user, session, EntityType.USER, Action.UPDATE
+        )
+        
+        # OWNER can only update users in their own school
+        if user.school_id:
+            await ValidationHelper.validate_owner_school_access_for_entity(
+                user_context, current_user, session, user.school_id, "user"
+            )
     
     # Validate school exists if being updated
     if user_data.school_id:
@@ -283,12 +322,24 @@ async def update_user(
                     detail="Branch does not belong to the user's school"
                 )
     
-    # TODO: Implement user update in UserService
-    # This is a placeholder implementation
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="User update functionality not yet implemented"
+    # Update the user
+    updated_user = await user_service.update_user(
+        user_id=user_id,
+        name=user_data.name,
+        phone=user_data.phone,
+        email=user_data.email,
+        is_active=user_data.is_active,
+        school_id=user_data.school_id,
+        branch_id=user_data.branch_id
     )
+    
+    if not updated_user:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Failed to update user. Phone number might already exist."
+        )
+    
+    return updated_user
 
 
 @router.delete("/{user_id}")
@@ -303,11 +354,12 @@ async def delete_user(
     **Requires:** Owner role
     **Note:** Users cannot delete themselves
     """
-    user_role = UserRole(current_user["role"])
-    current_user_id = current_user.get("id")
+    # Check permissions using centralized approach
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.USER, Action.DELETE
+    )
     
-    # Check permissions
-    PermissionChecker.check_permission(user_role, EntityType.USER, Action.DELETE)
+    current_user_id = current_user.get("id")
     
     # Prevent self-deletion
     if str(user_id) == current_user_id:
@@ -324,6 +376,12 @@ async def delete_user(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="User not found"
+        )
+    
+    # OWNER can only delete users in their own school
+    if user.school_id:
+        await ValidationHelper.validate_owner_school_access_for_entity(
+            user_context, current_user, session, user.school_id, "user"
         )
     
     # TODO: Implement user deletion in UserService
@@ -396,8 +454,128 @@ async def update_my_profile(
             detail="User profile not found"
         )
     
-    # TODO: Implement user update in UserService
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Profile update functionality not yet implemented"
+    # Update the user's profile
+    updated_user = await user_service.update_user(
+        user_id=user_id,
+        name=profile_data.name,
+        email=profile_data.email
     )
+    
+    if not updated_user:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Failed to update profile"
+        )
+    
+    return updated_user
+
+
+@router.put("/{user_id}/role", response_model=UserResponse)
+async def update_user_role(
+    user_id: UUID,
+    role_data: UserRoleUpdateRequest,
+    current_user: Dict[str, Any] = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session)
+):
+    """
+    Update a user's role.
+    
+    **Requires:** Owner role
+    - **role**: New user role
+    - **school_id**: Required for all roles except global_admin
+    - **branch_id**: Required for branch_admin, teacher, and parent roles
+    
+    **Note:** 
+    - Only OWNERs can change user roles
+    - Users cannot change their own role
+    - Role changes must be accompanied by appropriate school/branch assignments
+    """
+    # Check permissions using centralized approach
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.USER, Action.UPDATE
+    )
+    
+    current_user_id = current_user.get("id")
+    
+    # Prevent changing own role
+    if str(user_id) == current_user_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You cannot change your own role"
+        )
+    
+    # Get the user to be updated
+    user_service = UserService(session)
+    user = await user_service.get_user_by_id(user_id)
+    
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found"
+        )
+    
+    # Check if role is actually changing
+    if user.role == role_data.role:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="User already has this role"
+        )
+    
+    # Validate school exists if provided
+    if role_data.school_id:
+        school_service = SchoolService(session)
+        school = await school_service.get_school_by_id(role_data.school_id)
+        if not school:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="School not found"
+            )
+        
+        # Ensure the owner can only assign users to their own school
+        current_user_school_id = current_user.get("school_id")
+        if current_user_school_id and str(role_data.school_id) != current_user_school_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You can only assign users to your own school"
+            )
+    
+    # Validate branch exists if provided
+    if role_data.branch_id:
+        branch_service = BranchService(session)
+        branch = await branch_service.get_branch_by_id(role_data.branch_id)
+        if not branch:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Branch not found"
+            )
+        
+        # Ensure branch belongs to the specified school
+        if role_data.school_id and branch.school_id != role_data.school_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Branch does not belong to the specified school"
+            )
+        
+        # Ensure the owner can only assign users to branches in their school
+        current_user_school_id = current_user.get("school_id")
+        if current_user_school_id and str(branch.school_id) != current_user_school_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You can only assign users to branches in your own school"
+            )
+    
+    # Update the user's role
+    updated_user = await user_service.update_user_role(
+        user_id=user_id,
+        role=role_data.role,
+        school_id=role_data.school_id,
+        branch_id=role_data.branch_id
+    )
+    
+    if not updated_user:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Failed to update user role"
+        )
+    
+    return updated_user
