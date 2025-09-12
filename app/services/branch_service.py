@@ -72,7 +72,8 @@ class BranchService:
     async def get_branches_with_pagination(
         self, 
         params: EntityListParams,
-        school_id: Optional[UUID] = None
+        school_id: Optional[UUID] = None,
+        branch_ids: Optional[List[UUID]] = None
     ) -> Tuple[List[Branch], int]:
         """Get branches with pagination and optional search."""
         # Build base query
@@ -81,6 +82,10 @@ class BranchService:
         # Filter by school if provided
         if school_id:
             query = query.where(Branch.school_id == school_id)
+        
+        # Filter by specific branch IDs if provided (for BRANCH_ADMIN)
+        if branch_ids:
+            query = query.where(Branch.id.in_(branch_ids))
         
         # Add search filter if provided
         if params.search:
