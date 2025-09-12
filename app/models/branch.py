@@ -25,4 +25,5 @@ class Branch(BaseTable, table=True):
     school: Optional["School"] = Relationship(back_populates="branches")  # type: ignore
     students: List["Student"] = Relationship(back_populates="branch")  # type: ignore
     users: List["User"] = Relationship(back_populates="branch")  # type: ignore
+    branch_assignments: List["BranchAssignment"] = Relationship(back_populates="branch")  # type: ignore
     media_folders: List["MediaFolder"] = Relationship(back_populates="branch")  # type: ignore
