@@ -108,11 +108,16 @@ class SchoolService:
     
     async def get_schools_with_pagination(
         self, 
-        params: EntityListParams
+        params: EntityListParams,
+        school_id_filter: Optional[UUID] = None
     ) -> Tuple[List[School], int]:
-        """Get schools with pagination and optional search."""
+        """Get schools with pagination, optional search, and role-based filtering."""
         # Build base query
         query = select(School)
+        
+        # Add school_id filter for OWNER users (they can only see their own school)
+        if school_id_filter:
+            query = query.where(School.id == school_id_filter)
         
         # Add search filter if provided
         if params.search:

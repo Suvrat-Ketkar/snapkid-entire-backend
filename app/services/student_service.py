@@ -101,6 +101,60 @@ class StudentService:
         
         return students, total
     
+    async def get_students_with_branch_filter(
+        self, 
+        params: EntityListParams,
+        branch_id: Optional[UUID] = None,
+        branch_ids_filter: Optional[List[UUID]] = None,
+        parent_phone: Optional[str] = None
+    ) -> Tuple[List[Student], int]:
+        """Get students with pagination and optional filters, including branch IDs filter.
+        
+        Args:
+            branch_ids_filter: If provided, filter students to only those in the specified branch IDs
+            branch_id: Single branch ID filter (overridden by branch_ids_filter)
+        
+        Returns:
+            Tuple of (students_list, total_count)
+        """
+        # Build base query
+        query = select(Student)
+        
+        # Branch filtering - either single branch_id or list of branch_ids
+        if branch_ids_filter is not None:
+            query = query.where(Student.branch_id.in_(branch_ids_filter))
+        elif branch_id:
+            query = query.where(Student.branch_id == branch_id)
+        
+        # Filter by parent phone if provided (for parent access)
+        if parent_phone:
+            query = query.where(Student.parent_phone == parent_phone)
+        
+        # Add search filter if provided
+        if params.search:
+            search_term = f"%{params.search}%"
+            query = query.where(
+                (Student.name.ilike(search_term)) |
+                (Student.parent_phone.ilike(search_term)) |
+                (Student.parent_email.ilike(search_term))
+            )
+        
+        # Get total count for pagination
+        count_query = select(func.count()).select_from(query.subquery())
+        count_result = await self.session.execute(count_query)
+        total = count_result.scalar()
+        
+        # Apply pagination and ordering
+        query = query.order_by(Student.name)  # Order by student name
+        query = query.offset((params.page - 1) * params.page_size)
+        query = query.limit(params.page_size)
+        
+        # Execute query
+        result = await self.session.execute(query)
+        students = result.scalars().all()
+        
+        return students, total
+    
     async def update_student(
         self, 
         student_id: UUID, 
@@ -195,13 +249,22 @@ class StudentService:
         user_role: str,
         params: EntityListParams
     ) -> Tuple[List[Student], int]:
-        """Get students based on user role and permissions."""
+        """Get students based on user role and permissions.
+        
+        Note: This method is deprecated. Use get_students_with_branch_filter instead.
+        """
         if user_role == 'owner':
             # Owners can see all students
             return await self.get_students_with_pagination(params)
         elif user_role == 'admin':
             # Admins can see all students
             return await self.get_students_with_pagination(params)
+        elif user_role == 'branch_admin':
+            # Branch admins can only see students in their assigned branches
+            # This method doesn't support branch assignments, use get_students_with_branch_filter
+            if user_branch_id:
+                return await self.get_students_with_pagination(params, branch_id=user_branch_id)
+            return [], 0
         elif user_role == 'teacher':
             # Teachers can only see students in their branch
             if user_branch_id:

@@ -157,3 +157,136 @@ class UserService:
         users = result.scalars().all()
         
         return list(users), total
+    
+    async def list_users_with_branch_filter(
+        self,
+        page: int = 1,
+        page_size: int = 20,
+        search: Optional[str] = None,
+        role: Optional[UserRole] = None,
+        school_id: Optional[UUID] = None,
+        branch_id: Optional[UUID] = None,
+        branch_ids_filter: Optional[List[UUID]] = None,
+        is_active: Optional[bool] = None
+    ) -> Tuple[List[User], int]:
+        """List users with pagination and filtering, including branch IDs filter.
+        
+        Args:
+            branch_ids_filter: If provided, filter users to only those in the specified branch IDs
+        
+        Returns:
+            Tuple of (users_list, total_count)
+        """
+        # Build the base query
+        query = select(User)
+        count_query = select(func.count(User.id))
+        
+        # Apply filters
+        conditions = []
+        
+        if search:
+            search_term = f"%{search}%"
+            conditions.append(
+                or_(
+                    User.name.ilike(search_term),
+                    User.phone.ilike(search_term),
+                    User.email.ilike(search_term)
+                )
+            )
+        
+        if role is not None:
+            conditions.append(User.role == role)
+        
+        if school_id is not None:
+            conditions.append(User.school_id == school_id)
+        
+        # Branch filtering - either single branch_id or list of branch_ids
+        if branch_ids_filter is not None:
+            conditions.append(User.branch_id.in_(branch_ids_filter))
+        elif branch_id is not None:
+            conditions.append(User.branch_id == branch_id)
+        
+        if is_active is not None:
+            conditions.append(User.is_active == is_active)
+        
+        # Apply all conditions to both queries
+        if conditions:
+            for condition in conditions:
+                query = query.where(condition)
+                count_query = count_query.where(condition)
+        
+        # Get total count
+        count_result = await self.session.execute(count_query)
+        total = count_result.scalar()
+        
+        # Apply pagination and ordering
+        query = query.order_by(User.created_at.desc())
+        offset = (page - 1) * page_size
+        query = query.offset(offset).limit(page_size)
+        
+        # Execute the query
+        result = await self.session.execute(query)
+        users = result.scalars().all()
+        
+        return list(users), total
+    
+    async def update_user(
+        self,
+        user_id: UUID,
+        name: Optional[str] = None,
+        phone: Optional[str] = None,
+        email: Optional[str] = None,
+        is_active: Optional[bool] = None,
+        school_id: Optional[UUID] = None,
+        branch_id: Optional[UUID] = None
+    ) -> Optional[User]:
+        """Update a user's basic information."""
+        user = await self.get_user_by_id(user_id)
+        if not user:
+            return None
+        
+        try:
+            if name is not None:
+                user.name = name
+            if phone is not None:
+                user.phone = phone
+            if email is not None:
+                user.email = email
+            if is_active is not None:
+                user.is_active = is_active
+            if school_id is not None:
+                user.school_id = school_id
+            if branch_id is not None:
+                user.branch_id = branch_id
+            
+            user.updated_at = datetime.utcnow()
+            await self.session.commit()
+            await self.session.refresh(user)
+            return user
+            
+        except IntegrityError:
+            await self.session.rollback()
+            # Phone number might already exist
+            return None
+    
+    async def update_user_role(
+        self,
+        user_id: UUID,
+        role: UserRole,
+        school_id: Optional[UUID] = None,
+        branch_id: Optional[UUID] = None
+    ) -> Optional[User]:
+        """Update a user's role and associated school/branch."""
+        user = await self.get_user_by_id(user_id)
+        if not user:
+            return None
+        
+        # Update role and associations
+        user.role = role
+        user.school_id = school_id
+        user.branch_id = branch_id
+        user.updated_at = datetime.utcnow()
+        
+        await self.session.commit()
+        await self.session.refresh(user)
+        return user
