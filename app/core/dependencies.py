@@ -54,110 +54,91 @@ async def get_current_user(
         raise credentials_exception
 
 
-def require_roles(allowed_roles: List[UserRole]):
+# REMOVED: require_roles and related dependencies
+# Use PermissionChecker + ValidationHelper instead for all permission checking
+# This eliminates redundant scattered role-based dependencies
+
+
+# REMOVED: create_branch_access_checker
+# Use ValidationHelper.validate_branch_access_for_role instead
+
+
+# REMOVED: require_parent_or_admin_for_student
+# Use ValidationHelper.validate_student_access instead
+
+
+# REMOVED: validate_branch_admin_school_access
+# Use ValidationHelper.validate_school_access instead
+
+
+# REMOVED: validate_branch_admin_branch_access
+# Use ValidationHelper.validate_branch_access_for_role instead
+
+
+# REMOVED: get_branch_admin_accessible_branches
+# Use ValidationHelper.get_user_filtered_branch_ids instead
+
+
+def create_entity_access_validator(entity_type, action):
     """
-    Create a dependency that requires specific roles.
-    
-    Usage:
-        @app.get("/admin-only")
-        async def admin_endpoint(
-            current_user: dict = Depends(require_roles([UserRole.OWNER, UserRole.ADMIN]))
-        ):
-            ...
+    Factory function to create entity access validators with consistent permission checking.
+    Reduces redundant permission validation code across endpoints.
     """
-    async def role_checker(current_user: Dict[str, Any] = Depends(get_current_user)) -> Dict[str, Any]:
-        user_role = current_user.get("role")
+    async def validator(
+        current_user: Dict[str, Any] = Depends(get_current_user),
+        session: AsyncSession = Depends(get_session)
+    ) -> Dict[str, Any]:
+        from app.core.permissions import PermissionChecker, EntityType, Action
+        from app.models.user import UserRole
         
-        if user_role not in [role.value for role in allowed_roles]:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail=f"Access denied. Required roles: {[role.value for role in allowed_roles]}"
-            )
-        
+        user_role = UserRole(current_user["role"])
+        PermissionChecker.check_permission(user_role, entity_type, action)
         return current_user
     
-    return role_checker
+    return validator
 
 
-# Common role dependencies for easy use
-require_global_admin = require_roles([UserRole.GLOBAL_ADMIN])
-require_owner = require_roles([UserRole.OWNER])
-require_school_admin = require_roles([UserRole.OWNER, UserRole.SCHOOL_ADMIN])
-require_branch_admin = require_roles([UserRole.OWNER, UserRole.SCHOOL_ADMIN, UserRole.BRANCH_ADMIN])
-require_admin = require_roles([UserRole.OWNER, UserRole.SCHOOL_ADMIN, UserRole.BRANCH_ADMIN])
-require_teacher = require_roles([UserRole.OWNER, UserRole.SCHOOL_ADMIN, UserRole.BRANCH_ADMIN, UserRole.TEACHER])
-require_parent = require_roles([UserRole.PARENT])
-
-# All authenticated users
-require_auth = get_current_user
+# REMOVED: validate_branch_admin_access_to_branches
+# Use ValidationHelper.validate_branch_access_for_role instead
 
 
-def require_same_branch_or_admin(current_user: Dict[str, Any] = Depends(get_current_user)):
+# REMOVED: validate_branch_admin_access_to_single_branch
+# Use ValidationHelper.validate_branch_access_for_role instead
+
+
+# REMOVED: get_user_accessible_branch_ids
+# Use ValidationHelper.get_user_filtered_branch_ids instead
+
+
+async def get_user_accessible_school_id(
+    current_user: Dict[str, Any],
+    session: AsyncSession
+) -> Optional[UUID]:
     """
-    Dependency for checking if user can access branch-specific data.
-    Owners and Admins can access any branch, others only their own branch.
+    Get the school ID accessible to the current user.
+    Returns None for global access, specific UUID for school-restricted access.
     """
     user_role = current_user.get("role")
-    
-    # Global Admin, Owner, and School Admin can access any branch
-    if user_role in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.SCHOOL_ADMIN.value]:
-        return current_user
-    
-    # Teachers and Parents can only access their own branch
+    user_school_id = current_user.get("school_id")
     user_branch_id = current_user.get("branch_id")
-    if not user_branch_id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="User not assigned to any branch"
-        )
     
-    return current_user
-
-
-def create_branch_access_checker(target_branch_id: UUID):
-    """
-    Create a dependency that checks if user can access specific branch data.
-    """
-    async def branch_checker(current_user: Dict[str, Any] = Depends(get_current_user)) -> Dict[str, Any]:
-        user_role = current_user.get("role")
-        
-        # Global Admin, Owner, and School Admin can access any branch
-        if user_role in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.SCHOOL_ADMIN.value]:
-            return current_user
-        
-        # Teachers and Parents can only access their own branch
-        user_branch_id = current_user.get("branch_id")
-        if user_branch_id != str(target_branch_id):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Access denied. You can only access data from your branch."
-            )
-        
-        return current_user
+    # Global admin has no restrictions
+    if user_role == UserRole.GLOBAL_ADMIN.value:
+        return None
     
-    return branch_checker
-
-
-def require_parent_or_admin_for_student(student_phone_parent: str):
-    """
-    Create a dependency that allows access only to parents of the student or admins.
-    Used for parent gallery access.
-    """
-    async def parent_checker(current_user: Dict[str, Any] = Depends(get_current_user)) -> Dict[str, Any]:
-        user_role = current_user.get("role")
-        user_phone = current_user.get("phone")
-        
-        # Admins can access any student data
-        if user_role in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.SCHOOL_ADMIN.value, UserRole.BRANCH_ADMIN.value]:
-            return current_user
-        
-        # Parents can only access their own child's data
-        if user_role == UserRole.PARENT.value and user_phone == student_phone_parent:
-            return current_user
-        
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Access denied. Parents can only access their own child's data."
-        )
+    # Owner and BRANCH_ADMIN have school-level access
+    if user_role in [UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value] and user_school_id:
+        return UUID(user_school_id)
     
-    return parent_checker
+    # Teachers and parents access through their branch's school
+    if user_role in [UserRole.TEACHER.value, UserRole.PARENT.value] and user_branch_id:
+        from app.services.branch_service import BranchService
+        branch_service = BranchService(session)
+        branch = await branch_service.get_branch_by_id(UUID(user_branch_id))
+        return branch.school_id if branch else None
+    
+    return None
+
+
+# REMOVED: create_school_access_checker
+# Use ValidationHelper.validate_school_access instead

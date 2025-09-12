@@ -43,31 +43,22 @@ class PermissionChecker:
             EntityType.MEDIA_FOLDER: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
         },
         UserRole.OWNER: {
-            # Owner has full access within their school
+            # Owner has full access within their school and ALL its branches
             EntityType.SCHOOL: [Action.READ, Action.UPDATE, Action.LIST],  # Cannot create/delete schools
-            EntityType.BRANCH: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
-            EntityType.STUDENT: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
-            EntityType.USER: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
-            EntityType.MEDIA: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
-            EntityType.MEDIA_FOLDER: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
-        },
-        UserRole.SCHOOL_ADMIN: {
-            # School Admin can manage branches and school-level operations
-            EntityType.SCHOOL: [Action.READ, Action.LIST],
-            EntityType.BRANCH: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
-            EntityType.STUDENT: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
-            EntityType.USER: [Action.CREATE, Action.READ, Action.UPDATE, Action.LIST],  # Can create Branch Admins, Teachers, Parents
-            EntityType.MEDIA: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
-            EntityType.MEDIA_FOLDER: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
+            EntityType.BRANCH: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # ALL branches in their school
+            EntityType.STUDENT: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # ALL students in their school
+            EntityType.USER: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # ALL users in their school
+            EntityType.MEDIA: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # ALL media in their school
+            EntityType.MEDIA_FOLDER: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # ALL folders in their school
         },
         UserRole.BRANCH_ADMIN: {
-            # Branch Admin manages their specific branch
+            # Branch Admin manages only branches assigned to them by the Owner
             EntityType.SCHOOL: [Action.READ],
-            EntityType.BRANCH: [Action.READ, Action.UPDATE],  # Only their own branch
-            EntityType.STUDENT: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
-            EntityType.USER: [Action.CREATE, Action.READ, Action.UPDATE, Action.LIST],  # Can create Teachers, Parents in their branch
-            EntityType.MEDIA: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
-            EntityType.MEDIA_FOLDER: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
+            EntityType.BRANCH: [Action.READ, Action.UPDATE],  # Only assigned branches
+            EntityType.STUDENT: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # Only in assigned branches
+            EntityType.USER: [Action.CREATE, Action.READ, Action.UPDATE, Action.LIST],  # Can create Teachers, Parents in assigned branches
+            EntityType.MEDIA: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # Only in assigned branches
+            EntityType.MEDIA_FOLDER: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # Only in assigned branches
         },
         UserRole.TEACHER: {
             EntityType.SCHOOL: [Action.READ],
@@ -139,12 +130,12 @@ class PermissionChecker:
                         status_code=status.HTTP_403_FORBIDDEN,
                         detail="You can only access your associated school"
                     )
-        elif user_role in [UserRole.SCHOOL_ADMIN, UserRole.BRANCH_ADMIN]:
-            # School/Branch Admins can only read schools, no additional restrictions
+        elif user_role == UserRole.BRANCH_ADMIN:
+            # Branch Admins can only read schools, no additional restrictions
             if action not in [Action.READ, Action.LIST]:
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
-                    detail="School and Branch Admins can only view school information"
+                    detail="Branch Admins can only view school information"
                 )
         elif user_role in [UserRole.TEACHER, UserRole.PARENT]:
             # Teachers and parents can only view their associated school
@@ -219,22 +210,7 @@ class PermissionChecker:
         self.check_permission(user_role, EntityType.USER, action)
         
         # Additional checks based on role hierarchy
-        if user_role == UserRole.SCHOOL_ADMIN:
-            # School Admins cannot delete users
-            if action == Action.DELETE:
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail="School Admins cannot delete users"
-                )
-            
-            # School Admins cannot create or modify owner accounts
-            if target_user_role in [UserRole.GLOBAL_ADMIN, UserRole.OWNER] and action in [Action.CREATE, Action.UPDATE]:
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail="Cannot create or modify Global Admin or Owner accounts"
-                )
-        
-        elif user_role == UserRole.BRANCH_ADMIN:
+        if user_role == UserRole.BRANCH_ADMIN:
             # Branch Admins cannot delete users
             if action == Action.DELETE:
                 raise HTTPException(
@@ -292,9 +268,9 @@ def require_global_admin(current_user: Dict[str, Any]) -> None:
 
 
 def require_owner_or_admin(current_user: Dict[str, Any]) -> None:
-    """Decorator helper to require owner or any admin role."""
+    """Decorator helper to require owner or branch admin role."""
     user_role = UserRole(current_user.get("role"))
-    if user_role not in [UserRole.OWNER, UserRole.SCHOOL_ADMIN, UserRole.BRANCH_ADMIN]:
+    if user_role not in [UserRole.OWNER, UserRole.BRANCH_ADMIN]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="This operation requires owner or admin privileges"
