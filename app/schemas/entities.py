@@ -204,6 +204,29 @@ class UserUpdateRequest(BaseModel):
         return phone
 
 
+class UserRoleUpdateRequest(BaseModel):
+    """Schema for updating a user's role."""
+    role: UserRole
+    school_id: Optional[UUID] = None
+    branch_id: Optional[UUID] = None
+
+    @validator('branch_id')
+    def validate_branch_for_role(cls, v, values):
+        """Validate that branch_id is provided for branch-level roles."""
+        role = values.get('role')
+        if role in [UserRole.BRANCH_ADMIN, UserRole.TEACHER, UserRole.PARENT] and not v:
+            raise ValueError(f'{role.value} users must be assigned to a branch')
+        return v
+    
+    @validator('school_id')
+    def validate_school_for_role(cls, v, values):
+        """Validate that school_id is provided for non-global admin roles."""
+        role = values.get('role')
+        if role != UserRole.GLOBAL_ADMIN and not v:
+            raise ValueError(f'{role.value} users must be assigned to a school')
+        return v
+
+
 class UserResponse(BaseModel):
     """Schema for user response data."""
     id: UUID
