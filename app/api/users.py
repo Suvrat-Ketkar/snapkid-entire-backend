@@ -41,15 +41,32 @@ async def create_user(
     - **name**: User's full name (2-255 chars)
     - **phone**: User's phone number (10-20 chars, must be unique)
     - **role**: User role (owner, admin, branch_admin, teacher, parent)
-    - **school_id**: Required for all roles except global_admin
+    - **school_id**: Optional - auto-populated from JWT for non-global-admin users
     - **branch_id**: Required for branch_admin, teacher, and parent roles
     - **email**: Optional email address
     - **is_active**: Whether user account is active (default: true)
+    
+    **Note:** 
+    - Frontend no longer needs to send school_id - it's automatically extracted from JWT
+    - GLOBAL_ADMIN users must still explicitly provide school_id when creating users
     """
     # Check permissions and get user context
     user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
         current_user, session, EntityType.USER, Action.CREATE
     )
+    
+    # Auto-populate school_id from JWT context if not provided
+    if not user_data.school_id:
+        current_user_school_id = current_user.get("school_id")
+        if current_user_school_id:
+            # For OWNER, BRANCH_ADMIN, TEACHER, PARENT - use their school from JWT
+            user_data.school_id = UUID(current_user_school_id)
+        elif user_data.role != UserRole.GLOBAL_ADMIN:
+            # If no school_id in JWT and not creating GLOBAL_ADMIN, this is an error
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"school_id is required when creating {user_data.role.value} users"
+            )
     
     # Validate school exists if provided
     if user_data.school_id:

@@ -112,8 +112,8 @@ class BranchService:
         
         return branches, total
     
-    async def get_branch_with_student_count(self, branch_id: UUID) -> Optional[Branch]:
-        """Get branch with student count."""
+    async def get_branch_with_student_count(self, branch_id: UUID) -> Optional[dict]:
+        """Get branch with student count as dictionary."""
         # Get branch
         branch = await self.get_branch_by_id(branch_id)
         if not branch:
@@ -124,9 +124,19 @@ class BranchService:
         count_result = await self.session.execute(student_count_query)
         student_count = count_result.scalar() or 0
         
-        # Add student_count as a dynamic attribute
-        branch.student_count = student_count
-        return branch
+        # Convert branch to dict and add student_count
+        branch_dict = {
+            "id": branch.id,
+            "name": branch.name,
+            "address": branch.address,
+            "phone": branch.phone,
+            "email": branch.email,
+            "school_id": branch.school_id,
+            "created_at": branch.created_at,
+            "updated_at": branch.updated_at,
+            "student_count": student_count
+        }
+        return branch_dict
     
     async def update_branch(
         self, 

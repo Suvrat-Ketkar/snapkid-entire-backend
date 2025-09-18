@@ -135,7 +135,13 @@ async def list_branches(
     
     # Set school filter based on user role
     filtered_school_id = school_id
-    if user_context["user_role"] == UserRole.BRANCH_ADMIN and branch_ids_filter:
+    
+    # Apply school-level filtering for OWNER users
+    if user_context["user_role"] == UserRole.OWNER and user_context["user_school_id"]:
+        # OWNER users can only see branches within their assigned school
+        if not filtered_school_id:
+            filtered_school_id = UUID(user_context["user_school_id"])
+    elif user_context["user_role"] == UserRole.BRANCH_ADMIN and branch_ids_filter:
         # Get school_id from first assigned branch for BRANCH_ADMIN
         branch_service = BranchService(session)
         first_branch = await branch_service.get_branch_by_id(branch_ids_filter[0])

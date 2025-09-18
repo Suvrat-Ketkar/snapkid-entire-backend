@@ -168,10 +168,7 @@ class UserCreateRequest(BaseModel):
     
     @validator('school_id')
     def validate_school_for_role(cls, v, values):
-        """Validate that school_id is provided for non-global admin roles."""
-        role = values.get('role')
-        if role != UserRole.GLOBAL_ADMIN and not v:
-            raise ValueError(f'{role.value} users must be assigned to a school')
+        """Allow school_id to be optional - will be populated from JWT in endpoint logic."""
         return v
 
 

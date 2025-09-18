@@ -79,9 +79,29 @@ class ValidationHelper:
         """
         user_role = user_context["user_role"]
         
-        # Full access roles
-        if user_role in [UserRole.GLOBAL_ADMIN, UserRole.OWNER]:
+        # Global admin has unrestricted access
+        if user_role == UserRole.GLOBAL_ADMIN:
             return  # No restrictions
+        
+        # OWNER - validate branch belongs to their school
+        elif user_role == UserRole.OWNER:
+            user_school_id = user_context.get("user_school_id")
+            if user_school_id:
+                # Get the branch to check its school_id
+                from app.services.branch_service import BranchService
+                branch_service = BranchService(session)
+                branch = await branch_service.get_branch_by_id(target_branch_id)
+                
+                if not branch or branch.school_id != UUID(user_school_id):
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail="You can only access branches in your assigned school"
+                    )
+            else:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="OWNER user has no school assignment"
+                )
         
         # BRANCH_ADMIN - check assignments
         elif user_role == UserRole.BRANCH_ADMIN:
@@ -237,9 +257,29 @@ class ValidationHelper:
         user_role = current_user.get("role")
         user_phone = current_user.get("phone")
         
-        # Admin roles can access any student
-        if user_role in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value]:
+        # Global admin can access any student
+        if user_role == UserRole.GLOBAL_ADMIN.value:
             return
+        
+        # OWNER can access students in their school's branches
+        elif user_role == UserRole.OWNER.value:
+            user_school_id = current_user.get("school_id")
+            if user_school_id:
+                # Get the branch to check if it belongs to user's school
+                from app.services.branch_service import BranchService
+                branch_service = BranchService(session)
+                branch = await branch_service.get_branch_by_id(student_branch_id)
+                
+                if not branch or branch.school_id != UUID(user_school_id):
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail="You can only access students in branches of your assigned school"
+                    )
+            else:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="OWNER user has no school assignment"
+                )
         
         # BRANCH_ADMIN can access students in assigned branches
         elif user_role == UserRole.BRANCH_ADMIN.value:
