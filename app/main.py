@@ -20,6 +20,11 @@ if settings.DEBUG:
             logging.StreamHandler(),
         ]
     )
+    
+    # Disable noisy loggers while keeping OTP and other important logs
+    logging.getLogger('sqlalchemy.engine').setLevel(logging.WARNING)
+    logging.getLogger('passlib.handlers.bcrypt').setLevel(logging.WARNING)
+    
     logger = logging.getLogger("snapkid")
 else:
     logger = logging.getLogger("snapkid")
@@ -47,11 +52,11 @@ if settings.DEBUG:
         start_time = time.time()
         
         # Log request details
-        logger.info(f"\n{'='*80}")
-        logger.info(f"🔄 INCOMING REQUEST")
-        logger.info(f"Method: {request.method}")
-        logger.info(f"URL: {request.url}")
-        logger.info(f"Headers: {dict(request.headers)}")
+        # logger.info(f"\n{'='*80}")
+        # logger.info(f"🔄 INCOMING REQUEST")
+        # logger.info(f"Method: {request.method}")
+        # logger.info(f"URL: {request.url}")
+        # logger.info(f"Headers: {dict(request.headers)}")
         
         # Log request body if available and not too large
         request_body = None
@@ -78,10 +83,10 @@ if settings.DEBUG:
         process_time = time.time() - start_time
         
         # Log response details
-        logger.info(f"\n📤 RESPONSE")
-        logger.info(f"Status Code: {response.status_code}")
-        logger.info(f"Processing Time: {process_time:.4f} seconds")
-        logger.info(f"Response Headers: {dict(response.headers)}")
+        # logger.info(f"\n📤 RESPONSE")
+        # logger.info(f"Status Code: {response.status_code}")
+        # logger.info(f"Processing Time: {process_time:.4f} seconds")
+        # logger.info(f"Response Headers: {dict(response.headers)}")
         
         # Log response body if it's JSON and not too large
         if response.headers.get("content-type", "").startswith("application/json"):

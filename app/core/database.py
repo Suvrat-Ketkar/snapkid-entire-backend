@@ -9,7 +9,7 @@ from app.core.settings import settings
 # Create async engine
 engine = create_async_engine(
     settings.DATABASE_URL,
-    echo=settings.DEBUG,  # Log SQL queries in debug mode
+    echo=False,  # Disable SQL query logging
     future=True
 )
 
