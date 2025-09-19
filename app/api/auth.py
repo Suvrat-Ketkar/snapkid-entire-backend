@@ -20,6 +20,7 @@ from app.schemas.auth import (
     CurrentUser
 )
 from app.core.settings import settings
+from app.models.user import UserRole
 
 # Create router
 router = APIRouter(prefix="/auth", tags=["authentication"])
@@ -107,6 +108,15 @@ async def verify_otp(
             detail="Invalid OTP"
         )
     
+    # Compute branch for teacher/parent from assignments (single-branch roles)
+    branch_id_claim = None
+    if user.role in [UserRole.BRANCH_ADMIN, UserRole.TEACHER, UserRole.PARENT]:
+        from app.services.branch_assignment_service import BranchAssignmentService
+        assignment_service = BranchAssignmentService(session)
+        branches = await assignment_service.get_user_assigned_branches(user.id)
+        if branches:
+            branch_id_claim = str(branches[0].id)
+
     # Create token data
     token_data = {
         "sub": str(user.id),
@@ -114,7 +124,7 @@ async def verify_otp(
         "name": user.name,
         "role": user.role.value,
         "school_id": str(user.school_id) if user.school_id else None,
-        "branch_id": str(user.branch_id) if user.branch_id else None,
+        "branch_id": branch_id_claim,
         "is_active": user.is_active
     }
     
@@ -176,6 +186,15 @@ async def refresh_token(
             detail="User not found or inactive"
         )
     
+    # Refresh branch for teacher/parent
+    branch_id_claim = None
+    if user.role in [UserRole.BRANCH_ADMIN, UserRole.TEACHER, UserRole.PARENT]:
+        from app.services.branch_assignment_service import BranchAssignmentService
+        assignment_service = BranchAssignmentService(session)
+        branches = await assignment_service.get_user_assigned_branches(user.id)
+        if branches:
+            branch_id_claim = str(branches[0].id)
+
     # Create new token data with fresh user info
     token_data = {
         "sub": str(user.id),
@@ -183,7 +202,7 @@ async def refresh_token(
         "name": user.name,
         "role": user.role.value,
         "school_id": str(user.school_id) if user.school_id else None,
-        "branch_id": str(user.branch_id) if user.branch_id else None,
+        "branch_id": branch_id_claim,
         "is_active": user.is_active
     }
     
