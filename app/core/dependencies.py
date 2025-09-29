@@ -82,10 +82,9 @@ def require_roles(allowed_roles: List[UserRole]):
 # Common role dependencies for easy use
 require_global_admin = require_roles([UserRole.GLOBAL_ADMIN])
 require_owner = require_roles([UserRole.OWNER])
-require_school_admin = require_roles([UserRole.OWNER, UserRole.SCHOOL_ADMIN])
-require_branch_admin = require_roles([UserRole.OWNER, UserRole.SCHOOL_ADMIN, UserRole.BRANCH_ADMIN])
-require_admin = require_roles([UserRole.OWNER, UserRole.SCHOOL_ADMIN, UserRole.BRANCH_ADMIN])
-require_teacher = require_roles([UserRole.OWNER, UserRole.SCHOOL_ADMIN, UserRole.BRANCH_ADMIN, UserRole.TEACHER])
+require_admin = require_roles([UserRole.OWNER, UserRole.ADMIN])
+require_admin = require_roles([UserRole.OWNER, UserRole.ADMIN])
+require_teacher = require_roles([UserRole.OWNER, UserRole.ADMIN, UserRole.TEACHER])
 require_parent = require_roles([UserRole.PARENT])
 
 # All authenticated users
@@ -100,7 +99,7 @@ def require_same_branch_or_admin(current_user: Dict[str, Any] = Depends(get_curr
     user_role = current_user.get("role")
     
     # Global Admin, Owner, and School Admin can access any branch
-    if user_role in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.SCHOOL_ADMIN.value]:
+    if user_role in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.ADMIN.value]:
         return current_user
     
     # Teachers and Parents can only access their own branch
@@ -122,7 +121,7 @@ def create_branch_access_checker(target_branch_id: UUID):
         user_role = current_user.get("role")
         
         # Global Admin, Owner, and School Admin can access any branch
-        if user_role in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.SCHOOL_ADMIN.value]:
+        if user_role in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.ADMIN.value]:
             return current_user
         
         # Teachers and Parents can only access their own branch
@@ -148,7 +147,7 @@ def require_parent_or_admin_for_student(student_phone_parent: str):
         user_phone = current_user.get("phone")
         
         # Admins can access any student data
-        if user_role in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.SCHOOL_ADMIN.value, UserRole.BRANCH_ADMIN.value]:
+        if user_role in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.ADMIN.value]:
             return current_user
         
         # Parents can only access their own child's data

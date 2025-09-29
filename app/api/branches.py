@@ -96,7 +96,7 @@ async def list_branches(
     
     # For branch-level users, restrict to their branch only
     filtered_school_id = school_id
-    if user_role in [UserRole.BRANCH_ADMIN, UserRole.TEACHER, UserRole.PARENT] and user_branch_id:
+    if user_role in [UserRole.ADMIN, UserRole.TEACHER, UserRole.PARENT] and user_branch_id:
         # Get user's branch to find school_id
         branch_service = BranchService(session)
         user_branch = await branch_service.get_branch_by_id(UUID(user_branch_id))
@@ -159,7 +159,7 @@ async def get_branch(
         )
     
     # Additional access check for branch-level users
-    if user_role in [UserRole.BRANCH_ADMIN, UserRole.TEACHER, UserRole.PARENT] and user_branch_id:
+    if user_role in [UserRole.ADMIN, UserRole.TEACHER, UserRole.PARENT] and user_branch_id:
         if UUID(user_branch_id) != branch_id:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -280,7 +280,7 @@ async def get_branch_students(
         )
     
     # Additional access check for branch-level users
-    if user_role in [UserRole.BRANCH_ADMIN, UserRole.TEACHER, UserRole.PARENT] and user_branch_id:
+    if user_role in [UserRole.ADMIN, UserRole.TEACHER, UserRole.PARENT] and user_branch_id:
         if UUID(user_branch_id) != branch_id:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

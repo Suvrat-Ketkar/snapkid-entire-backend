@@ -162,7 +162,7 @@ class UserCreateRequest(BaseModel):
     def validate_branch_for_role(cls, v, values):
         """Validate that branch_id is provided for branch-level roles."""
         role = values.get('role')
-        if role in [UserRole.BRANCH_ADMIN, UserRole.TEACHER, UserRole.PARENT] and not v:
+        if role in [UserRole.ADMIN, UserRole.TEACHER, UserRole.PARENT] and not v:
             raise ValueError(f'{role.value} users must be assigned to a branch')
         return v
     

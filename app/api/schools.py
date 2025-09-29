@@ -148,7 +148,7 @@ async def get_school(
         )
     
     # Additional access check for branch-level users
-    if user_role in [UserRole.BRANCH_ADMIN, UserRole.TEACHER, UserRole.PARENT] and user_branch_id:
+    if user_role in [UserRole.ADMIN, UserRole.TEACHER, UserRole.PARENT] and user_branch_id:
         # Get user's branch to find school_id
         from app.services.branch_service import BranchService
         branch_service = BranchService(session)
@@ -269,7 +269,7 @@ async def get_school_branches(
         )
     
     # Additional access check for branch-level users
-    if user_role in [UserRole.BRANCH_ADMIN, UserRole.TEACHER, UserRole.PARENT] and user_branch_id:
+    if user_role in [UserRole.ADMIN, UserRole.TEACHER, UserRole.PARENT] and user_branch_id:
         from app.services.branch_service import BranchService
         branch_service = BranchService(session)
         user_branch = await branch_service.get_branch_by_id(UUID(user_branch_id))

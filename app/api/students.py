@@ -61,7 +61,7 @@ async def create_student(
         )
     
     # For branch-level admins, ensure they can only create students in their branch
-    if user_role == UserRole.BRANCH_ADMIN and user_branch_id:
+    if user_role == UserRole.ADMIN and user_branch_id:
         if UUID(user_branch_id) != student_data.branch_id:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -121,7 +121,7 @@ async def list_students(
             )
         filtered_branch_id = UUID(user_branch_id) if user_branch_id else None
     
-    elif user_role in [UserRole.BRANCH_ADMIN, UserRole.TEACHER] and user_branch_id:
+    elif user_role in [UserRole.ADMIN, UserRole.TEACHER] and user_branch_id:
         # Branch-level users can only see students in their branch
         if branch_id and UUID(user_branch_id) != branch_id:
             raise HTTPException(
@@ -190,7 +190,7 @@ async def get_student(
                 detail="You can only access your own children"
             )
     
-    elif user_role in [UserRole.BRANCH_ADMIN, UserRole.TEACHER] and user_branch_id:
+    elif user_role in [UserRole.ADMIN, UserRole.TEACHER] and user_branch_id:
         # Branch-level users can only see students in their branch
         if student.branch_id != UUID(user_branch_id):
             raise HTTPException(
@@ -238,7 +238,7 @@ async def update_student(
         )
     
     # For branch admins, ensure they can only update students in their branch
-    if user_role == UserRole.BRANCH_ADMIN and user_branch_id:
+    if user_role == UserRole.ADMIN and user_branch_id:
         if student.branch_id != UUID(user_branch_id):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

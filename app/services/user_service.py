@@ -63,6 +63,24 @@ class UserService:
             await self.session.rollback()
             # Phone number already exists
             return None
+        
+    async def update_user(self, user: User, update_data: dict) -> User:
+        """Update user details."""
+        for key, value in update_data.items():
+            setattr(user, key, value)
+        
+        await self.session.commit()
+        await self.session.refresh(user)
+        return user
+    
+    async def delete_user(self, user: User) -> None:
+        """Delete a user."""
+        try:
+            await self.session.delete(user)
+            await self.session.commit()
+        except Exception as e:
+            await self.session.rollback()
+            raise e
     
     async def update_user_otp(self, user: User, otp: str) -> User:
         """Update user's OTP secret."""

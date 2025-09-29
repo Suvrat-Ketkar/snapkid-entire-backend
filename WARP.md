@@ -108,8 +108,7 @@ app/
 - **Role-based access control**: 6 user roles with hierarchical permissions:
   - `GLOBAL_ADMIN`: Full system access
   - `OWNER`: Full access to their school and all branches
-  - `SCHOOL_ADMIN`: Access to school and all its branches
-  - `BRANCH_ADMIN`: Access to specific branch
+  - `ADMIN`: Access to specific branch
   - `TEACHER`: Access to specific branch
   - `PARENT`: Limited access to their child's data
 
@@ -162,8 +161,7 @@ The app uses Pydantic settings with environment variables. Key settings:
 Use pre-built dependencies for common access patterns:
 - `require_global_admin`: Global admin only
 - `require_owner`: School owner or above
-- `require_school_admin`: School admin level or above
-- `require_branch_admin`: Branch admin level or above
+- `require_admin`: School admin level or above
 - `require_teacher`: Teacher level or above
 - `require_same_branch_or_admin`: Branch-specific access control
 

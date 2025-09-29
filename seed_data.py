@@ -69,25 +69,25 @@ async def create_test_data():
         print(f"✅ Created owner: {owner.name} (Phone: {owner.phone})")
         
         # Create School Admin (school_id, no branch_id)
-        school_admin = await user_service.create_user(
+        admin = await user_service.create_user(
             name="Sarah School Admin",
             phone="1234567890",
-            role=UserRole.SCHOOL_ADMIN,
+            role=UserRole.ADMIN,
             school_id=school.id,
             email="schooladmin@sunshinepreschool.com"
         )
-        print(f"✅ Created school admin: {school_admin.name} (Phone: {school_admin.phone})")
+        print(f"✅ Created school admin: {admin.name} (Phone: {admin.phone})")
         
         # Create Branch Admin (school_id and branch_id)
-        branch_admin = await user_service.create_user(
+        admin = await user_service.create_user(
             name="Jane Branch Admin",
             phone="2222222222",
-            role=UserRole.BRANCH_ADMIN,
+            role=UserRole.ADMIN,
             school_id=school.id,
             branch_id=branch.id,
             email="branchadmin@sunshinepreschool.com"
         )
-        print(f"✅ Created branch admin: {branch_admin.name} (Phone: {branch_admin.phone})")
+        print(f"✅ Created branch admin: {admin.name} (Phone: {admin.phone})")
         
         # Create Teacher (school_id and branch_id)
         teacher = await user_service.create_user(
@@ -116,8 +116,8 @@ async def create_test_data():
         print("======================")
         print(f"Global Admin:  {global_admin.name} - Phone: {global_admin.phone}")
         print(f"Owner:         {owner.name} - Phone: {owner.phone}")
-        print(f"School Admin:  {school_admin.name} - Phone: {school_admin.phone}")
-        print(f"Branch Admin:  {branch_admin.name} - Phone: {branch_admin.phone}")
+        print(f"School Admin:  {admin.name} - Phone: {admin.phone}")
+        print(f"Branch Admin:  {admin.name} - Phone: {admin.phone}")
         print(f"Teacher:       {teacher.name} - Phone: {teacher.phone}")
         print(f"Parent:        {parent.name} - Phone: {parent.phone}")
         print("\n💡 You can now test the authentication API with these phone numbers!")

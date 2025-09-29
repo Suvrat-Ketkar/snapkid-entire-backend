@@ -15,8 +15,7 @@ class UserRole(str, Enum):
     """User role enumeration."""
     GLOBAL_ADMIN = "global_admin"
     OWNER = "owner"
-    SCHOOL_ADMIN = "school_admin"
-    BRANCH_ADMIN = "branch_admin"
+    ADMIN = "admin"
     TEACHER = "teacher"
     PARENT = "parent"
 

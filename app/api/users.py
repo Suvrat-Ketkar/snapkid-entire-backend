@@ -124,10 +124,10 @@ async def list_users(
     PermissionChecker.check_permission(user_role, EntityType.USER, Action.LIST)
     
     # Apply role-based filtering
-    if user_role == UserRole.BRANCH_ADMIN and user_branch_id:
+    if user_role == UserRole.ADMIN and user_branch_id:
         # Branch admins can only see users in their branch
         branch_id = UUID(user_branch_id)
-    elif user_role in [UserRole.SCHOOL_ADMIN, UserRole.OWNER] and user_school_id:
+    elif user_role in [UserRole.ADMIN, UserRole.OWNER] and user_school_id:
         # School admins and owners can only see users in their school
         if not school_id:  # If no school filter was provided, apply the user's school
             school_id = UUID(user_school_id)
@@ -193,7 +193,7 @@ async def get_user(
         # Users can always view their own profile
         return user
     
-    if user_role == UserRole.BRANCH_ADMIN and user_branch_id:
+    if user_role == UserRole.ADMIN and user_branch_id:
         # Branch admins can only view users in their branch
         if not user.branch_id or user.branch_id != UUID(user_branch_id):
             raise HTTPException(
@@ -213,82 +213,61 @@ async def update_user(
 ):
     """
     Update a user.
-    
-    **Requires:** Owner role (or users updating their own profile for limited fields)
-    - **name**: User's full name
-    - **phone**: User's phone number
-    - **email**: User's email address
-    - **is_active**: Whether user account is active
-    - **school_id**: User's associated school
-    - **branch_id**: User's associated branch
+
+    - Self-updates: only `name` and `email` are allowed.
+    - Admins/owners: can update all fields.
+    - Validates that school and branch exist, and branch belongs to the school.
     """
     user_role = UserRole(current_user["role"])
     current_user_id = current_user.get("id")
-    
-    # Get user first to check access
+
+    # Fetch the user to update
     user_service = UserService(session)
     user = await user_service.get_user_by_id(user_id)
-    
     if not user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found"
-        )
-    
-    # Check if user is updating their own profile
+        raise HTTPException(status_code=404, detail="User not found")
+
+    # Prepare update data
+    update_dict = user_data.dict(exclude_unset=True)
     is_self_update = str(user_id) == current_user_id
-    
+
     if is_self_update:
-        # Users can update their own limited fields
+        # Limit fields for self-update
         allowed_fields = {"name", "email"}
-        update_dict = user_data.dict(exclude_unset=True)
-        forbidden_fields = set(update_dict.keys()) - allowed_fields
-        
-        if forbidden_fields:
+        update_dict = {k: v for k, v in update_dict.items() if k in allowed_fields}
+        if not update_dict:
             raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
+                status_code=403,
                 detail=f"You can only update these fields: {', '.join(allowed_fields)}"
             )
     else:
-        # Check permissions for updating other users
+        # Permission check for updating others
         PermissionChecker.check_permission(user_role, EntityType.USER, Action.UPDATE)
-    
-    # Validate school exists if being updated
-    if user_data.school_id:
+
+    # Validate school if updated
+    if "school_id" in update_dict:
         school_service = SchoolService(session)
-        school = await school_service.get_school_by_id(user_data.school_id)
+        school = await school_service.get_school_by_id(update_dict["school_id"])
         if not school:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="School not found"
-            )
-    
-    # Validate branch exists if being updated
-    if user_data.branch_id:
+            raise HTTPException(status_code=404, detail="School not found")
+
+    # Validate branch if updated
+    if "branch_id" in update_dict:
         branch_service = BranchService(session)
-        branch = await branch_service.get_branch_by_id(user_data.branch_id)
+        branch = await branch_service.get_branch_by_id(update_dict["branch_id"])
         if not branch:
+            raise HTTPException(status_code=404, detail="Branch not found")
+
+        target_school_id = update_dict.get("school_id", user.school_id)
+        if branch.school_id != target_school_id:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Branch not found"
+                status_code=400,
+                detail="Branch does not belong to the specified school"
             )
-        
-        # Ensure branch belongs to the user's school
-        if user.school_id and branch.school_id != user.school_id:
-            # If school_id is also being updated, check against new school
-            target_school_id = user_data.school_id or user.school_id
-            if branch.school_id != target_school_id:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="Branch does not belong to the user's school"
-                )
-    
-    # TODO: Implement user update in UserService
-    # This is a placeholder implementation
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="User update functionality not yet implemented"
-    )
+
+    # Perform the update in service
+    updated_user = await user_service.update_user(user, update_dict)
+    return updated_user
 
 
 @router.delete("/{user_id}")
@@ -330,11 +309,14 @@ async def delete_user(
     # This should include checks for:
     # - Don't delete users who have created content
     # - Maybe soft delete instead of hard delete
+
+    deleted_user = await user_service.delete_user(user)
+    return deleted_user
     
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="User deletion functionality not yet implemented"
-    )
+    # raise HTTPException(
+    #     status_code=status.HTTP_501_NOT_IMPLEMENTED,
+    #     detail="User deletion functionality not yet implemented"
+    # )
 
 
 @router.get("/me/profile", response_model=UserResponse)
