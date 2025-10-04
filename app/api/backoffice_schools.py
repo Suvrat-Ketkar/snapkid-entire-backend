@@ -156,7 +156,7 @@ async def backoffice_get_school_branches(
     # Get branches (reusing existing logic from schools.py)
     from app.services.branch_service import BranchService
     branch_service = BranchService(session)
-    branches = await branch_service.get_branches_by_school(school_id)
+    branches = await branch_service.get_branches_by_school(school_id, include_archived=False)
     
     # Add student counts (reusing existing logic)
     branches_with_counts = []

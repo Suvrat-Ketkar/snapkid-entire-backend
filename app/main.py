@@ -8,7 +8,7 @@ import time
 import json
 from pathlib import Path
 
-from .api import auth, schools, branches, students, users, media, branch_assignments, backoffice_auth, backoffice_schools
+from .api import auth, schools, branches, students, users, media, backoffice_auth, backoffice_schools
 from .core.settings import settings
 
 # Configure logging for debug mode
@@ -125,7 +125,7 @@ app.include_router(schools.router, prefix=settings.API_V1_STR)
 app.include_router(branches.router, prefix=settings.API_V1_STR)
 app.include_router(students.router, prefix=settings.API_V1_STR)
 app.include_router(users.router, prefix=settings.API_V1_STR)
-app.include_router(branch_assignments.router, prefix=settings.API_V1_STR)
+# Branch assignment endpoints deprecated in favor of user APIs
 app.include_router(media.router, prefix=settings.API_V1_STR)
 
 # Backoffice routers (Global Admin only)

@@ -54,7 +54,7 @@ class PermissionChecker:
         UserRole.BRANCH_ADMIN: {
             # Branch Admin manages only branches assigned to them by the Owner
             EntityType.SCHOOL: [Action.READ],
-            EntityType.BRANCH: [Action.READ, Action.UPDATE],  # Only assigned branches
+            EntityType.BRANCH: [Action.READ, Action.UPDATE, Action.LIST],  # Only assigned branches
             EntityType.STUDENT: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # Only in assigned branches
             EntityType.USER: [Action.CREATE, Action.READ, Action.UPDATE, Action.LIST],  # Can create Teachers, Parents in assigned branches
             EntityType.MEDIA: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # Only in assigned branches
@@ -62,7 +62,7 @@ class PermissionChecker:
         },
         UserRole.TEACHER: {
             EntityType.SCHOOL: [Action.READ],
-            EntityType.BRANCH: [Action.READ],  # Only their own branch
+            EntityType.BRANCH: [Action.READ, Action.LIST],  # Only their own branch
             EntityType.STUDENT: [Action.READ, Action.UPDATE, Action.LIST],  # Only in their branch
             EntityType.USER: [Action.READ],  # Only themselves
             EntityType.MEDIA: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
@@ -70,7 +70,7 @@ class PermissionChecker:
         },
         UserRole.PARENT: {
             EntityType.SCHOOL: [Action.READ],
-            EntityType.BRANCH: [Action.READ],  # Only their child's branch
+            EntityType.BRANCH: [Action.READ, Action.LIST],  # Only their child's branch
             EntityType.STUDENT: [Action.READ, Action.UPDATE],  # Only their own children, limited update
             EntityType.USER: [Action.READ, Action.UPDATE],  # Only themselves
             EntityType.MEDIA: [Action.READ, Action.LIST],  # Only their children's media

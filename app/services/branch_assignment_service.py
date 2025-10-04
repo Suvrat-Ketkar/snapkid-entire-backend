@@ -32,7 +32,8 @@ class BranchAssignmentService:
             )
             user = user_result.scalar_one_or_none()
             
-            if not user or user.role != UserRole.BRANCH_ADMIN:
+            # Allow assignments for branch-level roles
+            if not user or user.role not in [UserRole.BRANCH_ADMIN, UserRole.TEACHER, UserRole.PARENT]:
                 return False
             
             # Clear existing assignments for this user
@@ -75,7 +76,10 @@ class BranchAssignmentService:
         result = await self.session.execute(
             select(Branch)
             .join(BranchAssignment, Branch.id == BranchAssignment.branch_id)
-            .where(BranchAssignment.user_id == user_id)
+            .where(
+                (BranchAssignment.user_id == user_id) &
+                (Branch.archived == False)
+            )
             .order_by(Branch.name)
         )
         return result.scalars().all()

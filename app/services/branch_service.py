@@ -73,7 +73,8 @@ class BranchService:
         self, 
         params: EntityListParams,
         school_id: Optional[UUID] = None,
-        branch_ids: Optional[List[UUID]] = None
+        branch_ids: Optional[List[UUID]] = None,
+        include_archived: bool = False
     ) -> Tuple[List[Branch], int]:
         """Get branches with pagination and optional search."""
         # Build base query
@@ -86,6 +87,10 @@ class BranchService:
         # Filter by specific branch IDs if provided (for BRANCH_ADMIN)
         if branch_ids:
             query = query.where(Branch.id.in_(branch_ids))
+        
+        # Filter out archived branches unless explicitly requested
+        if not include_archived:
+            query = query.where(Branch.archived == False)
         
         # Add search filter if provided
         if params.search:
@@ -132,6 +137,7 @@ class BranchService:
             "phone": branch.phone,
             "email": branch.email,
             "school_id": branch.school_id,
+            "archived": branch.archived,
             "created_at": branch.created_at,
             "updated_at": branch.updated_at,
             "student_count": student_count
@@ -188,20 +194,30 @@ class BranchService:
             await self.session.rollback()
             return False
     
-    async def get_branches_by_school(self, school_id: UUID) -> List[Branch]:
+    async def get_branches_by_school(self, school_id: UUID, include_archived: bool = False) -> List[Branch]:
         """Get all branches for a school."""
-        result = await self.session.execute(
-            select(Branch)
-            .where(Branch.school_id == school_id)
-            .order_by(Branch.name)
-        )
+        query = select(Branch).where(Branch.school_id == school_id)
+        
+        # Filter out archived branches unless explicitly requested
+        if not include_archived:
+            query = query.where(Branch.archived == False)
+        
+        query = query.order_by(Branch.name)
+        
+        result = await self.session.execute(query)
         return result.scalars().all()
     
-    async def get_all_branches(self) -> List[Branch]:
+    async def get_all_branches(self, include_archived: bool = False) -> List[Branch]:
         """Get all branches (used for selection lists)."""
-        result = await self.session.execute(
-            select(Branch).order_by(Branch.name)
-        )
+        query = select(Branch)
+        
+        # Filter out archived branches unless explicitly requested
+        if not include_archived:
+            query = query.where(Branch.archived == False)
+        
+        query = query.order_by(Branch.name)
+        
+        result = await self.session.execute(query)
         return result.scalars().all()
     
     async def branch_exists(self, branch_id: UUID) -> bool:
@@ -238,3 +254,37 @@ class BranchService:
                 branch = await self.get_branch_by_id(user_branch_id)
                 return [branch] if branch else []
             return []
+    
+    async def archive_branch(self, branch_id: UUID) -> bool:
+        """Archive a branch (soft delete)."""
+        branch = await self.get_branch_by_id(branch_id)
+        if not branch:
+            return False
+        
+        try:
+            branch.archived = True
+            branch.updated_at = datetime.utcnow()
+            await self.session.commit()
+            await self.session.refresh(branch)
+            return True
+            
+        except Exception:
+            await self.session.rollback()
+            return False
+    
+    async def unarchive_branch(self, branch_id: UUID) -> bool:
+        """Unarchive a branch (restore from soft delete)."""
+        branch = await self.get_branch_by_id(branch_id)
+        if not branch:
+            return False
+        
+        try:
+            branch.archived = False
+            branch.updated_at = datetime.utcnow()
+            await self.session.commit()
+            await self.session.refresh(branch)
+            return True
+            
+        except Exception:
+            await self.session.rollback()
+            return False

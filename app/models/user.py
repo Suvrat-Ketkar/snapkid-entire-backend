@@ -43,11 +43,9 @@ class User(BaseTable, table=True):
     # Foreign Keys with proper constraints based on role  
     # For Global Admin, school_id will be NULL, for others it will reference actual schools
     school_id: Optional[UUID] = Field(None, foreign_key="school.id", index=True, description="NULL for Global Admin, specific school ID for others")
-    branch_id: Optional[UUID] = Field(None, foreign_key="branch.id", index=True, description="NULL for school-level roles, specific branch ID for branch-level roles")
     
     # Relationships
     school: Optional["School"] = Relationship(back_populates="users")  # type: ignore
-    branch: Optional["Branch"] = Relationship(back_populates="users")  # type: ignore
     branch_assignments: List["BranchAssignment"] = Relationship(back_populates="user")  # type: ignore
     audit_logs: List["AuditLog"] = Relationship(back_populates="user")  # type: ignore
     uploaded_media: List["Media"] = Relationship(back_populates="uploaded_by_user")  # type: ignore

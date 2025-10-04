@@ -14,6 +14,7 @@ from app.core.validation_helpers import ValidationHelper
 from app.services.user_service import UserService
 from app.services.branch_service import BranchService
 from app.services.school_service import SchoolService
+from app.services.branch_assignment_service import BranchAssignmentService
 from app.models.user import UserRole
 from app.schemas.entities import (
     UserCreateRequest,
@@ -83,7 +84,7 @@ async def create_user(
             user_context, current_user, session, user_data.school_id, "user"
         )
     
-    # Validate branch exists if provided
+    # Validate branch exists if provided (used for assignment creation)
     if user_data.branch_id:
         branch_service = BranchService(session)
         branch = await branch_service.get_branch_by_id(user_data.branch_id)
@@ -102,12 +103,14 @@ async def create_user(
     
     # Create user
     user_service = UserService(session)
+    # For branch-level roles, do not persist branch_id on the user; use branch_assignment instead
+    branch_id_for_assignment = user_data.branch_id if user_data.role in [UserRole.BRANCH_ADMIN, UserRole.TEACHER, UserRole.PARENT] else None
+
     user = await user_service.create_user(
         name=user_data.name,
         phone=user_data.phone,
         role=user_data.role,
         school_id=user_data.school_id,
-        branch_id=user_data.branch_id,
         email=user_data.email
     )
     
@@ -117,6 +120,16 @@ async def create_user(
             detail="Failed to create user. Phone number might already exist."
         )
     
+    # If branch-level role, create a branch assignment entry
+    if user and branch_id_for_assignment:
+        assignment_service = BranchAssignmentService(session)
+        success = await assignment_service.assign_branches_to_user(user.id, [branch_id_for_assignment])
+        if not success:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Failed to create branch assignment for the user"
+            )
+
     return user
 
 
@@ -176,9 +189,9 @@ async def list_users(
         # OWNER: Apply their school if no school filter provided
         if not filtered_school_id:
             filtered_school_id = UUID(user_context["user_school_id"])
+    # For teacher/parent, JWT may include branch_id; fallback to it for filtering
     elif user_context["user_role"] in [UserRole.TEACHER, UserRole.PARENT] and user_context["user_branch_id"]:
-        # TEACHER/PARENT: Apply their branch
-        filtered_branch_id = UUID(user_context["user_branch_id"])
+        filtered_branch_id = UUID(user_context["user_branch_id"]) 
     
     # Get users using the service
     user_service = UserService(session)
@@ -188,7 +201,6 @@ async def list_users(
         search=search,
         role=role,
         school_id=filtered_school_id,
-        branch_id=filtered_branch_id,
         branch_ids_filter=branch_ids_filter,
         is_active=is_active
     )
@@ -244,11 +256,20 @@ async def get_user(
         await ValidationHelper.validate_owner_school_access_for_entity(
             user_context, current_user, session, user.school_id, "user"
         )
-    elif user_context["user_role"] == UserRole.BRANCH_ADMIN and user.branch_id:
-        # BRANCH_ADMIN can only view users in their assigned branches
-        await ValidationHelper.validate_branch_access_for_role(
-            user_context, user.branch_id, session
-        )
+    elif user_context["user_role"] == UserRole.BRANCH_ADMIN:
+        # BRANCH_ADMIN can view only users whose assigned branches intersect theirs
+        from app.services.branch_assignment_service import BranchAssignmentService
+        assignment_service = BranchAssignmentService(session)
+        target_user_branches = await assignment_service.get_user_assigned_branches(user.id)
+        my_branch_ids = await ValidationHelper.get_user_filtered_branch_ids(current_user, session)
+        if my_branch_ids is None:
+            my_branch_ids = []
+        target_branch_ids = [b.id for b in target_user_branches]
+        if len(set(target_branch_ids).intersection(set(my_branch_ids))) == 0:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have access to this user"
+            )
     
     return user
 
@@ -269,7 +290,7 @@ async def update_user(
     - **email**: User's email address
     - **is_active**: Whether user account is active
     - **school_id**: User's associated school
-    - **branch_id**: User's associated branch
+    - **branch assignments** are managed separately
     """
     current_user_id = current_user.get("id")
     
@@ -320,24 +341,7 @@ async def update_user(
             )
     
     # Validate branch exists if being updated
-    if user_data.branch_id:
-        branch_service = BranchService(session)
-        branch = await branch_service.get_branch_by_id(user_data.branch_id)
-        if not branch:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Branch not found"
-            )
-        
-        # Ensure branch belongs to the user's school
-        if user.school_id and branch.school_id != user.school_id:
-            # If school_id is also being updated, check against new school
-            target_school_id = user_data.school_id or user.school_id
-            if branch.school_id != target_school_id:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="Branch does not belong to the user's school"
-                )
+    # branch assignment changes should be handled via dedicated endpoints or role update
     
     # Update the user
     updated_user = await user_service.update_user(
@@ -347,7 +351,7 @@ async def update_user(
         email=user_data.email,
         is_active=user_data.is_active,
         school_id=user_data.school_id,
-        branch_id=user_data.branch_id
+        
     )
     
     if not updated_user:
@@ -422,7 +426,7 @@ async def get_my_profile(
     
     **Accessible to all authenticated users**
     """
-    user_id = UUID(current_user["id"])
+    user_id = UUID(current_user["sub"])
     
     user_service = UserService(session)
     user = await user_service.get_user_by_id(user_id)
@@ -448,7 +452,10 @@ async def update_my_profile(
     **Accessible to all authenticated users**
     Users can only update: name, email
     """
-    user_id = UUID(current_user["id"])
+    print("=== Current User ===")
+    print(current_user)   # just prints the dict
+    print("===================")
+    user_id = UUID(current_user["sub"])
     
     # Restrict to allowed fields only
     allowed_fields = {"name", "email"}
@@ -500,7 +507,7 @@ async def update_user_role(
     **Requires:** Owner role
     - **role**: New user role
     - **school_id**: Required for all roles except global_admin
-    - **branch_id**: Required for branch_admin, teacher, and parent roles
+    - **branch_id**: Required for branch_admin, teacher, and parent roles (used to create assignments)
     
     **Note:** 
     - Only OWNERs can change user roles
@@ -595,4 +602,14 @@ async def update_user_role(
             detail="Failed to update user role"
         )
     
+    # If branch provided for branch-level roles, (re)assign accordingly
+    if updated_user and role_data.role in [UserRole.BRANCH_ADMIN, UserRole.TEACHER, UserRole.PARENT] and role_data.branch_id:
+        assignment_service = BranchAssignmentService(session)
+        success = await assignment_service.assign_branches_to_user(updated_user.id, [role_data.branch_id])
+        if not success:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Failed to update branch assignment for the user"
+            )
+
     return updated_user

@@ -7,9 +7,11 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy import func, or_
+from sqlalchemy import func, or_, and_
 
 from app.models.user import User, UserRole
+from app.models.branch_assignment import BranchAssignment
+from app.models.branch import Branch
 from app.core.auth import AuthService
 
 
@@ -39,7 +41,6 @@ class UserService:
         phone: str,
         role: UserRole,
         school_id: Optional[UUID] = None,
-        branch_id: Optional[UUID] = None,
         email: Optional[str] = None
     ) -> Optional[User]:
         """Create a new user."""
@@ -49,7 +50,6 @@ class UserService:
                 phone=phone,
                 role=role,
                 school_id=school_id,
-                branch_id=branch_id,
                 email=email,
                 is_active=True
             )
@@ -100,7 +100,6 @@ class UserService:
         search: Optional[str] = None,
         role: Optional[UserRole] = None,
         school_id: Optional[UUID] = None,
-        branch_id: Optional[UUID] = None,
         is_active: Optional[bool] = None
     ) -> Tuple[List[User], int]:
         """List users with pagination and filtering.
@@ -131,8 +130,7 @@ class UserService:
         if school_id is not None:
             conditions.append(User.school_id == school_id)
         
-        if branch_id is not None:
-            conditions.append(User.branch_id == branch_id)
+        # No direct user.branch_id anymore; if branch_id is needed, use list_users_with_branch_filter
         
         if is_active is not None:
             conditions.append(User.is_active == is_active)
@@ -165,7 +163,6 @@ class UserService:
         search: Optional[str] = None,
         role: Optional[UserRole] = None,
         school_id: Optional[UUID] = None,
-        branch_id: Optional[UUID] = None,
         branch_ids_filter: Optional[List[UUID]] = None,
         is_active: Optional[bool] = None
     ) -> Tuple[List[User], int]:
@@ -200,11 +197,41 @@ class UserService:
         if school_id is not None:
             conditions.append(User.school_id == school_id)
         
-        # Branch filtering - either single branch_id or list of branch_ids
+        # Branch filtering - include both branch-assigned users and school-level users
         if branch_ids_filter is not None:
-            conditions.append(User.branch_id.in_(branch_ids_filter))
-        elif branch_id is not None:
-            conditions.append(User.branch_id == branch_id)
+            # We need to include:
+            # 1. Users assigned to the specified branches (via BranchAssignment)
+            # 2. School-level users (like OWNER) who belong to the same school as the branches
+            
+            # First, get the school_id from the first branch to find school-level users
+            from app.services.branch_service import BranchService
+            branch_service = BranchService(self.session)
+            first_branch = await branch_service.get_branch_by_id(branch_ids_filter[0])
+            school_id_for_branches = first_branch.school_id if first_branch else None
+            
+            # Create a more efficient approach using OR conditions instead of UNION
+            # This avoids duplicates and is more performant
+            branch_conditions = or_(
+                # Users assigned to the specified branches
+                User.id.in_(
+                    select(BranchAssignment.user_id).where(
+                        BranchAssignment.branch_id.in_(branch_ids_filter)
+                    )
+                ),
+                # School-level users (not assigned to any branch in this school)
+                and_(
+                    User.school_id == school_id_for_branches,
+                    ~User.id.in_(
+                        select(BranchAssignment.user_id).where(
+                            BranchAssignment.branch_id.in_(
+                                select(Branch.id).where(Branch.school_id == school_id_for_branches)
+                            )
+                        )
+                    )
+                )
+            )
+            
+            conditions.append(branch_conditions)
         
         if is_active is not None:
             conditions.append(User.is_active == is_active)
@@ -237,8 +264,7 @@ class UserService:
         phone: Optional[str] = None,
         email: Optional[str] = None,
         is_active: Optional[bool] = None,
-        school_id: Optional[UUID] = None,
-        branch_id: Optional[UUID] = None
+        school_id: Optional[UUID] = None
     ) -> Optional[User]:
         """Update a user's basic information."""
         user = await self.get_user_by_id(user_id)
@@ -256,8 +282,7 @@ class UserService:
                 user.is_active = is_active
             if school_id is not None:
                 user.school_id = school_id
-            if branch_id is not None:
-                user.branch_id = branch_id
+            # branch assignment managed separately
             
             user.updated_at = datetime.utcnow()
             await self.session.commit()
@@ -284,7 +309,6 @@ class UserService:
         # Update role and associations
         user.role = role
         user.school_id = school_id
-        user.branch_id = branch_id
         user.updated_at = datetime.utcnow()
         
         await self.session.commit()

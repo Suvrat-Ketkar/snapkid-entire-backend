@@ -57,7 +57,7 @@ class BranchBase(BaseModel):
 
 class BranchCreate(BranchBase):
     """Schema for creating a new branch."""
-    school_id: UUID
+    school_id: Optional[UUID] = None
 
 
 class BranchUpdate(BaseModel):
@@ -72,6 +72,7 @@ class BranchResponse(BranchBase):
     """Schema for branch response data."""
     id: UUID
     school_id: UUID
+    archived: bool
     created_at: datetime
     updated_at: datetime
     student_count: Optional[int] = None
@@ -179,7 +180,6 @@ class UserUpdateRequest(BaseModel):
     email: Optional[str] = Field(None, max_length=255)
     is_active: Optional[bool] = None
     school_id: Optional[UUID] = None
-    branch_id: Optional[UUID] = None
 
     @validator('phone')
     def validate_phone(cls, v):
@@ -233,7 +233,7 @@ class UserResponse(BaseModel):
     email: Optional[str]
     is_active: bool
     school_id: Optional[UUID]
-    branch_id: Optional[UUID]
+    # branch assignments are separate; no direct branch_id
     last_login: Optional[datetime]
     created_at: datetime
     updated_at: datetime

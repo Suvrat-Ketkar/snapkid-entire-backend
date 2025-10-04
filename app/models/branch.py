@@ -17,6 +17,7 @@ class Branch(BaseTable, table=True):
     address: str = Field(max_length=500)
     phone: Optional[str] = Field(None, max_length=20)
     email: Optional[str] = Field(None, max_length=255)
+    archived: bool = Field(default=False, index=True)
     
     # Foreign Keys
     school_id: UUID = Field(foreign_key="school.id", index=True)
@@ -24,6 +25,6 @@ class Branch(BaseTable, table=True):
     # Relationships
     school: Optional["School"] = Relationship(back_populates="branches")  # type: ignore
     students: List["Student"] = Relationship(back_populates="branch")  # type: ignore
-    users: List["User"] = Relationship(back_populates="branch")  # type: ignore
+    # Removed direct users relationship via user.branch_id; use BranchAssignment instead
     branch_assignments: List["BranchAssignment"] = Relationship(back_populates="branch")  # type: ignore
     media_folders: List["MediaFolder"] = Relationship(back_populates="branch")  # type: ignore
