@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
 from app.core.database import AsyncSessionLocal
 from app.services.user_service import UserService
+from app.services.branch_assignment_service import BranchAssignmentService
 from app.models.user import UserRole
 from app.models.school import School
 from app.models.branch import Branch
@@ -15,6 +16,7 @@ async def clear_data(session: AsyncSession):
     await session.execute(text('TRUNCATE TABLE "user" RESTART IDENTITY CASCADE;'))
     await session.execute(text('TRUNCATE TABLE branch RESTART IDENTITY CASCADE;'))
     await session.execute(text('TRUNCATE TABLE school RESTART IDENTITY CASCADE;'))
+    await session.execute(text('TRUNCATE TABLE branch_assignment RESTART IDENTITY CASCADE;'))
     await session.commit()
 
 async def create_test_data():
@@ -92,9 +94,10 @@ async def create_test_data():
             phone="3333333333",
             role=UserRole.BRANCH_ADMIN,
             school_id=school.id,
-            branch_id=branch.id,
             email="branchadmin@sunshinepreschool.com"
         )
+        # Assign branch to branch admin
+        await BranchAssignmentService(session).assign_branches_to_user(branch_admin.id, [branch.id])
         print(f"✅ Created branch admin: {branch_admin.name} (Phone: {branch_admin.phone})")
 
         # Teacher for first school
@@ -103,9 +106,9 @@ async def create_test_data():
             phone="4444444444",
             role=UserRole.TEACHER,
             school_id=school.id,
-            branch_id=branch.id,
             email="teacher@sunshinepreschool.com"
         )
+        await BranchAssignmentService(session).assign_branches_to_user(teacher.id, [branch.id])
         print(f"✅ Created teacher: {teacher.name} (Phone: {teacher.phone})")
 
         # Parent for first school
@@ -114,9 +117,9 @@ async def create_test_data():
             phone="5555555555",
             role=UserRole.PARENT,
             school_id=school.id,
-            branch_id=branch.id,
             email="parent@example.com"
         )
+        await BranchAssignmentService(session).assign_branches_to_user(parent.id, [branch.id])
         print(f"✅ Created parent: {parent.name} (Phone: {parent.phone})")
 
         # ✅ 3. Create Second School and Related Users
