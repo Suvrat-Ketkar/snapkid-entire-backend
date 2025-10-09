@@ -285,7 +285,7 @@ def require_global_admin(current_user: Dict[str, Any]) -> None:
 def require_owner_or_admin(current_user: Dict[str, Any]) -> None:
     """Decorator helper to require owner or any admin role."""
     user_role = UserRole(current_user.get("role"))
-    if user_role not in [UserRole.OWNER, UserRole.ADMIN, UserRole.ADMIN]:
+    if user_role not in [UserRole.OWNER, UserRole.ADMIN]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="This operation requires owner or admin privileges"
