@@ -11,6 +11,7 @@ from sqlalchemy import and_, delete
 from app.models.branch_assignment import BranchAssignment
 from app.models.branch import Branch
 from app.models.user import User, UserRole
+from typing import Dict
 
 
 class BranchAssignmentService:
@@ -154,3 +155,23 @@ class BranchAssignmentService:
             })
         
         return assignments
+
+    async def get_assignments_for_user_ids(self, user_ids: List[UUID]) -> Dict[UUID, List[UUID]]:
+        """Get branch assignment mapping for multiple user IDs.
+
+        Returns a dict mapping user_id -> list of branch UUIDs
+        """
+        if not user_ids:
+            return {}
+
+        result = await self.session.execute(
+            select(BranchAssignment.user_id, BranchAssignment.branch_id)
+            .where(BranchAssignment.user_id.in_(user_ids))
+        )
+
+        mapping: Dict[UUID, List[UUID]] = {}
+        for row in result.fetchall():
+            uid, bid = row
+            mapping.setdefault(uid, []).append(bid)
+
+        return mapping

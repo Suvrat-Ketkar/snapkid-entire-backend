@@ -204,12 +204,39 @@ async def list_users(
         branch_ids_filter=branch_ids_filter,
         is_active=is_active
     )
+    # Attach a single assigned_branch_id to each user (batched lookup to avoid N+1)
+    users_out = []
+    if users:
+        assignment_service = BranchAssignmentService(session)
+        user_ids = [u.id for u in users]
+        assign_map = await assignment_service.get_assignments_for_user_ids(user_ids)
+
+        for u in users:
+            assigned_list = assign_map.get(u.id) or []
+            selected_branch = None
+            if assigned_list:
+                # prefer explicit branch_id query param if it matches
+                if branch_id and any(str(b) == str(branch_id) for b in assigned_list):
+                    selected_branch = branch_id
+                elif branch_ids_filter:
+                    inter = [b for b in assigned_list if b in branch_ids_filter]
+                    if inter:
+                        selected_branch = inter[0]
+                if selected_branch is None:
+                    selected_branch = assigned_list[0]
+
+            # Build a Pydantic response object instead of mutating the ORM instance
+            u_data = u.dict()
+            u_data['assigned_branch_id'] = selected_branch
+            users_out.append(UserResponse(**u_data))
+    else:
+        users_out = []
     
     # Calculate pagination info
     total_pages = math.ceil(total / page_size) if total > 0 else 1
     
     return UserListResponse(
-        users=users,
+        users=users_out,
         total=total,
         page=page,
         page_size=page_size,
@@ -248,7 +275,13 @@ async def get_user(
     
     # Users can always view their own profile
     if str(user_id) == current_user.get("sub"):
-        return user
+        # Attach assigned branch id for the returned user and return Pydantic response
+        assignment_service = BranchAssignmentService(session)
+        assigned = await assignment_service.get_user_assigned_branches(user.id)
+        assigned_branch_id = assigned[0].id if assigned else None
+        user_data = user.dict()
+        user_data['assigned_branch_id'] = assigned_branch_id
+        return UserResponse(**user_data)
     
     # Validate access based on user role
     if user.school_id:
@@ -270,7 +303,19 @@ async def get_user(
                 detail="You do not have access to this user"
             )
     
-    return user
+    # Attach assigned branch id for the returned user (if any)
+    assignment_service = BranchAssignmentService(session)
+    assigned = await assignment_service.get_user_assigned_branches(user.id)
+    assigned_branch_id = assigned[0].id if assigned else None
+    setattr(user, 'assigned_branch_id', assigned_branch_id)
+
+    # Attach assigned branch id for the returned user (if any) and return Pydantic response
+    assignment_service = BranchAssignmentService(session)
+    assigned = await assignment_service.get_user_assigned_branches(user.id)
+    assigned_branch_id = assigned[0].id if assigned else None
+    user_data = user.dict()
+    user_data['assigned_branch_id'] = assigned_branch_id
+    return UserResponse(**user_data)
 
 
 @router.put("/{user_id}", response_model=UserResponse)

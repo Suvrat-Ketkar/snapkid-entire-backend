@@ -233,7 +233,8 @@ class UserResponse(BaseModel):
     email: Optional[str]
     is_active: bool
     school_id: Optional[UUID]
-    # branch assignments are separate; no direct branch_id
+    # Single branch assignment id (if any). Use None for school/global users.
+    assigned_branch_id: Optional[UUID] = None
     last_login: Optional[datetime]
     created_at: datetime
     updated_at: datetime
