@@ -9,8 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_session
 from app.core.dependencies import get_current_user
-from app.core.permissions import PermissionChecker, EntityType, Action
-from app.core.validation_helpers import ValidationHelper
+from app.core.permissions import EntityType, Action
+from app.core.validation_helpers import ValidationHelper, create_consolidated_validator
 from app.services.student_service import StudentService
 from app.services.branch_service import BranchService
 from app.models.user import UserRole
@@ -25,10 +25,33 @@ from app.schemas.entities import (
 # Create router
 router = APIRouter(prefix="/students", tags=["students"])
 
+# Consolidated validators for student entity
+_student_create_validator = create_consolidated_validator(EntityType.STUDENT, Action.CREATE)
+_student_list_validator = create_consolidated_validator(EntityType.STUDENT, Action.LIST)
+_student_read_validator = create_consolidated_validator(EntityType.STUDENT, Action.READ)
+_student_update_validator = create_consolidated_validator(EntityType.STUDENT, Action.UPDATE)
+_student_delete_validator = create_consolidated_validator(EntityType.STUDENT, Action.DELETE)
+
+async def _student_create_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
+    return await _student_create_validator(current_user, session)
+
+async def _student_list_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
+    return await _student_list_validator(current_user, session)
+
+async def _student_read_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
+    return await _student_read_validator(current_user, session)
+
+async def _student_update_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
+    return await _student_update_validator(current_user, session)
+
+async def _student_delete_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
+    return await _student_delete_validator(current_user, session)
+
 
 @router.post("/", response_model=StudentResponse, status_code=status.HTTP_201_CREATED)
 async def create_student(
     student_data: StudentCreate,
+    user_context: Dict[str, Any] = Depends(_student_create_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -45,10 +68,7 @@ async def create_student(
     - **medical_notes**: Optional medical notes (max 1000 chars)
     - **branch_id**: ID of the branch this student belongs to
     """
-    # Check permissions and get user context
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.STUDENT, Action.CREATE
-    )
+    # user_context provided by dependency injection
     
     # Verify branch exists
     branch_service = BranchService(session)
@@ -84,6 +104,7 @@ async def list_students(
     page_size: int = Query(20, ge=1, le=100, description="Items per page"),
     search: str = Query(None, description="Search term"),
     branch_id: UUID = Query(None, description="Filter by branch ID"),
+    user_context: Dict[str, Any] = Depends(_student_list_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -96,10 +117,7 @@ async def list_students(
     - **Branch Admin/Teacher**: Can see students in their branch
     - **Parent**: Can see only their own children
     """
-    # Use centralized permission check
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.STUDENT, Action.LIST
-    )
+    # user_context provided by dependency injection
     
     user_role = user_context["user_role"]
     user_phone = user_context["user_phone"]
@@ -158,6 +176,7 @@ async def list_students(
 @router.get("/{student_id}", response_model=StudentResponse)
 async def get_student(
     student_id: UUID,
+    user_context: Dict[str, Any] = Depends(_student_read_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -170,10 +189,7 @@ async def get_student(
     - **Branch Admin/Teacher**: Can view students in their branch
     - **Parent**: Can view only their own children
     """
-    # Use centralized permission check and context extraction
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.STUDENT, Action.READ
-    )
+    # user_context provided by dependency injection
     
     # Get student
     student_service = StudentService(session)
@@ -197,6 +213,7 @@ async def get_student(
 async def update_student(
     student_id: UUID,
     student_data: StudentUpdate,
+    user_context: Dict[str, Any] = Depends(_student_update_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -213,10 +230,7 @@ async def update_student(
     - **emergency_contact_phone**: Optional emergency contact phone
     - **medical_notes**: Optional medical notes
     """
-    # Check permissions and get user context
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.STUDENT, Action.UPDATE
-    )
+    # user_context provided by dependency injection
     
     # Get student first to check access
     student_service = StudentService(session)
@@ -248,6 +262,7 @@ async def update_student(
 @router.delete("/{student_id}")
 async def delete_student(
     student_id: UUID,
+    user_context: Dict[str, Any] = Depends(_student_delete_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -256,10 +271,7 @@ async def delete_student(
     
     **Requires:** Owner role
     """
-    # Check permissions and get user context
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.STUDENT, Action.DELETE
-    )
+    # user_context provided by dependency injection
     
     # Get student to check access before deletion
     student_service = StudentService(session)

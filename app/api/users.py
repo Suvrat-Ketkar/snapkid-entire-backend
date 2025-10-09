@@ -9,8 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_session
 from app.core.dependencies import get_current_user
-from app.core.permissions import PermissionChecker, EntityType, Action
-from app.core.validation_helpers import ValidationHelper
+from app.core.permissions import EntityType, Action
+from app.core.validation_helpers import ValidationHelper, create_consolidated_validator
 from app.services.user_service import UserService
 from app.services.branch_service import BranchService
 from app.services.school_service import SchoolService
@@ -51,11 +51,11 @@ async def create_user(
     - Frontend no longer needs to send school_id - it's automatically extracted from JWT
     - GLOBAL_ADMIN users must still explicitly provide school_id when creating users
     """
-    # Check permissions and get user context
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.USER, Action.CREATE
+    # Consolidated permission + management check for user creation
+    user_context = await ValidationHelper.validate_user_create_permissions(
+        current_user, session, user_data.role
     )
-    
+
     # Auto-populate school_id from JWT context if not provided
     if not user_data.school_id:
         current_user_school_id = current_user.get("school_id")
@@ -68,6 +68,8 @@ async def create_user(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"school_id is required when creating {user_data.role.value} users"
             )
+
+    # Role management rules already enforced by validate_user_create_permissions
     
     # Validate school exists if provided
     if user_data.school_id:
@@ -153,10 +155,8 @@ async def list_users(
     - **Admin**: Can see all users in their context
     - **Branch Admin**: Can see users in their branch only
     """
-    # Check permissions and get user context
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.USER, Action.LIST
-    )
+    _validator = create_consolidated_validator(EntityType.USER, Action.LIST)
+    user_context = await _validator(current_user, session)
     
     # Get branch filtering based on user role
     branch_ids_filter = await ValidationHelper.get_user_filtered_branch_ids(
@@ -233,9 +233,8 @@ async def get_user(
     - **All roles**: Can view their own profile
     """
     # Check permissions and get user context
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.USER, Action.READ
-    )
+    _validator = create_consolidated_validator(EntityType.USER, Action.READ)
+    user_context = await _validator(current_user, session)
     
     # Get user
     user_service = UserService(session)
@@ -320,9 +319,8 @@ async def update_user(
             )
     else:
         # Check permissions using centralized approach
-        user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-            current_user, session, EntityType.USER, Action.UPDATE
-        )
+        _validator = create_consolidated_validator(EntityType.USER, Action.UPDATE)
+        user_context = await _validator(current_user, session)
         
         # OWNER can only update users in their own school
         if user.school_id:
@@ -376,9 +374,8 @@ async def delete_user(
     **Note:** Users cannot delete themselves
     """
     # Check permissions using centralized approach
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.USER, Action.DELETE
-    )
+    _validator = create_consolidated_validator(EntityType.USER, Action.DELETE)
+    user_context = await _validator(current_user, session)
     
     current_user_id = current_user.get("id")
     
@@ -514,9 +511,14 @@ async def update_user_role(
     - Users cannot change their own role
     - Role changes must be accompanied by appropriate school/branch assignments
     """
-    # Check permissions using centralized approach
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.USER, Action.UPDATE
+    # Check permissions using consolidated validator (permission + context)
+    _validator = create_consolidated_validator(EntityType.USER, Action.UPDATE)
+    user_context = await _validator(current_user, session)
+
+    # Consolidated permission + management check for role update
+    # We reuse the same helper but treat this as a management action for the target role
+    user_context = await ValidationHelper.validate_user_create_permissions(
+        current_user, session, role_data.role
     )
     
     current_user_id = current_user.get("id")

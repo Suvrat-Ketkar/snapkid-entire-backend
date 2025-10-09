@@ -283,3 +283,42 @@ class StudentListResponse(BaseModel):
     page: int
     page_size: int
     total_pages: int
+
+
+class SchoolClassBase(BaseModel):
+    """Base schema for school class data."""
+    name: str = Field(..., min_length=1, max_length=255)
+    archived: Optional[bool] = False
+
+
+class SchoolClassCreate(SchoolClassBase):
+    """Schema for creating a new class."""
+    school_id: Optional[UUID] = None
+    branch_id: Optional[UUID] = None
+
+
+class SchoolClassUpdate(BaseModel):
+    """Schema for updating a class."""
+    name: Optional[str] = Field(None, min_length=1, max_length=255)
+    archived: Optional[bool] = None
+
+
+class SchoolClassResponse(SchoolClassBase):
+    """Schema for class response data."""
+    id: UUID
+    school_id: UUID
+    branch_id: Optional[UUID]
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class SchoolClassListResponse(BaseModel):
+    """Schema for paginated class list response."""
+    classes: List[SchoolClassResponse]
+    total: int
+    page: int
+    page_size: int
+    total_pages: int

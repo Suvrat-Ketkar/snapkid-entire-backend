@@ -24,3 +24,4 @@ class School(BaseTable, table=True):
     # Relationships
     branches: List["Branch"] = Relationship(back_populates="school")  # type: ignore
     users: List["User"] = Relationship(back_populates="school")  # type: ignore
+    classes: List["SchoolClass"] = Relationship(back_populates="school")  # type: ignore

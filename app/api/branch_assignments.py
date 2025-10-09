@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_session
 from app.core.dependencies import get_current_user
 from app.core.permissions import EntityType, Action
-from app.core.validation_helpers import ValidationHelper
+from app.core.validation_helpers import ValidationHelper, create_consolidated_validator
 from app.services.branch_assignment_service import BranchAssignmentService
 from app.services.user_service import UserService
 from app.services.branch_service import BranchService
@@ -18,6 +18,28 @@ from pydantic import BaseModel
 
 # Create router
 router = APIRouter(prefix="/branch-assignments", tags=["branch-assignments"])
+
+# Consolidated validators
+_user_update_validator = create_consolidated_validator(EntityType.USER, Action.UPDATE)
+_user_read_validator = create_consolidated_validator(EntityType.USER, Action.READ)
+_branch_read_validator = create_consolidated_validator(EntityType.BRANCH, Action.READ)
+_school_read_validator = create_consolidated_validator(EntityType.SCHOOL, Action.READ)
+_user_delete_validator = create_consolidated_validator(EntityType.USER, Action.DELETE)
+
+async def _user_update_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
+    return await _user_update_validator(current_user, session)
+
+async def _user_read_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
+    return await _user_read_validator(current_user, session)
+
+async def _branch_read_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
+    return await _branch_read_validator(current_user, session)
+
+async def _school_read_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
+    return await _school_read_validator(current_user, session)
+
+async def _user_delete_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
+    return await _user_delete_validator(current_user, session)
 
 
 class BranchAssignmentRequest(BaseModel):
@@ -40,6 +62,7 @@ class BranchAssignmentResponse(BaseModel):
 @router.post("/assign", status_code=status.HTTP_201_CREATED)
 async def assign_branches_to_user(
     assignment_data: BranchAssignmentRequest,
+    user_context: Dict[str, Any] = Depends(_user_update_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -50,12 +73,7 @@ async def assign_branches_to_user(
     - **user_id**: ID of the BRANCH_ADMIN user
     - **branch_ids**: List of branch IDs to assign to the user
     """
-    # Check permissions and get user context
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.USER, Action.UPDATE
-    )
-    
-    # Only OWNER can assign branches
+    # user_context provided by dependency
     ValidationHelper.validate_owner_role(user_context, "assign branches to BRANCH_ADMIN users")
     
     # Verify user exists and is BRANCH_ADMIN
@@ -105,6 +123,7 @@ async def assign_branches_to_user(
 @router.get("/user/{user_id}/branches")
 async def get_user_assigned_branches(
     user_id: UUID,
+    user_context: Dict[str, Any] = Depends(_user_read_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -113,11 +132,7 @@ async def get_user_assigned_branches(
     
     **Requires:** Owner role
     """
-    # Check permissions
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.USER, Action.READ
-    )
-    
+    # user_context provided by dependency
     ValidationHelper.validate_owner_role(user_context, "view branch assignments")
     
     # Verify user exists
@@ -157,6 +172,7 @@ async def get_user_assigned_branches(
 @router.get("/branch/{branch_id}/users")
 async def get_branch_assigned_users(
     branch_id: UUID,
+    user_context: Dict[str, Any] = Depends(_branch_read_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -165,11 +181,7 @@ async def get_branch_assigned_users(
     
     **Requires:** Owner role
     """
-    # Check permissions
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.BRANCH, Action.READ
-    )
-    
+    # user_context provided by dependency
     ValidationHelper.validate_owner_role(user_context, "view branch assignments")
     
     # Verify branch exists and belongs to user's school
@@ -207,6 +219,7 @@ async def get_branch_assigned_users(
 @router.get("/school/{school_id}")
 async def get_school_assignments(
     school_id: UUID,
+    user_context: Dict[str, Any] = Depends(_school_read_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -215,11 +228,7 @@ async def get_school_assignments(
     
     **Requires:** Owner role
     """
-    # Check permissions
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.SCHOOL, Action.READ
-    )
-    
+    # user_context provided by dependency
     ValidationHelper.validate_owner_role(user_context, "view school assignments")
     
     # Verify user can access this school
@@ -239,6 +248,7 @@ async def get_school_assignments(
 async def remove_user_from_branch(
     user_id: UUID,
     branch_id: UUID,
+    user_context: Dict[str, Any] = Depends(_user_delete_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -247,11 +257,7 @@ async def remove_user_from_branch(
     
     **Requires:** Owner role
     """
-    # Check permissions
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.USER, Action.DELETE
-    )
-    
+    # user_context provided by dependency
     ValidationHelper.validate_owner_role(user_context, "remove branch assignments")
     
     # Verify user exists and belongs to current user's school

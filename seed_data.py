@@ -7,9 +7,11 @@ from sqlalchemy import text
 from app.core.database import AsyncSessionLocal
 from app.services.user_service import UserService
 from app.services.branch_assignment_service import BranchAssignmentService
+from app.services.class_assignment_service import ClassAssignmentService
 from app.models.user import UserRole
 from app.models.school import School
 from app.models.branch import Branch
+from app.models.school_class import SchoolClass
 
 async def clear_data(session: AsyncSession):
     print("🧹 Clearing existing data...")
@@ -109,6 +111,14 @@ async def create_test_data():
             email="teacher@sunshinepreschool.com"
         )
         await BranchAssignmentService(session).assign_branches_to_user(teacher.id, [branch.id])
+        # Create some classes and assign the teacher to them
+        class_1 = SchoolClass(name="Nursery A", school_id=school.id, branch_id=branch.id)
+        class_2 = SchoolClass(name="Nursery B", school_id=school.id, branch_id=branch.id)
+        session.add_all([class_1, class_2])
+        await session.commit()
+        await session.refresh(class_1)
+        await session.refresh(class_2)
+        await ClassAssignmentService(session).assign_classes_to_user(teacher.id, [class_1.id, class_2.id])
         print(f"✅ Created teacher: {teacher.name} (Phone: {teacher.phone})")
 
         # Parent for first school

@@ -47,6 +47,7 @@ class User(BaseTable, table=True):
     # Relationships
     school: Optional["School"] = Relationship(back_populates="users")  # type: ignore
     branch_assignments: List["BranchAssignment"] = Relationship(back_populates="user")  # type: ignore
+    class_assignments: List["ClassAssignment"] = Relationship(back_populates="user")  # type: ignore
     audit_logs: List["AuditLog"] = Relationship(back_populates="user")  # type: ignore
     uploaded_media: List["Media"] = Relationship(back_populates="uploaded_by_user")  # type: ignore
     created_folders: List["MediaFolder"] = Relationship(back_populates="created_by_user")  # type: ignore

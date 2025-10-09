@@ -28,3 +28,4 @@ class Branch(BaseTable, table=True):
     # Removed direct users relationship via user.branch_id; use BranchAssignment instead
     branch_assignments: List["BranchAssignment"] = Relationship(back_populates="branch")  # type: ignore
     media_folders: List["MediaFolder"] = Relationship(back_populates="branch")  # type: ignore
+    classes: List["SchoolClass"] = Relationship(back_populates="branch")  # type: ignore

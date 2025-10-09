@@ -379,6 +379,35 @@ class ValidationHelper:
                 detail=f"You can only access {entity_description} in your own school"
             )
 
+    @staticmethod
+    async def validate_user_create_permissions(
+        current_user: Dict[str, Any],
+        session: AsyncSession,
+        target_user_role: UserRole
+    ) -> Dict[str, Any]:
+        """
+        Consolidated helper used during user creation and role changes.
+        - Verifies the caller has permission to perform USER CREATE/UPDATE actions
+        - Verifies the caller is allowed to manage the target role (delegation rules)
+
+        Returns the user_context dictionary produced by
+        `check_entity_permission_and_get_user_context` for downstream checks.
+        """
+        # Check permission and get user context for creating/updating users
+        user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+            current_user, session, EntityType.USER, Action.CREATE
+        )
+
+        # Enforce role management rules (who can create/manage which roles)
+        PermissionChecker.check_user_management_access(
+            user_context["user_role"],
+            Action.CREATE,
+            current_user_id=UUID(current_user.get("sub")),
+            target_user_role=target_user_role
+        )
+
+        return user_context
+
 
 def create_consolidated_validator(entity_type: EntityType, action: Action):
     """
@@ -394,3 +423,5 @@ def create_consolidated_validator(entity_type: EntityType, action: Action):
         )
     
     return validator
+
+  

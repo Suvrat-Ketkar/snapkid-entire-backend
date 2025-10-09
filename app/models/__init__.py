@@ -7,6 +7,8 @@ from .branch import Branch
 from .user import User, UserRole
 from .student import Student
 from .branch_assignment import BranchAssignment
+from .school_class import SchoolClass
+from .class_assignment import ClassAssignment
 from .media import Media, MediaFolder, MediaType
 from .audit import AuditLog
 
@@ -18,6 +20,8 @@ __all__ = [
     "UserRole",
     "Student",
     "BranchAssignment",
+    "SchoolClass",
+    "ClassAssignment",
     "Media",
     "MediaFolder",
     "MediaType",

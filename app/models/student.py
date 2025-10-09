@@ -24,7 +24,9 @@ class Student(BaseTable, table=True):
     
     # Foreign Keys
     branch_id: UUID = Field(foreign_key="branch.id", index=True)
+    school_class_id: Optional[UUID] = Field(None, foreign_key="school_class.id", index=True)
     
     # Relationships
     branch: Optional["Branch"] = Relationship(back_populates="students")  # type: ignore
+    school_class: Optional["SchoolClass"] = Relationship(back_populates="students")  # type: ignore
     media: List["Media"] = Relationship(back_populates="student")  # type: ignore

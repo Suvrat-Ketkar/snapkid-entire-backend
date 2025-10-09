@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_session
 from app.core.dependencies import get_current_user
 from app.core.permissions import EntityType, Action
-from app.core.validation_helpers import ValidationHelper
+from app.core.validation_helpers import ValidationHelper, create_consolidated_validator
 from app.services.school_service import SchoolService
 from app.models.user import UserRole
 from app.schemas.entities import (
@@ -24,10 +24,33 @@ from app.schemas.entities import (
 # Create router
 router = APIRouter(prefix="/schools", tags=["schools"])
 
+# Consolidated validators for school entity
+_school_create_validator = create_consolidated_validator(EntityType.SCHOOL, Action.CREATE)
+_school_list_validator = create_consolidated_validator(EntityType.SCHOOL, Action.LIST)
+_school_read_validator = create_consolidated_validator(EntityType.SCHOOL, Action.READ)
+_school_update_validator = create_consolidated_validator(EntityType.SCHOOL, Action.UPDATE)
+_school_delete_validator = create_consolidated_validator(EntityType.SCHOOL, Action.DELETE)
+
+async def _school_create_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
+    return await _school_create_validator(current_user, session)
+
+async def _school_list_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
+    return await _school_list_validator(current_user, session)
+
+async def _school_read_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
+    return await _school_read_validator(current_user, session)
+
+async def _school_update_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
+    return await _school_update_validator(current_user, session)
+
+async def _school_delete_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
+    return await _school_delete_validator(current_user, session)
+
 
 @router.post("/", response_model=SchoolResponse, status_code=status.HTTP_201_CREATED)
 async def create_school(
     school_data: SchoolCreate,
+    user_context: Dict[str, Any] = Depends(_school_create_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -42,10 +65,7 @@ async def create_school(
     - **gst_no**: Optional GST number
     - **owner_email**: Email for auto-generated owner account
     """
-    # Check permissions - only Global Admin can create schools
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.SCHOOL, Action.CREATE
-    )
+    # user_context provided by dependency
     
     # Create school with auto-generated owner
     school_service = SchoolService(session)
@@ -94,10 +114,7 @@ async def list_schools(
     - OWNER users are automatically filtered to only see their own school
     - Other roles see schools based on their branch assignments
     """
-    # Check permissions and get user context
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.SCHOOL, Action.LIST
-    )
+    user_context = await _school_list_context()
     
     # Apply role-based filtering for OWNER users
     school_id_filter = None
@@ -132,6 +149,7 @@ async def list_schools(
 @router.get("/{school_id}", response_model=SchoolResponse)
 async def get_school(
     school_id: UUID,
+    user_context: Dict[str, Any] = Depends(_school_read_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -148,10 +166,7 @@ async def get_school(
     - School access is validated based on user's role and assignments
     - Returns school details with branch count
     """
-    # Check permissions and get user context
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.SCHOOL, Action.READ
-    )
+    # user_context provided by dependency injection
     
     # Get school
     school_service = SchoolService(session)
@@ -175,6 +190,7 @@ async def get_school(
 async def update_school(
     school_id: UUID,
     school_data: SchoolUpdate,
+    user_context: Dict[str, Any] = Depends(_school_update_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -196,10 +212,7 @@ async def update_school(
     - OWNER users can only update their assigned school
     - Updates only provided fields (partial updates allowed)
     """
-    # Check permissions and get user context
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.SCHOOL, Action.UPDATE
-    )
+    # user_context provided by dependency injection
     
     # Validate OWNER can only update their own school
     await ValidationHelper.validate_owner_school_access_for_entity(
@@ -224,6 +237,7 @@ async def update_school(
 @router.delete("/{school_id}")
 async def delete_school(
     school_id: UUID,
+    user_context: Dict[str, Any] = Depends(_school_delete_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -242,10 +256,7 @@ async def delete_school(
     **Access Control:**
     - OWNER users can only delete their assigned school
     """
-    # Check permissions and get user context
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.SCHOOL, Action.DELETE
-    )
+    # user_context provided by dependency injection
     
     # Validate OWNER can only delete their own school
     await ValidationHelper.validate_owner_school_access_for_entity(
@@ -276,6 +287,7 @@ async def delete_school(
 @router.get("/{school_id}/branches")
 async def get_school_branches(
     school_id: UUID,
+    user_context: Dict[str, Any] = Depends(_school_read_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -297,10 +309,7 @@ async def get_school_branches(
     - School access is validated based on user's role
     - OWNER users are restricted to their own school
     """
-    # Check permissions and validate school access
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.SCHOOL, Action.READ
-    )
+    # user_context provided by dependency injection
     
     # Verify school exists
     school_service = SchoolService(session)

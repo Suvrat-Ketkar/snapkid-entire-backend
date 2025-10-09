@@ -9,8 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_session
 from app.core.dependencies import get_current_user
-from app.core.permissions import PermissionChecker, EntityType, Action
-from app.core.validation_helpers import ValidationHelper
+from app.core.permissions import EntityType, Action
+from app.core.validation_helpers import ValidationHelper, create_consolidated_validator
 from app.services.branch_service import BranchService
 from app.services.school_service import SchoolService
 from app.models.user import UserRole
@@ -24,6 +24,28 @@ from app.schemas.entities import (
 
 # Create router
 router = APIRouter(prefix="/branches", tags=["branches"])
+
+# Consolidated validators (use as Depends in endpoint signatures)
+_branch_create_validator = create_consolidated_validator(EntityType.BRANCH, Action.CREATE)
+_branch_list_validator = create_consolidated_validator(EntityType.BRANCH, Action.LIST)
+_branch_read_validator = create_consolidated_validator(EntityType.BRANCH, Action.READ)
+_branch_update_validator = create_consolidated_validator(EntityType.BRANCH, Action.UPDATE)
+_branch_delete_validator = create_consolidated_validator(EntityType.BRANCH, Action.DELETE)
+
+async def _branch_create_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
+    return await _branch_create_validator(current_user, session)
+
+async def _branch_list_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
+    return await _branch_list_validator(current_user, session)
+
+async def _branch_read_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
+    return await _branch_read_validator(current_user, session)
+
+async def _branch_update_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
+    return await _branch_update_validator(current_user, session)
+
+async def _branch_delete_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
+    return await _branch_delete_validator(current_user, session)
 
 
 # @router.post("/", response_model=BranchResponse, status_code=status.HTTP_201_CREATED)
@@ -86,6 +108,7 @@ router = APIRouter(prefix="/branches", tags=["branches"])
 @router.post("/", response_model=BranchResponse, status_code=status.HTTP_201_CREATED)
 async def create_branch(
     branch_data: BranchCreate,
+    user_context: Dict[str, Any] = Depends(_branch_create_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -96,30 +119,16 @@ async def create_branch(
     - GLOBAL_ADMIN: Can create branches for any school
     - OWNER: Can only create branches for their own school (school_id taken from token)
     """
+    # If owner, prefer school_id from token
     user_role = current_user.get("role")
     user_school_id = current_user.get("school_id")
-
     if user_role == "owner":
-        print("here")
         if not user_school_id:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="No school_id found in token for OWNER"
             )
-        # Force use of school_id from token
-        print(">>> raw user_school_id:", user_school_id, type(user_school_id))
-
         branch_data = branch_data.model_copy(update={"school_id": UUID(user_school_id)})
-
-    print("We are here")
-    print("user role:", user_role)
-    print("user school id:", user_school_id)
-    print("branch_data.school_id:", branch_data.school_id)
-
-    # Permissions check (role-based)
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.BRANCH, Action.CREATE
-    )
     
     # Validate that school exists
     school_service = SchoolService(session)
@@ -158,6 +167,7 @@ async def list_branches(
     page_size: int = Query(20, ge=1, le=100, description="Items per page"),
     search: str = Query(None, description="Search term"),
     school_id: UUID = Query(None, description="Filter by school ID"),
+    user_context: Dict[str, Any] = Depends(_branch_list_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -180,10 +190,7 @@ async def list_branches(
     - Users see branches based on their role and assignments
     - BRANCH_ADMIN with no assignments will see empty results
     """
-    # Check permissions and get user context
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.BRANCH, Action.LIST
-    )
+    # user_context provided by dependency injection
     
     # Get branch filtering based on user role
     branch_ids_filter = await ValidationHelper.get_user_filtered_branch_ids(
@@ -250,6 +257,7 @@ async def list_branches(
 @router.get("/{branch_id}", response_model=BranchResponse)
 async def get_branch(
     branch_id: UUID,
+    user_context: Dict[str, Any] = Depends(_branch_read_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -269,10 +277,7 @@ async def get_branch(
     **Access Control:**
     - Branch access is validated based on user's role and assignments
     """
-    # Check permissions and validate branch access
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.BRANCH, Action.READ
-    )
+    # user_context provided by dependency injection
     
     # Get branch
     branch_service = BranchService(session)
@@ -303,6 +308,7 @@ async def get_branch(
 async def update_branch(
     branch_id: UUID,
     branch_data: BranchUpdate,
+    user_context: Dict[str, Any] = Depends(_branch_update_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -323,10 +329,7 @@ async def update_branch(
     - OWNER users can only update branches in their assigned school
     - Updates only provided fields (partial updates allowed)
     """
-    # Check permissions and get user context
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.BRANCH, Action.UPDATE
-    )
+    # user_context provided by dependency injection
     
     # Get branch to validate school access for OWNER
     branch_service = BranchService(session)
@@ -360,6 +363,7 @@ async def update_branch(
 @router.delete("/{branch_id}")
 async def delete_branch(
     branch_id: UUID,
+    user_context: Dict[str, Any] = Depends(_branch_delete_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -378,10 +382,7 @@ async def delete_branch(
     **Access Control:**
     - OWNER users can only delete branches in their assigned school
     """
-    # Check permissions and get user context
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.BRANCH, Action.DELETE
-    )
+    # user_context provided by dependency injection
     
     # Get branch to validate school access for OWNER
     branch_service = BranchService(session)
@@ -421,6 +422,7 @@ async def delete_branch(
 @router.post("/{branch_id}/archive")
 async def archive_branch(
     branch_id: UUID,
+    user_context: Dict[str, Any] = Depends(_branch_delete_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -439,10 +441,7 @@ async def archive_branch(
     **Access Control:**
     - OWNER users can only archive branches in their assigned school
     """
-    # Check permissions and get user context
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.BRANCH, Action.DELETE
-    )
+    # user_context provided by dependency injection
     
     # Get branch to validate school access for OWNER
     branch_service = BranchService(session)
@@ -473,6 +472,7 @@ async def archive_branch(
 @router.post("/{branch_id}/unarchive")
 async def unarchive_branch(
     branch_id: UUID,
+    user_context: Dict[str, Any] = Depends(_branch_update_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -491,10 +491,7 @@ async def unarchive_branch(
     **Access Control:**
     - OWNER users can only unarchive branches in their assigned school
     """
-    # Check permissions and get user context
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.BRANCH, Action.UPDATE
-    )
+    # user_context provided by dependency injection
     
     # Get branch to validate school access for OWNER
     branch_service = BranchService(session)
@@ -549,9 +546,7 @@ async def list_archived_branches(
     - OWNER users see only archived branches from their school
     """
     # Check permissions and get user context
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.BRANCH, Action.LIST
-    )
+    user_context = await _branch_list_context()
     
     # Only owners and global admins can view archived branches
     if user_context["user_role"] not in [UserRole.GLOBAL_ADMIN, UserRole.OWNER]:
@@ -637,9 +632,7 @@ async def get_branch_students(
     - PARENT role gets additional filtering by phone number
     """
     # Check permissions and validate branch access
-    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
-        current_user, session, EntityType.BRANCH, Action.READ
-    )
+    user_context = await _branch_read_context()
     
     # Verify branch exists
     branch_service = BranchService(session)
