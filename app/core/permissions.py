@@ -15,6 +15,7 @@ class EntityType(str, Enum):
     BRANCH = "branch"
     STUDENT = "student"
     USER = "user"
+    SCHOOL_CLASS = "school_class"
     MEDIA = "media"
     MEDIA_FOLDER = "media_folder"
 
@@ -41,6 +42,7 @@ class PermissionChecker:
             EntityType.USER: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
             EntityType.MEDIA: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
             EntityType.MEDIA_FOLDER: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
+            EntityType.SCHOOL_CLASS: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
         },
         UserRole.OWNER: {
             # Owner has full access within their school and ALL its branches
@@ -50,6 +52,7 @@ class PermissionChecker:
             EntityType.USER: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # ALL users in their school
             EntityType.MEDIA: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # ALL media in their school
             EntityType.MEDIA_FOLDER: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # ALL folders in their school
+            EntityType.SCHOOL_CLASS: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # ALL classes in their school
         },
         UserRole.BRANCH_ADMIN: {
             # Branch Admin manages only branches assigned to them by the Owner
@@ -59,6 +62,7 @@ class PermissionChecker:
             EntityType.USER: [Action.CREATE, Action.READ, Action.UPDATE, Action.LIST],  # Can create Teachers, Parents in assigned branches
             EntityType.MEDIA: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # Only in assigned branches
             EntityType.MEDIA_FOLDER: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # Only in assigned branches
+            EntityType.SCHOOL_CLASS: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # Classes in assigned branches
         },
         UserRole.TEACHER: {
             EntityType.SCHOOL: [Action.READ],
@@ -67,6 +71,7 @@ class PermissionChecker:
             EntityType.USER: [Action.READ],  # Only themselves
             EntityType.MEDIA: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
             EntityType.MEDIA_FOLDER: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
+            EntityType.SCHOOL_CLASS: [Action.READ, Action.UPDATE, Action.LIST],  # Can view/list and update classes in their branch
         },
         UserRole.PARENT: {
             EntityType.SCHOOL: [Action.READ],
@@ -253,6 +258,17 @@ def get_filtered_entity_params(
             filters["branch_id"] = user_branch_id
         elif user_role == UserRole.PARENT:
             filters["parent_phone"] = user_phone
+
+    elif entity_type == EntityType.SCHOOL_CLASS:
+        # Branch-scoped roles should only see classes in their branch
+        if user_role == UserRole.TEACHER:
+            filters["branch_id"] = user_branch_id
+        elif user_role == UserRole.PARENT:
+            # Parents see classes for their child's branch
+            filters["branch_id"] = user_branch_id
+        elif user_role == UserRole.BRANCH_ADMIN:
+            # BRANCH_ADMIN will be further filtered by assigned branches in validation helpers
+            filters["branch_id"] = user_branch_id
     
     return filters
 

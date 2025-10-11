@@ -1,10 +1,11 @@
 """Student model for database operations."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 from uuid import UUID
-
-from sqlmodel import SQLModel, Field, Relationship
+from datetime import datetime
+from sqlmodel import Field, SQLModel, Column, Relationship
+from sqlalchemy import DateTime
 
 from .base import BaseTable
 
@@ -15,7 +16,10 @@ class Student(BaseTable, table=True):
     __tablename__ = "student"
     
     name: str = Field(max_length=255, index=True)
-    date_of_birth: datetime = Field(index=True)
+    date_of_birth: datetime = Field(
+        sa_column=Column(DateTime(timezone=True), index=True)
+    )
+
     parent_phone: str = Field(max_length=20, index=True)
     parent_email: Optional[str] = Field(None, max_length=255)
     emergency_contact_name: Optional[str] = Field(None, max_length=255)

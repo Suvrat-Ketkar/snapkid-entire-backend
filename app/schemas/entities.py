@@ -1,6 +1,6 @@
 """Pydantic schemas for core entity CRUD operations."""
 
-from datetime import datetime
+from datetime import datetime,timezone
 from typing import Optional, List
 from uuid import UUID
 import re
@@ -99,7 +99,7 @@ class StudentCreate(StudentBase):
     @validator('date_of_birth')
     def validate_date_of_birth(cls, v):
         """Validate that date of birth is not in the future."""
-        if v > datetime.utcnow():
+        if v and v > datetime.now(timezone.utc):
             raise ValueError('Date of birth cannot be in the future')
         return v
 
@@ -117,7 +117,7 @@ class StudentUpdate(BaseModel):
     @validator('date_of_birth')
     def validate_date_of_birth(cls, v):
         """Validate that date of birth is not in the future."""
-        if v and v > datetime.utcnow():
+        if v and v > datetime.now(timezone.utc):
             raise ValueError('Date of birth cannot be in the future')
         return v
 
