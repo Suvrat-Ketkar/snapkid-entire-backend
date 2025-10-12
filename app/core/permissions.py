@@ -196,7 +196,14 @@ class PermissionChecker:
         elif user_role == UserRole.PARENT:
             # Parents can only access their own children
             if target_student_parent_phone and user_phone:
-                if target_student_parent_phone != user_phone:
+                # target_student_parent_phone may be a string or an iterable
+                phones = []
+                if isinstance(target_student_parent_phone, (list, tuple, set)):
+                    phones = [p for p in target_student_parent_phone if p]
+                elif isinstance(target_student_parent_phone, str):
+                    phones = [target_student_parent_phone]
+
+                if user_phone not in phones:
                     raise HTTPException(
                         status_code=status.HTTP_403_FORBIDDEN,
                         detail="You can only access your own children"

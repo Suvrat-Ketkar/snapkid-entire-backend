@@ -32,6 +32,9 @@ class SchoolClassService:
             school_class = SchoolClass(
                 name=class_data.name,
                 archived=class_data.archived or False,
+                standard=getattr(class_data, 'standard', None),
+                division=getattr(class_data, 'division', None),
+                academic_year=getattr(class_data, 'academic_year', None),
                 school_id=class_data.school_id,
                 branch_id=class_data.branch_id
             )

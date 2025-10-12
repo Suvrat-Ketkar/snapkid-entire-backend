@@ -249,7 +249,7 @@ class ValidationHelper:
         current_user: Dict[str, Any],
         session: AsyncSession,
         student_branch_id: UUID,
-        student_parent_phone: Optional[str] = None
+        student_parent_phones: Optional[object] = None
     ) -> None:
         """
         Validate user can access a student based on branch and parent relationship.
@@ -300,7 +300,21 @@ class ValidationHelper:
         
         # Parents can only access their own children
         elif user_role == UserRole.PARENT.value:
-            if not student_parent_phone or student_parent_phone != user_phone:
+            # student_parent_phones can be a single string or an iterable of strings
+            if not student_parent_phones:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="You can only access your own children"
+                )
+
+            # Normalize to list
+            phones = []
+            if isinstance(student_parent_phones, (list, tuple, set)):
+                phones = [p for p in student_parent_phones if p]
+            elif isinstance(student_parent_phones, str):
+                phones = [student_parent_phones]
+
+            if user_phone not in phones:
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail="You can only access your own children"
@@ -378,6 +392,86 @@ class ValidationHelper:
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"You can only access {entity_description} in your own school"
             )
+
+    @staticmethod
+    async def get_user_scoped_school_id(
+        current_user: Dict[str, Any],
+        session: AsyncSession,
+        requested_school_id: Optional[UUID] = None,
+        branch_ids_filter: Optional[List[UUID]] = None,
+        user_context: Optional[Dict[str, Any]] = None
+    ) -> Optional[UUID]:
+        """
+        Derive and validate the effective school_id for the current user.
+
+        Behavior by role:
+        - GLOBAL_ADMIN: returns requested_school_id (no restriction)
+        - OWNER: returns requested_school_id or user's school_id; enforces same-school if requested is provided
+        - BRANCH_ADMIN: returns the school_id from assigned branches; validates requested_school_id if provided
+        - TEACHER/PARENT: returns the school_id from the user's branch; validates requested_school_id if provided
+        """
+        from app.models.user import UserRole
+
+        role = current_user.get("role")
+        # Fast path: global admin is unrestricted
+        if role == UserRole.GLOBAL_ADMIN.value:
+            return requested_school_id
+
+        # Owner: scope to their own school
+        if role == UserRole.OWNER.value:
+            user_school_id_str = current_user.get("school_id")
+            if not user_school_id_str:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="OWNER user has no school assignment"
+                )
+            user_school_id = UUID(user_school_id_str)
+            if requested_school_id and requested_school_id != user_school_id:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="You can only access entities in your own school"
+                )
+            return requested_school_id or user_school_id
+
+        # Branch Admin: use assigned branches context
+        if role == UserRole.BRANCH_ADMIN.value:
+            branch_admin_ctx = await ValidationHelper.get_branch_admin_context(current_user, session)
+            if not branch_admin_ctx:
+                # No assignments
+                return None
+            admin_school_id = branch_admin_ctx.get("school_id")
+            if requested_school_id and requested_school_id != admin_school_id:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="You can only access branches within your assigned school"
+                )
+            return admin_school_id
+
+        # Teacher/Parent: use user's branch to derive school
+        if role in [UserRole.TEACHER.value, UserRole.PARENT.value]:
+            user_branch_id_str = current_user.get("branch_id")
+            if not user_branch_id_str:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="You have no branch assignment"
+                )
+            from app.services.branch_service import BranchService
+            branch_service = BranchService(session)
+            user_branch = await branch_service.get_branch_by_id(UUID(user_branch_id_str))
+            if not user_branch:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Branch not found"
+                )
+            if requested_school_id and requested_school_id != user_branch.school_id:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="You can only access your branch's school"
+                )
+            return user_branch.school_id
+
+        # Default: return requested as-is (or None)
+        return requested_school_id
 
     @staticmethod
     async def validate_user_create_permissions(

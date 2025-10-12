@@ -208,25 +208,13 @@ async def list_branches(
         )
     
     # Set school filter based on user role
-    filtered_school_id = school_id
-    
-    # Apply school-level filtering for OWNER users
-    if user_context["user_role"] == UserRole.OWNER and user_context["user_school_id"]:
-        # OWNER users can only see branches within their assigned school
-        if not filtered_school_id:
-            filtered_school_id = UUID(user_context["user_school_id"])
-    elif user_context["user_role"] == UserRole.BRANCH_ADMIN and branch_ids_filter:
-        # Get school_id from first assigned branch for BRANCH_ADMIN
-        branch_service = BranchService(session)
-        first_branch = await branch_service.get_branch_by_id(branch_ids_filter[0])
-        if first_branch:
-            filtered_school_id = first_branch.school_id
-    elif user_context["user_role"] in [UserRole.TEACHER, UserRole.PARENT] and user_context["user_branch_id"]:
-        # Get school_id from user's branch
-        branch_service = BranchService(session)
-        user_branch = await branch_service.get_branch_by_id(UUID(user_context["user_branch_id"]))
-        if user_branch:
-            filtered_school_id = user_branch.school_id
+    filtered_school_id = await ValidationHelper.get_user_scoped_school_id(
+        current_user,
+        session,
+        requested_school_id=school_id,
+        branch_ids_filter=branch_ids_filter,
+        user_context=user_context
+    )
     
     # Get branches
     branch_service = BranchService(session)
@@ -556,18 +544,11 @@ async def list_archived_branches(
         )
     
     # Set school filter based on user role
-    filtered_school_id = school_id
-    
-    # Apply school-level filtering for OWNER users
-    if user_context["user_role"] == UserRole.OWNER and user_context["user_school_id"]:
-        # OWNER users can only see archived branches within their assigned school
-        if not filtered_school_id:
-            filtered_school_id = UUID(user_context["user_school_id"])
-        elif filtered_school_id != UUID(user_context["user_school_id"]):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You can only view archived branches from your school"
-            )
+    filtered_school_id = await ValidationHelper.get_user_scoped_school_id(
+        current_user,
+        session,
+        requested_school_id=school_id
+    )
     
     # Get archived branches
     branch_service = BranchService(session)

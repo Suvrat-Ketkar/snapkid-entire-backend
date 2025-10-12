@@ -34,12 +34,14 @@ class StudentService:
             student = Student(
                 name=student_data.name,
                 date_of_birth=student_data.date_of_birth,
-                parent_phone=student_data.parent_phone,
-                parent_email=student_data.parent_email,
-                emergency_contact_name=student_data.emergency_contact_name,
-                emergency_contact_phone=student_data.emergency_contact_phone,
+                gender=getattr(student_data, 'gender', None),
+                father_name=getattr(student_data, 'father_name', None),
+                father_phone=getattr(student_data, 'father_phone', None),
+                mother_name=getattr(student_data, 'mother_name', None),
+                mother_phone=getattr(student_data, 'mother_phone', None),
                 medical_notes=student_data.medical_notes,
-                branch_id=student_data.branch_id
+                branch_id=student_data.branch_id,
+                school_id=getattr(student_data, 'school_id', None)
             )
             
             self.session.add(student)
@@ -62,7 +64,7 @@ class StudentService:
         self, 
         params: EntityListParams,
         branch_id: Optional[UUID] = None,
-        parent_phone: Optional[str] = None
+    parent_phone: Optional[str] = None
     ) -> Tuple[List[Student], int]:
         """Get students with pagination and optional filters."""
         # Build base query
@@ -74,15 +76,17 @@ class StudentService:
         
         # Filter by parent phone if provided (for parent access)
         if parent_phone:
-            query = query.where(Student.parent_phone == parent_phone)
+            query = query.where(
+                (Student.father_phone == parent_phone) | (Student.mother_phone == parent_phone)
+            )
         
         # Add search filter if provided
         if params.search:
             search_term = f"%{params.search}%"
             query = query.where(
                 (Student.name.ilike(search_term)) |
-                (Student.parent_phone.ilike(search_term)) |
-                (Student.parent_email.ilike(search_term))
+                (Student.father_phone.ilike(search_term)) |
+                (Student.mother_phone.ilike(search_term))
             )
         
         # Get total count for pagination
@@ -106,7 +110,8 @@ class StudentService:
         params: EntityListParams,
         branch_id: Optional[UUID] = None,
         branch_ids_filter: Optional[List[UUID]] = None,
-        parent_phone: Optional[str] = None
+        parent_phone: Optional[str] = None,
+        school_id: Optional[UUID] = None  # Optional school scoping
     ) -> Tuple[List[Student], int]:
         """Get students with pagination and optional filters, including branch IDs filter.
         
@@ -125,18 +130,24 @@ class StudentService:
             query = query.where(Student.branch_id.in_(branch_ids_filter))
         elif branch_id:
             query = query.where(Student.branch_id == branch_id)
+
+        # School filtering - restrict to a specific school when provided
+        if school_id:
+            query = query.where(Student.school_id == school_id)
         
         # Filter by parent phone if provided (for parent access)
         if parent_phone:
-            query = query.where(Student.parent_phone == parent_phone)
+            query = query.where(
+                (Student.father_phone == parent_phone) | (Student.mother_phone == parent_phone)
+            )
         
         # Add search filter if provided
         if params.search:
             search_term = f"%{params.search}%"
             query = query.where(
                 (Student.name.ilike(search_term)) |
-                (Student.parent_phone.ilike(search_term)) |
-                (Student.parent_email.ilike(search_term))
+                (Student.father_phone.ilike(search_term)) |
+                (Student.mother_phone.ilike(search_term))
             )
         
         # Get total count for pagination
@@ -209,7 +220,7 @@ class StudentService:
         """Get all students for a parent (by phone number)."""
         result = await self.session.execute(
             select(Student)
-            .where(Student.parent_phone == parent_phone)
+            .where((Student.father_phone == parent_phone) | (Student.mother_phone == parent_phone))
             .order_by(Student.name)
         )
         return result.scalars().all()
@@ -236,7 +247,10 @@ class StudentService:
         """Check if a student belongs to a specific parent."""
         result = await self.session.execute(
             select(func.count(Student.id)).where(
-                and_(Student.id == student_id, Student.parent_phone == parent_phone)
+                and_(
+                    Student.id == student_id,
+                    ((Student.father_phone == parent_phone) | (Student.mother_phone == parent_phone))
+                )
             )
         )
         count = result.scalar() or 0

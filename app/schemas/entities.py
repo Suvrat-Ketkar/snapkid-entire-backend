@@ -85,16 +85,18 @@ class StudentBase(BaseModel):
     """Base schema for student data."""
     name: str = Field(..., min_length=2, max_length=255)
     date_of_birth: datetime
-    parent_phone: str = Field(..., min_length=10, max_length=20)
-    parent_email: Optional[str] = Field(None, max_length=255)
-    emergency_contact_name: Optional[str] = Field(None, max_length=255)
-    emergency_contact_phone: Optional[str] = Field(None, min_length=10, max_length=20)
+    gender: Optional[str] = Field(None, max_length=20)
+    father_name: Optional[str] = Field(None, max_length=255)
+    father_phone: Optional[str] = Field(None, min_length=10, max_length=20)
+    mother_name: Optional[str] = Field(None, max_length=255)
+    mother_phone: Optional[str] = Field(None, min_length=10, max_length=20)
     medical_notes: Optional[str] = Field(None, max_length=1000)
 
 
 class StudentCreate(StudentBase):
     """Schema for creating a new student."""
     branch_id: UUID
+    school_id: Optional[UUID] = None
 
     @validator('date_of_birth')
     def validate_date_of_birth(cls, v):
@@ -108,10 +110,11 @@ class StudentUpdate(BaseModel):
     """Schema for updating a student."""
     name: Optional[str] = Field(None, min_length=2, max_length=255)
     date_of_birth: Optional[datetime] = None
-    parent_phone: Optional[str] = Field(None, min_length=10, max_length=20)
-    parent_email: Optional[str] = Field(None, max_length=255)
-    emergency_contact_name: Optional[str] = Field(None, max_length=255)
-    emergency_contact_phone: Optional[str] = Field(None, min_length=10, max_length=20)
+    gender: Optional[str] = Field(None, max_length=20)
+    father_name: Optional[str] = Field(None, max_length=255)
+    father_phone: Optional[str] = Field(None, min_length=10, max_length=20)
+    mother_name: Optional[str] = Field(None, max_length=255)
+    mother_phone: Optional[str] = Field(None, min_length=10, max_length=20)
     medical_notes: Optional[str] = Field(None, max_length=1000)
 
     @validator('date_of_birth')
@@ -126,6 +129,7 @@ class StudentResponse(StudentBase):
     """Schema for student response data."""
     id: UUID
     branch_id: UUID
+    school_id: Optional[UUID]
     created_at: datetime
     updated_at: datetime
 
@@ -290,6 +294,9 @@ class SchoolClassBase(BaseModel):
     """Base schema for school class data."""
     name: str = Field(..., min_length=1, max_length=255)
     archived: Optional[bool] = False
+    standard: Optional[str] = Field(None, min_length=1, max_length=255)
+    division: Optional[str] = Field(None, min_length=1, max_length=50)
+    academic_year: Optional[str] = Field(None, min_length=4, max_length=50)
 
 
 class SchoolClassCreate(SchoolClassBase):
@@ -302,6 +309,9 @@ class SchoolClassUpdate(BaseModel):
     """Schema for updating a class."""
     name: Optional[str] = Field(None, min_length=1, max_length=255)
     archived: Optional[bool] = None
+    standard: Optional[str] = Field(None, min_length=1, max_length=255)
+    division: Optional[str] = Field(None, min_length=1, max_length=50)
+    academic_year: Optional[str] = Field(None, min_length=4, max_length=50)
 
 
 class SchoolClassResponse(SchoolClassBase):
@@ -309,6 +319,9 @@ class SchoolClassResponse(SchoolClassBase):
     id: UUID
     school_id: UUID
     branch_id: Optional[UUID]
+    standard: Optional[str]
+    division: Optional[str]
+    academic_year: Optional[str]
     created_at: datetime
     updated_at: datetime
 

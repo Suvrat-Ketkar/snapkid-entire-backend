@@ -48,6 +48,56 @@ async def _student_delete_context(current_user: Dict[str, Any] = Depends(get_cur
     return await _student_delete_validator(current_user, session)
 
 
+# @router.post("/", response_model=StudentResponse, status_code=status.HTTP_201_CREATED)
+# async def create_student(
+#     student_data: StudentCreate,
+#     user_context: Dict[str, Any] = Depends(_student_create_context),
+#     current_user: Dict[str, Any] = Depends(get_current_user),
+#     session: AsyncSession = Depends(get_session)
+# ):
+#     """
+#     Create a new student.
+    
+#     **Requires:** Owner or Admin role
+#     - **name**: Student name (2-255 chars)
+#     - **date_of_birth**: Student's date of birth (cannot be in future)
+#     - **parent_phone**: Parent's phone number (10-20 chars)
+#     - **parent_email**: Optional parent email
+#     - **emergency_contact_name**: Optional emergency contact name
+#     - **emergency_contact_phone**: Optional emergency contact phone
+#     - **medical_notes**: Optional medical notes (max 1000 chars)
+#     - **branch_id**: ID of the branch this student belongs to
+#     """
+#     # user_context provided by dependency injection
+    
+#     # Verify branch exists
+#     branch_service = BranchService(session)
+#     branch = await branch_service.get_branch_by_id(student_data.branch_id)
+    
+#     if not branch:
+#         raise HTTPException(
+#             status_code=status.HTTP_404_NOT_FOUND,
+#             detail="Branch not found"
+#         )
+    
+#     # Validate user can create students in this branch
+#     await ValidationHelper.validate_branch_access_for_role(
+#         user_context, student_data.branch_id, session
+#     )
+    
+#     # Create student
+#     student_service = StudentService(session)
+#     student = await student_service.create_student(student_data)
+    
+#     if not student:
+#         raise HTTPException(
+#             status_code=status.HTTP_400_BAD_REQUEST,
+#             detail="Failed to create student."
+#         )
+    
+#     return student
+
+
 @router.post("/", response_model=StudentResponse, status_code=status.HTTP_201_CREATED)
 async def create_student(
     student_data: StudentCreate,
@@ -57,46 +107,121 @@ async def create_student(
 ):
     """
     Create a new student.
-    
-    **Requires:** Owner or Admin role
-    - **name**: Student name (2-255 chars)
-    - **date_of_birth**: Student's date of birth (cannot be in future)
-    - **parent_phone**: Parent's phone number (10-20 chars)
-    - **parent_email**: Optional parent email
-    - **emergency_contact_name**: Optional emergency contact name
-    - **emergency_contact_phone**: Optional emergency contact phone
-    - **medical_notes**: Optional medical notes (max 1000 chars)
-    - **branch_id**: ID of the branch this student belongs to
+
+    Permissions:
+    - GLOBAL_ADMIN: Can create students for any branch
+    - OWNER: Can only create students in branches of their own school
+    - BRANCH_ADMIN / TEACHER: Can only create students in their assigned branch
     """
-    # user_context provided by dependency injection
-    
-    # Verify branch exists
+    # --- 1️⃣ Verify branch exists ---
     branch_service = BranchService(session)
     branch = await branch_service.get_branch_by_id(student_data.branch_id)
-    
     if not branch:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Branch not found"
         )
-    
-    # Validate user can create students in this branch
-    await ValidationHelper.validate_branch_access_for_role(
-        user_context, student_data.branch_id, session
+
+    # --- 2️⃣ Validate school access (same as branch_create pattern) ---
+    # Ensure OWNERs cannot create students in another school
+    ValidationHelper.validate_same_school_access(
+        current_user,
+        branch.school_id,
+        "students"
     )
-    
-    # Create student
+
+    # --- 3️⃣ Validate branch access based on role ---
+    await ValidationHelper.validate_branch_access_for_role(
+        user_context,
+        student_data.branch_id,
+        session
+    )
+
+    # --- 4️⃣ Create student ---
     student_service = StudentService(session)
     student = await student_service.create_student(student_data)
-    
+
     if not student:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Failed to create student."
         )
-    
+
     return student
 
+# @router.get("/", response_model=StudentListResponse)
+# async def list_students(
+#     page: int = Query(1, ge=1, description="Page number"),
+#     page_size: int = Query(20, ge=1, le=100, description="Items per page"),
+#     search: str = Query(None, description="Search term"),
+#     branch_id: UUID = Query(None, description="Filter by branch ID"),
+#     user_context: Dict[str, Any] = Depends(_student_list_context),
+#     current_user: Dict[str, Any] = Depends(get_current_user),
+#     session: AsyncSession = Depends(get_session)
+# ):
+#     """
+#     List students with pagination.
+    
+#     **Permissions:**
+#     - **Owner**: Can see all students
+#     - **Admin**: Can see all students
+#     - **Branch Admin/Teacher**: Can see students in their branch
+#     - **Parent**: Can see only their own children
+#     """
+#     # user_context provided by dependency injection
+    
+#     user_role = user_context["user_role"]
+#     user_phone = user_context["user_phone"]
+    
+#     # Get filtered branch IDs using centralized helper
+#     accessible_branch_ids = await ValidationHelper.get_user_filtered_branch_ids(
+#         current_user, session, branch_id
+#     )
+    
+#     # Determine filtering parameters
+#     filtered_branch_id = None
+#     branch_ids_filter = None
+#     parent_phone_filter = None
+    
+#     # Handle role-specific filtering
+#     if user_role == UserRole.PARENT:
+#         parent_phone_filter = user_phone
+    
+#     if accessible_branch_ids is None:
+#         # Unrestricted access (OWNER/GLOBAL_ADMIN)
+#         filtered_branch_id = branch_id
+#     elif not accessible_branch_ids:
+#         # No access - return empty result
+#         return StudentListResponse(
+#             students=[], total=0, page=page, page_size=page_size, total_pages=0
+#         )
+#     elif len(accessible_branch_ids) == 1:
+#         # Single branch access
+#         filtered_branch_id = accessible_branch_ids[0] if not branch_id else branch_id
+#     else:
+#         # Multiple branch access (BRANCH_ADMIN)
+#         if branch_id:
+#             filtered_branch_id = branch_id
+#         else:
+#             branch_ids_filter = accessible_branch_ids
+    
+#     # Get students
+#     student_service = StudentService(session)
+#     params = EntityListParams(page=page, page_size=page_size, search=search)
+#     students, total = await student_service.get_students_with_branch_filter(
+#         params, filtered_branch_id, branch_ids_filter, parent_phone_filter
+#     )
+    
+#     # Calculate pagination info
+#     total_pages = math.ceil(total / page_size) if total > 0 else 1
+    
+#     return StudentListResponse(
+#         students=students,
+#         total=total,
+#         page=page,
+#         page_size=page_size,
+#         total_pages=total_pages
+#     )
 
 @router.get("/", response_model=StudentListResponse)
 async def list_students(
@@ -104,66 +229,75 @@ async def list_students(
     page_size: int = Query(20, ge=1, le=100, description="Items per page"),
     search: str = Query(None, description="Search term"),
     branch_id: UUID = Query(None, description="Filter by branch ID"),
+    school_id: UUID = Query(None, description="Filter by school ID"),
     user_context: Dict[str, Any] = Depends(_student_list_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
     """
     List students with pagination.
-    
+
     **Permissions:**
-    - **Owner**: Can see all students
-    - **Admin**: Can see all students
-    - **Branch Admin/Teacher**: Can see students in their branch
-    - **Parent**: Can see only their own children
+    - **GLOBAL_ADMIN**: Can see students across all schools.
+    - **OWNER**: Can only see students of their own school.
+    - **BRANCH_ADMIN / TEACHER**: Can see students in their branch.
+    - **PARENT**: Can see only their own children.
     """
-    # user_context provided by dependency injection
-    
     user_role = user_context["user_role"]
     user_phone = user_context["user_phone"]
-    
-    # Get filtered branch IDs using centralized helper
+
+    # --- 1️⃣ Derive effective school scope ---
+    effective_school_id = await ValidationHelper.get_user_scoped_school_id(
+        current_user,
+        session,
+        requested_school_id=school_id
+    )
+
+    # --- 2️⃣ Get Accessible Branches for this User ---
     accessible_branch_ids = await ValidationHelper.get_user_filtered_branch_ids(
         current_user, session, branch_id
     )
-    
-    # Determine filtering parameters
+
+    # --- 3️⃣ Determine Filtering Strategy ---
     filtered_branch_id = None
     branch_ids_filter = None
     parent_phone_filter = None
-    
-    # Handle role-specific filtering
+
     if user_role == UserRole.PARENT:
         parent_phone_filter = user_phone
-    
+
     if accessible_branch_ids is None:
-        # Unrestricted access (OWNER/GLOBAL_ADMIN)
+        # Unrestricted access (GLOBAL_ADMIN)
         filtered_branch_id = branch_id
     elif not accessible_branch_ids:
-        # No access - return empty result
+        # No accessible branches → return empty result
         return StudentListResponse(
             students=[], total=0, page=page, page_size=page_size, total_pages=0
         )
     elif len(accessible_branch_ids) == 1:
-        # Single branch access
-        filtered_branch_id = accessible_branch_ids[0] if not branch_id else branch_id
+        # Single-branch access
+        filtered_branch_id = branch_id or accessible_branch_ids[0]
     else:
-        # Multiple branch access (BRANCH_ADMIN)
-        if branch_id:
-            filtered_branch_id = branch_id
-        else:
-            branch_ids_filter = accessible_branch_ids
-    
-    # Get students
+        # Multi-branch access (e.g., Branch Admin with several branches)
+        branch_ids_filter = (
+            [branch_id] if branch_id else accessible_branch_ids
+        )
+
+    # --- 4️⃣ Fetch Students via Service ---
     student_service = StudentService(session)
     params = EntityListParams(page=page, page_size=page_size, search=search)
+
     students, total = await student_service.get_students_with_branch_filter(
-        params, filtered_branch_id, branch_ids_filter, parent_phone_filter
+        params,
+        filtered_branch_id,
+        branch_ids_filter,
+        parent_phone_filter,
+        school_id=effective_school_id
     )
-    
-    # Calculate pagination info
+
+    # --- 5️⃣ Pagination Metadata ---
     total_pages = math.ceil(total / page_size) if total > 0 else 1
-    
+
     return StudentListResponse(
         students=students,
         total=total,
@@ -203,7 +337,7 @@ async def get_student(
     
     # Use centralized student access validation
     await ValidationHelper.validate_student_access(
-        current_user, session, student.branch_id, student.parent_phone
+        current_user, session, student.branch_id, (student.father_phone, student.mother_phone)
     )
     
     return student
@@ -244,7 +378,7 @@ async def update_student(
     
     # Validate user can access and update this student
     await ValidationHelper.validate_student_access(
-        current_user, session, student.branch_id, student.parent_phone
+        current_user, session, student.branch_id, (student.father_phone, student.mother_phone)
     )
     
     # Update student
@@ -285,7 +419,7 @@ async def delete_student(
     
     # Validate user can access this student
     await ValidationHelper.validate_student_access(
-        current_user, session, student.branch_id, student.parent_phone
+        current_user, session, student.branch_id, (student.father_phone, student.mother_phone)
     )
     
     # Delete student
@@ -325,11 +459,11 @@ async def get_my_children(
             detail="This endpoint is only available for parents"
         )
     
-    # Get children by parent phone
+    # Get children by parent phone (match either father or mother)
     student_service = StudentService(session)
     params = EntityListParams(page=page, page_size=page_size, search=search)
     students, total = await student_service.get_students_with_pagination(
-        params, None, user_phone  # Filter by parent phone
+        params, None, user_phone  # Filter by parent phone (father or mother)
     )
     
     # Calculate pagination info
@@ -342,12 +476,14 @@ async def get_my_children(
                 "id": student.id,
                 "name": student.name,
                 "date_of_birth": student.date_of_birth,
-                "parent_phone": student.parent_phone,
-                "parent_email": student.parent_email,
-                "emergency_contact_name": student.emergency_contact_name,
-                "emergency_contact_phone": student.emergency_contact_phone,
+                "gender": student.gender,
+                "father_name": student.father_name,
+                "father_phone": student.father_phone,
+                "mother_name": student.mother_name,
+                "mother_phone": student.mother_phone,
                 "medical_notes": student.medical_notes,
                 "branch_id": student.branch_id,
+                "school_id": student.school_id,
                 "created_at": student.created_at,
                 "updated_at": student.updated_at
             }
