@@ -170,27 +170,6 @@
 #             email="south@brightfuture.com",
 #             school_id=school_2.id
 #         )
-#         session.add(branch_2_2)
-#         await session.commit()
-#         await session.refresh(branch_2_2)
-#         print(f"✅ Created branch: {branch_2_2.name}")
-
-#         # Owner for second school
-#         owner_2 = await user_service.create_user(
-#             name="Alice Bright",
-#             phone="6666666666",
-#             role=UserRole.OWNER,
-#             school_id=school_2.id,
-#             email="owner@brightfuture.com"
-#         )
-#         print(f"✅ Created owner: {owner_2.name} (Phone: {owner_2.phone})")
-
-#         print("\n🎉 Test data seeding complete!")
-#         print("\n📝 Summary of created users:")
-#         print("===========================")
-#         print(f"Global Admin:  {global_admin.name} - Phone: {global_admin.phone}")
-#         print(f"\nFirst School ({school.name}):")
-#         print(f"  Owner:         {owner.name} - Phone: {owner.phone}")
 #         print(f"  Additional Owner: {school_admin.name} - Phone: {school_admin.phone}")
 #         print(f"  Branch Admin:  {branch_admin.name} - Phone: {branch_admin.phone}")
 #         print(f"  Teacher:       {teacher.name} - Phone: {teacher.phone}")

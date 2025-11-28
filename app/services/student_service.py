@@ -31,6 +31,7 @@ class StudentService:
             if branch_exists.scalar() == 0:
                 return None
             
+            # Create student with class assignment if provided
             student = Student(
                 name=student_data.name,
                 date_of_birth=student_data.date_of_birth,
@@ -41,7 +42,8 @@ class StudentService:
                 mother_phone=getattr(student_data, 'mother_phone', None),
                 medical_notes=student_data.medical_notes,
                 branch_id=student_data.branch_id,
-                school_id=getattr(student_data, 'school_id', None)
+                school_id=getattr(student_data, 'school_id', None),
+                school_class_id=getattr(student_data, 'school_class_id', None)
             )
             
             self.session.add(student)

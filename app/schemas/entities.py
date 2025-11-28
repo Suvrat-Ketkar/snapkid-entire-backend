@@ -95,8 +95,18 @@ class StudentBase(BaseModel):
 
 class StudentCreate(StudentBase):
     """Schema for creating a new student."""
-    branch_id: UUID
-    school_id: Optional[UUID] = None
+    branch_id: Optional[UUID] = Field(
+        None,
+        description="Branch ID for the student. Will be auto-filled for TEACHER role."
+    )
+    school_id: Optional[UUID] = Field(
+        None,
+        description="Optional school ID. If not provided, will use the current user's school."
+    )
+    school_class_id: Optional[UUID] = Field(
+        None, 
+        description="Optional class ID to assign the student to. Teachers must have access to this class."
+    )
 
     @validator('date_of_birth')
     def validate_date_of_birth(cls, v):
@@ -239,6 +249,8 @@ class UserResponse(BaseModel):
     school_id: Optional[UUID]
     # Single branch assignment id (if any). Use None for school/global users.
     assigned_branch_id: Optional[UUID] = None
+    # List of assigned class IDs (for TEACHER role)
+    assigned_class_ids: List[UUID] = Field(default_factory=list)
     last_login: Optional[datetime]
     created_at: datetime
     updated_at: datetime

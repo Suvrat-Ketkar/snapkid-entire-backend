@@ -67,7 +67,7 @@ class PermissionChecker:
         UserRole.TEACHER: {
             EntityType.SCHOOL: [Action.READ],
             EntityType.BRANCH: [Action.READ, Action.LIST],  # Only their own branch
-            EntityType.STUDENT: [Action.READ, Action.UPDATE, Action.LIST],  # Only in their branch
+            EntityType.STUDENT: [Action.CREATE, Action.READ, Action.UPDATE, Action.LIST],  # Only in their branch
             EntityType.USER: [Action.READ],  # Only themselves
             EntityType.MEDIA: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
             EntityType.MEDIA_FOLDER: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],

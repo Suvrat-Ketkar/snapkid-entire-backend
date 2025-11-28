@@ -112,9 +112,37 @@ async def create_student(
     - GLOBAL_ADMIN: Can create students for any branch
     - OWNER: Can only create students in branches of their own school
     - BRANCH_ADMIN / TEACHER: Can only create students in their assigned branch
+
+    If the user is a TEACHER and no school_class_id is provided, the student will
+    be created without a class. The teacher must explicitly assign a class.
     """
-    # --- 1️⃣ Verify branch exists ---
+    # --- 1️⃣ Get branch_id based on user role ---
     branch_service = BranchService(session)
+
+    # For teachers, get their assigned branch
+    if current_user["role"] == UserRole.TEACHER:
+        # Get teacher's assigned branches
+        from app.services.branch_assignment_service import BranchAssignmentService
+        branch_assignment_service = BranchAssignmentService(session)
+        teacher_branches = await branch_assignment_service.get_user_assigned_branches(UUID(current_user["sub"]))
+        
+        if not teacher_branches:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Teacher is not assigned to any branch"
+            )
+        
+        # If branch_id was provided, verify it matches teacher's branch
+        if student_data.branch_id and student_data.branch_id != teacher_branches[0].id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You can only create students in your assigned branch"
+            )
+        
+        # Use teacher's branch
+        student_data.branch_id = teacher_branches[0].id
+
+    # Now verify the branch exists
     branch = await branch_service.get_branch_by_id(student_data.branch_id)
     if not branch:
         raise HTTPException(
@@ -122,7 +150,11 @@ async def create_student(
             detail="Branch not found"
         )
 
-    # --- 2️⃣ Validate school access (same as branch_create pattern) ---
+    # --- 2️⃣ Set school_id from current user if not provided ---
+    if not student_data.school_id and current_user.get("school_id"):
+        student_data.school_id = UUID(current_user["school_id"])
+
+    # --- 3️⃣ Validate school access (same as branch_create pattern) ---
     # Ensure OWNERs cannot create students in another school
     ValidationHelper.validate_same_school_access(
         current_user,
@@ -130,14 +162,23 @@ async def create_student(
         "students"
     )
 
-    # --- 3️⃣ Validate branch access based on role ---
+    # --- 4️⃣ Validate branch access based on role ---
     await ValidationHelper.validate_branch_access_for_role(
         user_context,
         student_data.branch_id,
         session
     )
 
-    # --- 4️⃣ Create student ---
+    # --- 5️⃣ Handle class assignment for TEACHER role ---
+    if current_user["role"] == UserRole.TEACHER and student_data.school_class_id:
+        await ValidationHelper.validate_teacher_class_access(
+            UUID(current_user["sub"]),
+            student_data.school_class_id,
+            session
+        )
+        # If no class_id provided, we'll create the student without a class
+
+    # --- 6️⃣ Create student ---
     student_service = StudentService(session)
     student = await student_service.create_student(student_data)
 

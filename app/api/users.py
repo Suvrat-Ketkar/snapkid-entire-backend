@@ -467,6 +467,7 @@ async def get_my_profile(
     Get current user's profile.
     
     **Accessible to all authenticated users**
+    Returns user details including branch and class assignments.
     """
     user_id = UUID(current_user["sub"])
     
@@ -479,7 +480,26 @@ async def get_my_profile(
             detail="User profile not found"
         )
     
-    return user
+    # Get branch assignment
+    from app.services.branch_assignment_service import BranchAssignmentService
+    branch_assignment_service = BranchAssignmentService(session)
+    assigned_branches = await branch_assignment_service.get_user_assigned_branches(user.id)
+    assigned_branch_id = assigned_branches[0].id if assigned_branches else None
+    
+    # Get class assignments (for TEACHER role)
+    assigned_class_ids = []
+    if user.role == UserRole.TEACHER:
+        from app.services.class_assignment_service import ClassAssignmentService
+        class_assignment_service = ClassAssignmentService(session)
+        assigned_classes = await class_assignment_service.get_user_assigned_classes(user.id)
+        assigned_class_ids = [cls.id for cls in assigned_classes]
+    
+    # Prepare response data
+    user_data = user.dict()
+    user_data['assigned_branch_id'] = assigned_branch_id
+    user_data['assigned_class_ids'] = assigned_class_ids
+    
+    return UserResponse(**user_data)
 
 
 @router.put("/me/profile", response_model=UserResponse)

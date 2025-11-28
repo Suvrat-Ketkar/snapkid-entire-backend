@@ -115,8 +115,31 @@ class ValidationHelper:
                     detail="You can only access branches assigned to you by the Owner"
                 )
         
-        # Single branch roles
-        elif user_role in [UserRole.TEACHER, UserRole.PARENT]:
+        # Teacher - use branch in context or assigned branches
+        elif user_role == UserRole.TEACHER:
+            user_branch_id = user_context.get("user_branch_id")
+            if user_branch_id:
+                if UUID(user_branch_id) != target_branch_id:
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail="You can only access your assigned branch"
+                    )
+                return
+
+            from app.services.branch_assignment_service import BranchAssignmentService
+
+            assignment_service = BranchAssignmentService(session)
+            assigned_branches = await assignment_service.get_user_assigned_branches(user_context["user_id"])
+            assigned_branch_ids = {branch.id for branch in assigned_branches}
+
+            if target_branch_id not in assigned_branch_ids:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="You can only access your assigned branch"
+                )
+
+        # Parent - single branch role
+        elif user_role == UserRole.PARENT:
             user_branch_id = user_context.get("user_branch_id")
             if not user_branch_id or UUID(user_branch_id) != target_branch_id:
                 raise HTTPException(
@@ -124,6 +147,31 @@ class ValidationHelper:
                     detail="You can only access your assigned branch"
                 )
     
+    @staticmethod
+    async def validate_teacher_class_access(
+        teacher_id: UUID,
+        class_id: UUID,
+        session: AsyncSession
+    ) -> None:
+        """Validate that a teacher can assign students to the given class."""
+        from app.services.class_assignment_service import ClassAssignmentService
+
+        class_assignment_service = ClassAssignmentService(session)
+        teacher_classes = await class_assignment_service.get_user_assigned_classes(teacher_id)
+
+        if not teacher_classes:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You are not assigned to any classes"
+            )
+
+        teacher_class_ids = {assigned_class.id for assigned_class in teacher_classes}
+        if class_id not in teacher_class_ids:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You don't have permission to assign students to this class"
+            )
+
     @staticmethod
     async def get_user_filtered_branch_ids(
         current_user: Dict[str, Any],
