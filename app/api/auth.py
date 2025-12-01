@@ -21,6 +21,9 @@ from app.schemas.auth import (
 )
 from app.core.settings import settings
 
+from app.schemas.auth import EmailLoginRequest, EmailOTPVerifyRequest
+from app.services.cognito_email_otp import start_email_auth, verify_email_otp
+
 # Create router
 router = APIRouter(prefix="/auth", tags=["authentication"])
 
@@ -224,3 +227,25 @@ async def get_current_user_info(
         branch_id=current_user.get("branch_id"),
         is_active=current_user["is_active"]
     )
+
+@router.post("/email-login")
+async def email_login(request: EmailLoginRequest):
+    """Start email OTP login using AWS Cognito."""
+    result, error = start_email_auth(request.email)
+    if error == "email_not_found":
+        raise HTTPException(status_code=404, detail="Email not found")
+    if error:
+        raise HTTPException(status_code=500, detail=error)
+    return result
+
+
+
+@router.post("/email-verify-otp")
+async def email_verify_otp(request: EmailOTPVerifyRequest):
+    """Verify email OTP using AWS Cognito."""
+    tokens, error = verify_email_otp(request.email, request.otp, request.session)
+    if error == "invalid_otp":
+        raise HTTPException(status_code=400, detail="Invalid or expired OTP")
+    if error:
+        raise HTTPException(status_code=500, detail=error)
+    return tokens

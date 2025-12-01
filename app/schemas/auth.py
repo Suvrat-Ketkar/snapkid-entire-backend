@@ -1,6 +1,7 @@
 """Pydantic schemas for authentication API."""
 
 from typing import Optional
+from fastapi import Request
 from pydantic import BaseModel, Field, validator
 import re
 
@@ -98,3 +99,15 @@ class CurrentUser(BaseModel):
     
     class Config:
         from_attributes = True
+
+
+class EmailLoginRequest(BaseModel):
+    """Request schema for starting email OTP login."""
+    email: str
+
+
+class EmailOTPVerifyRequest(BaseModel):
+    """Request schema for verifying email OTP."""
+    email: str
+    otp: str
+    session: str

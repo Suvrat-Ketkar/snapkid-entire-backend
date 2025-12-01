@@ -39,6 +39,11 @@ class Settings(BaseSettings):
     AWS_SECRET_ACCESS_KEY: Optional[str] = Field(None, env="AWS_SECRET_ACCESS_KEY")
     AWS_REGION: str = Field("us-east-1", env="AWS_REGION")
     S3_BUCKET_NAME: Optional[str] = Field(None, env="S3_BUCKET_NAME")
+
+    # AWS Cognito
+    USER_POOL_ID: Optional[str] = Field(None, env="USER_POOL_ID")
+    CLIENT_ID: Optional[str] = Field(None, env="CLIENT_ID")
+    PORT: Optional[int] = Field(8000, env="PORT")
     
     # SMS Provider (optional for now)
     SMS_PROVIDER: str = Field("twilio", env="SMS_PROVIDER")
@@ -52,6 +57,7 @@ class Settings(BaseSettings):
         if isinstance(v, str):
             return [i.strip() for i in v.split(",")]
         return v
+    
     
     class Config:
         env_file = ".env"

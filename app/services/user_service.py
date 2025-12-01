@@ -43,6 +43,9 @@ class UserService:
         email: Optional[str] = None
     ) -> Optional[User]:
         """Create a new user."""
+        existing_user = await self.get_user_by_phone(phone)
+        if existing_user:
+            return existing_user
         try:
             user = User(
                 name=name,
