@@ -37,3 +37,27 @@ class Student(BaseTable, table=True):
     branch: Optional["Branch"] = Relationship(back_populates="students")  # type: ignore
     school_class: Optional["SchoolClass"] = Relationship(back_populates="students")  # type: ignore
     media: List["Media"] = Relationship(back_populates="student")  # type: ignore
+    faces: List["StudentFace"] = Relationship(back_populates="student")  # type: ignore
+
+
+class StudentFace(SQLModel, table=True):
+    """Mapping between AWS Rekognition FaceId entries and students."""
+
+    __tablename__ = "student_faces"
+
+    # AWS Rekognition FaceId
+    face_id: str = Field(primary_key=True, index=True, max_length=255)
+
+    # Foreign Keys
+    student_id: UUID = Field(foreign_key="student.id", index=True)
+
+    # S3 object key for the source face image
+    s3_image_key: str = Field(max_length=1000)
+    s3_image_url: Optional[str] = Field(default=None, max_length=1000)
+
+    # Metadata
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    is_active: bool = Field(default=True, index=True)
+
+    # Relationships
+    student: Optional["Student"] = Relationship(back_populates="faces")  # type: ignore

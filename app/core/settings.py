@@ -37,8 +37,9 @@ class Settings(BaseSettings):
     # Storage (optional for now)
     AWS_ACCESS_KEY_ID: Optional[str] = Field(None, env="AWS_ACCESS_KEY_ID")
     AWS_SECRET_ACCESS_KEY: Optional[str] = Field(None, env="AWS_SECRET_ACCESS_KEY")
-    AWS_REGION: str = Field("us-east-1", env="AWS_REGION")
+    AWS_REGION: str = Field("ap-south-1", env="AWS_REGION")
     S3_BUCKET_NAME: Optional[str] = Field(None, env="S3_BUCKET_NAME")
+    AWS_REKOGNITION_COLLECTION_ID: Optional[str] = Field(None, env="AWS_REKOGNITION_COLLECTION_ID")
     
     # SMS Provider (optional for now)
     SMS_PROVIDER: str = Field("twilio", env="SMS_PROVIDER")

@@ -147,6 +147,19 @@ class StudentResponse(StudentBase):
         from_attributes = True
 
 
+class StudentFaceResponse(BaseModel):
+    """Schema for student face response data."""
+    face_id: str
+    student_id: UUID
+    s3_image_key: str
+    s3_image_url: Optional[str] = None
+    created_at: datetime
+    is_active: bool
+
+    class Config:
+        from_attributes = True
+
+
 class UserCreateRequest(BaseModel):
     """Schema for creating a new user."""
     name: str = Field(..., min_length=2, max_length=255)

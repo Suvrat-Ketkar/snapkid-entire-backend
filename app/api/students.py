@@ -2,24 +2,30 @@
 
 import math
 from typing import Dict, Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+import boto3
+from fastapi import APIRouter, Depends, HTTPException, status, Query, UploadFile, File
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.exc import IntegrityError
 
 from app.core.database import get_session
 from app.core.dependencies import get_current_user
 from app.core.permissions import EntityType, Action
 from app.core.validation_helpers import ValidationHelper, create_consolidated_validator
+from app.core.storage import storage, FileValidator
+from app.core.settings import settings
 from app.services.student_service import StudentService
 from app.services.branch_service import BranchService
 from app.models.user import UserRole
+from app.models.student import StudentFace
 from app.schemas.entities import (
     StudentCreate,
     StudentUpdate,
     StudentResponse,
     StudentListResponse,
-    EntityListParams
+    EntityListParams,
+    StudentFaceResponse,
 )
 
 # Create router
@@ -383,6 +389,104 @@ async def get_student(
     
     return student
 
+@router.post("/{student_id}/faces/upload", response_model=StudentFaceResponse, status_code=status.HTTP_201_CREATED)
+async def upload_student_face(
+    student_id: UUID,
+    file: UploadFile = File(...),
+    current_user: Dict[str, Any] = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session)
+):
+    student_service = StudentService(session)
+    student = await student_service.get_student_by_id(student_id)
+    if not student:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Student not found"
+        )
+
+    await ValidationHelper.validate_student_access(
+        current_user, session, student.branch_id, (student.father_phone, student.mother_phone)
+    )
+
+    is_valid, error_msg = FileValidator.validate_file(file)
+    if not is_valid:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=error_msg or "Invalid file"
+        )
+
+    folder = f"students_images/{student_id}"
+    filename, url, file_size, mime_type = await storage.save_file(
+        file, folder
+    )
+
+    if mime_type and not mime_type.startswith("image/"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Only image files are allowed"
+        )
+
+    s3_image_key = f"{folder}/{filename}"
+
+    collection_id = settings.AWS_REKOGNITION_COLLECTION_ID
+    bucket_name = settings.S3_BUCKET_NAME
+
+    if not collection_id or not bucket_name:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Face recognition is not configured"
+        )
+
+    try:
+        rekognition = boto3.client("rekognition", region_name="ap-south-1")
+        rekognition_response = rekognition.index_faces(
+            CollectionId=collection_id,
+            ExternalImageId=str(student_id),
+            Image={
+                "S3Object": {
+                    "Bucket": bucket_name,
+                    "Name": s3_image_key,
+                }
+            },
+            MaxFaces=1,
+            QualityFilter="AUTO",
+            DetectionAttributes=[],
+        )
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to index face in recognition service"
+        )
+
+    face_records = rekognition_response.get("FaceRecords", [])
+    if not face_records:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No face detected in image"
+        )
+
+    face_id = face_records[0]["Face"]["FaceId"]
+
+    student_face = StudentFace(
+        face_id=face_id,
+        student_id=student_id,
+        s3_image_key=s3_image_key,
+        s3_image_url=url,
+        is_active=True
+    )
+
+    session.add(student_face)
+    try:
+        await session.commit()
+        await session.refresh(student_face)
+    except IntegrityError:
+        await session.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Failed to save student face"
+        )
+
+    return student_face
 
 @router.put("/{student_id}", response_model=StudentResponse)
 async def update_student(

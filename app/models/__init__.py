@@ -5,7 +5,7 @@ from .base import BaseTable
 from .school import School
 from .branch import Branch
 from .user import User, UserRole
-from .student import Student
+from .student import Student, StudentFace
 from .branch_assignment import BranchAssignment
 from .school_class import SchoolClass
 from .class_assignment import ClassAssignment

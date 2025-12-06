@@ -9,6 +9,7 @@ from typing import BinaryIO, Optional, Tuple
 import mimetypes
 import logging
 
+import boto3
 from fastapi import UploadFile
 from app.core.settings import settings
 
@@ -163,11 +164,17 @@ class S3StorageBackend(StorageBackend):
     """AWS S3 storage backend for production."""
     
     def __init__(self):
-        # This would be initialized with boto3 client
-        # For now, just placeholder implementation
         self.bucket_name = settings.S3_BUCKET_NAME
         self.region = settings.AWS_REGION
-        # TODO: Initialize boto3 client here
+        if not self.bucket_name:
+            raise ValueError("S3_BUCKET_NAME must be configured for S3StorageBackend")
+        self.s3_client = boto3.client("s3", region_name=self.region)
+
+    def _generate_unique_filename(self, original_filename: str) -> str:
+        """Generate a unique filename while preserving extension."""
+        name, ext = os.path.splitext(original_filename)
+        unique_id = str(uuid.uuid4())
+        return f"{unique_id}{ext}"
     
     async def save_file(
         self, 
@@ -175,13 +182,42 @@ class S3StorageBackend(StorageBackend):
         folder: str = "uploads"
     ) -> Tuple[str, str, int, Optional[str]]:
         """Save uploaded file to S3."""
-        # TODO: Implement S3 upload logic
-        raise NotImplementedError("S3 backend not implemented yet")
+        try:
+            unique_filename = self._generate_unique_filename(file.filename or "upload")
+            object_key = f"{folder}/{unique_filename}"
+
+            content = await file.read()
+            file_size = len(content)
+
+            mime_type, _ = mimetypes.guess_type(file.filename or "")
+
+            self.s3_client.put_object(
+                Bucket=self.bucket_name,
+                Key=object_key,
+                Body=content,
+                ContentType=mime_type or "application/octet-stream",
+            )
+
+            url = f"https://{self.bucket_name}.s3.{self.region}.amazonaws.com/{object_key}"
+
+            logger.info(f"Uploaded file {file.filename} to S3 as {object_key} ({file_size} bytes)")
+
+            return unique_filename, url, file_size, mime_type
+
+        except Exception as e:
+            logger.error(f"Failed to upload file {file.filename} to S3: {e}")
+            raise
     
     async def delete_file(self, filename: str, folder: str = "uploads") -> bool:
         """Delete file from S3."""
-        # TODO: Implement S3 delete logic
-        raise NotImplementedError("S3 backend not implemented yet")
+        object_key = f"{folder}/{filename}"
+        try:
+            self.s3_client.delete_object(Bucket=self.bucket_name, Key=object_key)
+            logger.info(f"Deleted S3 object {object_key}")
+            return True
+        except Exception as e:
+            logger.error(f"Failed to delete S3 object {object_key}: {e}")
+            return False
     
     async def get_download_url(
         self, 
@@ -190,13 +226,29 @@ class S3StorageBackend(StorageBackend):
         expires_in_seconds: int = 3600
     ) -> str:
         """Get signed download URL for S3 file."""
-        # TODO: Implement S3 presigned URL logic
-        raise NotImplementedError("S3 backend not implemented yet")
+        object_key = f"{folder}/{filename}"
+        try:
+            url = self.s3_client.generate_presigned_url(
+                "get_object",
+                Params={"Bucket": self.bucket_name, "Key": object_key},
+                ExpiresIn=expires_in_seconds,
+            )
+            return url
+        except Exception as e:
+            logger.error(f"Failed to generate presigned URL for {object_key}: {e}")
+            raise
     
     async def file_exists(self, filename: str, folder: str = "uploads") -> bool:
         """Check if file exists in S3."""
-        # TODO: Implement S3 file existence check
-        raise NotImplementedError("S3 backend not implemented yet")
+        object_key = f"{folder}/{filename}"
+        try:
+            self.s3_client.head_object(Bucket=self.bucket_name, Key=object_key)
+            return True
+        except self.s3_client.exceptions.ClientError:
+            return False
+        except Exception as e:
+            logger.error(f"Error checking existence of S3 object {object_key}: {e}")
+            return False
 
 
 # Storage backend factory
@@ -205,6 +257,8 @@ def get_storage_backend() -> StorageBackend:
     # For now, always return local storage
     # In production, this would check environment variables
     # and return S3Backend if configured
+    if settings.S3_BUCKET_NAME:
+        return S3StorageBackend()
     return LocalStorageBackend()
 
 
