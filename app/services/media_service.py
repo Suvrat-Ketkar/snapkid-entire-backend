@@ -10,7 +10,7 @@ from sqlalchemy.future import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy import and_, or_, func
 
-from app.models.media import MediaFolder, Media, MediaType
+from app.models.media import MediaFolder, Media, MediaType, MediaStatus
 from app.schemas.media import (
     MediaFolderCreate, MediaFolderUpdate, MediaFolderListParams,
     MediaCreate, MediaUpdate, MediaListParams
@@ -192,7 +192,8 @@ class MediaService:
                 mime_type=media_data.mime_type,
                 folder_id=media_data.folder_id,
                 student_id=media_data.student_id,
-                uploaded_by=media_data.uploaded_by
+                uploaded_by=media_data.uploaded_by,
+                status=media_data.status or MediaStatus.PENDING
             )
             
             self.session.add(media)
@@ -279,6 +280,9 @@ class MediaService:
             query = query.where(
                 Media.original_filename.ilike(f"%{params.search}%")
             )
+
+        if params.status:
+            query = query.where(Media.status == params.status)
         
         # Get total count
         count_query = select(func.count()).select_from(query.subquery())
@@ -310,6 +314,14 @@ class MediaService:
             media.student_id = media_data.student_id
         if media_data.folder_id is not None:
             media.folder_id = media_data.folder_id
+            
+        # Update AI/Status fields if provided (need to add to MediaUpdate schema first, assuming it's done)
+        if hasattr(media_data, 'status') and media_data.status is not None:
+            media.status = media_data.status
+        if hasattr(media_data, 'is_blurred') and media_data.is_blurred is not None:
+            media.is_blurred = media_data.is_blurred
+        if hasattr(media_data, 'crying_detected') and media_data.crying_detected is not None:
+            media.crying_detected = media_data.crying_detected
         
         await self.session.commit()
         await self.session.refresh(media)
@@ -344,6 +356,19 @@ class MediaService:
         result = await self.session.execute(query)
         return list(result.scalars().all())
     
+    async def get_media_for_review(self, branch_id: Optional[UUID] = None) -> List[Media]:
+        """Get media items that require review."""
+        query = select(Media).where(Media.status == MediaStatus.REVIEW_REQUIRED)
+        
+        if branch_id:
+            # Join with folder to filter by branch
+            query = query.join(MediaFolder).where(MediaFolder.branch_id == branch_id)
+            
+        query = query.order_by(Media.created_at.desc())
+        
+        result = await self.session.execute(query)
+        return result.scalars().all()
+    
     async def bulk_create_media(self, media_list: List[MediaCreate]) -> List[Media]:
         """Bulk create media records."""
         try:
@@ -358,7 +383,8 @@ class MediaService:
                     mime_type=media_data.mime_type,
                     folder_id=media_data.folder_id,
                     student_id=media_data.student_id,
-                    uploaded_by=media_data.uploaded_by
+                    uploaded_by=media_data.uploaded_by,
+                    status=media_data.status or MediaStatus.PENDING
                 )
                 media_objects.append(media)
             

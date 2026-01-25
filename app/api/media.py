@@ -21,8 +21,10 @@ from app.schemas.media import (
     MediaFolderListParams, MediaResponse, MediaListResponse, MediaListParams,
     MediaUploadResponse, MediaDownloadResponse, MediaCreate, MediaUpdate
 )
-from app.models.media import MediaType
+from app.models.media import MediaType, MediaStatus
 from app.models.user import UserRole
+from app.services.ai_service import AIService, run_media_processing_background
+from fastapi import BackgroundTasks
 
 
 # Create router
@@ -263,6 +265,7 @@ async def upload_media(
     files: List[UploadFile] = File(...),
     folder_id: UUID = Form(...),
     student_id: Optional[UUID] = Form(None),
+    background_tasks: BackgroundTasks = None,
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -351,6 +354,13 @@ async def upload_media(
             media = await media_service.create_media(media_data)
             if media:
                 uploaded_media.append(media)
+                # Trigger AI processing in background
+                if background_tasks:
+                   # Use the standalone wrapper that manages its own session
+                   # Let's keep it simple: The user wants "Background AI Processing".
+                   from app.services.ai_service import run_media_processing_background
+                   background_tasks.add_task(run_media_processing_background, media.id)
+
             else:
                 failed_files.append(f"{file.filename}: Failed to create database record")
         
@@ -649,8 +659,12 @@ async def get_my_children_media(
             total_pages=0
         )
     
-    # Get media for all children
+    # Get media for all children (only ACCEPTED photos)
     student_ids = [child.id for child in children]
+    
+    # Enforce status filter for parents
+    params.status = MediaStatus.ACCEPTED
+    
     media_service = MediaService(session)
     media_list, total = await media_service.get_all_media(params, student_ids=student_ids)
     
@@ -663,3 +677,78 @@ async def get_my_children_media(
         page_size=params.page_size,
         total_pages=total_pages
     )
+
+
+# ==================== ADMIN REVIEW ENDPOINTS ====================
+
+@router.get("/review/", response_model=List[MediaResponse])
+async def get_media_for_review(
+    branch_id: Optional[UUID] = Query(None),
+    current_user: Dict[str, Any] = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session)
+):
+    """
+    Get media items waiting for review.
+    
+    **Permissions:** Teachers and above.
+    """
+    user_role = current_user.get("role")
+    user_branch_id = current_user.get("branch_id")
+    
+    # Permission check
+    if user_role == UserRole.PARENT:
+        raise HTTPException(status_code=403, detail="Not authorized")
+        
+    # Teachers/Branch Admins can only see their branch
+    if user_role in [UserRole.TEACHER, UserRole.BRANCH_ADMIN]:
+        if branch_id and str(branch_id) != user_branch_id:
+             raise HTTPException(status_code=403, detail="Cannot view other branches")
+        branch_id = UUID(user_branch_id)
+        
+    media_service = MediaService(session)
+    return await media_service.get_media_for_review(branch_id)
+
+
+@router.post("/{media_id}/approve", response_model=MediaResponse)
+async def approve_media(
+    media_id: UUID,
+    current_user: Dict[str, Any] = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session)
+):
+    """Approve media (Set status to ACCEPTED)."""
+    user_role = current_user.get("role")
+    if user_role == UserRole.PARENT:
+        raise HTTPException(status_code=403, detail="Not authorized")
+        
+    media_service = MediaService(session)
+    # Check existence
+    media = await media_service.get_media_by_id(media_id)
+    if not media:
+        raise HTTPException(status_code=404, detail="Media not found")
+        
+    media.status = MediaStatus.ACCEPTED
+    await session.commit()
+    await session.refresh(media)
+    return media
+
+
+@router.post("/{media_id}/reject", response_model=MediaResponse)
+async def reject_media(
+    media_id: UUID,
+    current_user: Dict[str, Any] = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session)
+):
+    """Reject media (Set status to REJECTED)."""
+    user_role = current_user.get("role")
+    if user_role == UserRole.PARENT:
+        raise HTTPException(status_code=403, detail="Not authorized")
+        
+    media_service = MediaService(session)
+    media = await media_service.get_media_by_id(media_id)
+    if not media:
+        raise HTTPException(status_code=404, detail="Media not found")
+        
+    media.status = MediaStatus.REJECTED
+    await session.commit()
+    await session.refresh(media)
+    return media

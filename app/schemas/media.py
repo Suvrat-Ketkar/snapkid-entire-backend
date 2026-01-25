@@ -6,7 +6,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, validator
 
-from app.models.media import MediaType
+from app.models.media import MediaType, MediaStatus
 
 
 class MediaFolderBase(BaseModel):
@@ -56,6 +56,7 @@ class MediaCreate(BaseModel):
     folder_id: UUID
     student_id: Optional[UUID] = None
     uploaded_by: UUID
+    status: MediaStatus = MediaStatus.PENDING
 
 
 class MediaUpdate(BaseModel):
@@ -76,6 +77,12 @@ class MediaResponse(BaseModel):
     folder_id: UUID
     student_id: Optional[UUID]
     uploaded_by: UUID
+    
+    # AI Analysis & Status
+    status: MediaStatus
+    is_blurred: bool
+    crying_detected: bool
+    
     expires_at: datetime
     created_at: datetime
     updated_at: datetime
@@ -118,6 +125,7 @@ class MediaListParams(BaseModel):
     media_type: Optional[MediaType] = None
     folder_id: Optional[UUID] = None
     student_id: Optional[UUID] = None
+    status: Optional[MediaStatus] = None
 
 
 class MediaFolderListParams(BaseModel):

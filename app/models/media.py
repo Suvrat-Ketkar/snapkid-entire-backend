@@ -6,6 +6,7 @@ from typing import List, Optional
 from uuid import UUID
 
 from sqlmodel import SQLModel, Field, Relationship
+from sqlalchemy import JSON, Column
 
 from .base import BaseTable
 from ..core.settings import settings
@@ -15,6 +16,14 @@ class MediaType(str, Enum):
     """Media type enumeration."""
     PHOTO = "photo"
     VIDEO = "video"
+
+
+class MediaStatus(str, Enum):
+    """Media status enumeration."""
+    PENDING = "pending"
+    ACCEPTED = "accepted"
+    REJECTED = "rejected"
+    REVIEW_REQUIRED = "review_required"
 
 
 class MediaFolder(BaseTable, table=True):
@@ -46,6 +55,14 @@ class Media(BaseTable, table=True):
     media_type: MediaType = Field(index=True)
     file_size: Optional[int] = Field(None)  # in bytes
     mime_type: Optional[str] = Field(None, max_length=100)
+    
+    # AI Analysis & Status
+    status: MediaStatus = Field(default=MediaStatus.PENDING, index=True)
+    is_blurred: bool = Field(default=False)
+    blur_score: Optional[float] = Field(None)
+    crying_detected: bool = Field(default=False)
+    faces_detected: int = Field(default=0)
+    ai_metadata: Optional[dict] = Field(default=None, sa_column=Column(JSON))
     
     # Expiry (30-day retention policy)
     expires_at: datetime = Field(
