@@ -660,3 +660,62 @@ async def update_user_role(
             )
 
     return updated_user
+@router.put("/{user_id}/archive", response_model=UserResponse)
+async def archive_user(
+    user_id: UUID,
+    current_user: Dict[str, Any] = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session)
+):
+    """
+    Archive a user (soft deactivate).
+    
+    **Requires:** Owner role
+    """
+    # Permission check
+    _validator = create_consolidated_validator(EntityType.USER, Action.UPDATE)
+    user_context = await _validator(current_user, session)
+
+    # Get user
+    user_service = UserService(session)
+    user = await user_service.get_user_by_id(user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Prevent archiving self
+    if str(user_id) == current_user.get("id"):
+        raise HTTPException(status_code=400, detail="Cannot archive your own account")
+    
+    # Validate school access for OWNER
+    if user.school_id:
+        await ValidationHelper.validate_owner_school_access_for_entity(
+            user_context, current_user, session, user.school_id, "user"
+        )
+    
+    # Archive the user
+    updated_user = await user_service.update_user(user_id=user_id, is_active=False)
+    if not updated_user:
+        raise HTTPException(status_code=400, detail="Failed to archive user")
+    
+    return updated_user
+
+
+@router.put("/{user_id}/unarchive", response_model=UserResponse)
+async def unarchive_user(
+    user_id: UUID,
+    current_user: Dict[str, Any] = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session)
+):
+    """
+    Unarchive a user (reactivate).
+    
+    **Requires:** Owner role
+    """
+    # Permission check
+    _validator = create_consolidated_validator(EntityType.USER, Action.UPDATE)
+    user_context = await _validator(current_user, session)
+
+    # Get user
+    user_service = UserService(session)
+    user = await user_service.get_user_by_id(user_id)
+    if not user:
+        raise HTTPExceptio

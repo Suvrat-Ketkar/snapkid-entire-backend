@@ -306,6 +306,48 @@ async def list_students(
         total_pages=total_pages
     )
 
+@router.get("/archived", response_model=StudentListResponse)
+async def list_archived_students(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    search: str = Query(None),
+    school_id: UUID = Query(None),
+    current_user: Dict[str, Any] = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+):
+    user_role = UserRole(current_user["role"])
+
+    if user_role not in [UserRole.GLOBAL_ADMIN, UserRole.OWNER]:
+        raise HTTPException(status_code=403, detail="Not allowed")
+
+    effective_school_id = await ValidationHelper.get_user_scoped_school_id(
+        current_user,
+        session,
+        requested_school_id=school_id,
+    )
+
+    service = StudentService(session)
+    params = EntityListParams(page=page, page_size=page_size, search=search)
+
+    students, total = await service.get_students_with_branch_filter(
+        params=params,
+        school_id=effective_school_id,
+        include_archived=True
+    )
+
+    # ✅ ONLY archived
+    students = [s for s in students if s.archived]
+
+    total_pages = math.ceil(total / page_size) if total else 1
+
+    return StudentListResponse(
+        students=students,
+        total=len(students),
+        page=page,
+        page_size=page_size,
+        total_pages=total_pages
+    )
+
 
 @router.get("/{student_id}", response_model=StudentResponse)
 async def get_student(
@@ -468,29 +510,94 @@ async def get_my_children(
     
     # Calculate pagination info
     total_pages = math.ceil(total / page_size) if total > 0 else 1
-    
-    return {
-        "parent_phone": user_phone,
-        "children": [
-            {
-                "id": student.id,
-                "name": student.name,
-                "date_of_birth": student.date_of_birth,
-                "gender": student.gender,
-                "father_name": student.father_name,
-                "father_phone": student.father_phone,
-                "mother_name": student.mother_name,
-                "mother_phone": student.mother_phone,
-                "medical_notes": student.medical_notes,
-                "branch_id": student.branch_id,
-                "school_id": student.school_id,
-                "created_at": student.created_at,
-                "updated_at": student.updated_at
-            }
-            for student in students
-        ],
-        "total": total,
-        "page": page,
-        "page_size": page_size,
-        "total_pages": total_pages
-    }
+@router.post("/{student_id}/archive")
+async def archive_student(
+    student_id: UUID,
+    user_context: Dict[str, Any] = Depends(_student_delete_context),
+    current_user: Dict[str, Any] = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session)
+):
+    """
+    Archive a student (soft delete).
+
+    Permissions:
+    - GLOBAL_ADMIN: Can archive any student
+    - OWNER: Can archive students within their school only
+
+    Business Rules:
+    - Student record is preserved
+    - Archived students are hidden from normal listings
+    """
+
+    student_service = StudentService(session)
+    student = await student_service.get_student_by_id(student_id)
+
+    if not student:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Student not found"
+        )
+
+    # Validate school ownership
+    ValidationHelper.validate_same_school_access(
+        current_user,
+        student.school_id,
+        "students"
+    )
+
+    # Validate branch access
+    await ValidationHelper.validate_student_access(
+        current_user,
+        session,
+        student.branch_id,
+        (student.father_phone, student.mother_phone)
+    )
+
+    success = await student_service.archive_student(student_id)
+
+    if not success:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Failed to archive student"
+        )
+
+    return {"message": "Student archived successfully"}
+@router.post("/{student_id}/unarchive")
+async def unarchive_student(
+    student_id: UUID,
+    user_context: Dict[str, Any] = Depends(_student_update_context),
+    current_user: Dict[str, Any] = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session)
+):
+    """
+    Restore an archived student.
+
+    Permissions:
+    - GLOBAL_ADMIN
+    - OWNER (same school)
+    """
+
+    student_service = StudentService(session)
+    student = await student_service.get_student_by_id(student_id)
+
+    if not student:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Student not found"
+        )
+
+    ValidationHelper.validate_same_school_access(
+        current_user,
+        student.school_id,
+        "students"
+    )
+
+    success = await student_service.unarchive_student(student_id)
+
+    if not success:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Failed to unarchive student"
+        )
+
+    return {"message": "Student unarchived successfully"}

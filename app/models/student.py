@@ -32,7 +32,10 @@ class Student(BaseTable, table=True):
     branch_id: UUID = Field(foreign_key="branch.id", index=True)
     school_id: Optional[UUID] = Field(None, foreign_key="school.id", index=True)
     school_class_id: Optional[UUID] = Field(None, foreign_key="school_class.id", index=True)
-    
+    # ----------------------
+    # Soft Delete Flag ✅
+    # ----------------------
+    archived: bool = Field(default=False, index=True)
     # Relationships
     branch: Optional["Branch"] = Relationship(back_populates="students")  # type: ignore
     school_class: Optional["SchoolClass"] = Relationship(back_populates="students")  # type: ignore

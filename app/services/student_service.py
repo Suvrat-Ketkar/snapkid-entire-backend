@@ -69,7 +69,9 @@ class StudentService:
         """Get students with pagination and optional filters."""
         # Build base query
         query = select(Student)
-        
+           # ✅ THIS IS THE FIX
+        if not include_archived:
+            query = query.where(Student.archived == False)
         # Filter by branch if provided
         if branch_id:
             query = query.where(Student.branch_id == branch_id)
@@ -111,7 +113,8 @@ class StudentService:
         branch_id: Optional[UUID] = None,
         branch_ids_filter: Optional[List[UUID]] = None,
         parent_phone: Optional[str] = None,
-        school_id: Optional[UUID] = None  # Optional school scoping
+        school_id: Optional[UUID] = None,  # Optional school scoping
+        include_archived: bool = False
     ) -> Tuple[List[Student], int]:
         """Get students with pagination and optional filters, including branch IDs filter.
         
@@ -134,7 +137,9 @@ class StudentService:
         # School filtering - restrict to a specific school when provided
         if school_id:
             query = query.where(Student.school_id == school_id)
-        
+        # 3️⃣ Archived filtering
+        if not include_archived:
+            query = query.where(Student.archived == False)
         # Filter by parent phone if provided (for parent access)
         if parent_phone:
             query = query.where(
@@ -348,3 +353,20 @@ class StudentService:
         
         result = await self.session.execute(query)
         return result.scalars().all()
+    async def archive_student(self, student_id: UUID) -> bool:
+        student = await self.get_student_by_id(student_id)
+        if not student:
+            return False
+
+        student.archived = True
+        await self.session.commit()
+        return True
+
+    async def unarchive_student(self, student_id: UUID) -> bool:
+        student = await self.get_student_by_id(student_id)
+        if not student:
+            return False
+
+        student.archived = False
+        await self.session.commit()
+        return True

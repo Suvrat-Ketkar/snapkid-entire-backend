@@ -314,3 +314,8 @@ class UserService:
         await self.session.commit()
         await self.session.refresh(user)
         return user
+    async def archive_user(self, user_id: UUID) -> Optional[User]:
+        return await self.update_user(user_id=user_id, is_active=False)
+
+    async def unarchive_user(self, user_id: UUID) -> Optional[User]:
+        return await self.update_user(user_id=user_id, is_active=True)
