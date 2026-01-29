@@ -166,6 +166,46 @@ class MediaFolderService:
         await self.session.commit()
         return True
     
+    async def get_or_create_default_folder(
+        self, 
+        branch_id: UUID, 
+        created_by: UUID
+    ) -> MediaFolder:
+        """
+        Get or create the default 'General Photos' folder for a branch.
+        
+        This folder is created once per branch and reused for all uploads
+        that don't specify a folder_id. Provides zero-friction upload UX
+        for teachers who don't want to organize photos immediately.
+        
+        Args:
+            branch_id: The branch to get/create folder for
+            created_by: User ID to set as folder creator (only used on first creation)
+            
+        Returns:
+            MediaFolder: The default folder (existing or newly created)
+        """
+        # Try to find existing default folder
+        query = select(MediaFolder).where(
+            MediaFolder.branch_id == branch_id,
+            MediaFolder.name == "General Photos"
+        )
+        result = await self.session.execute(query)
+        existing_folder = result.scalars().first()
+        
+        if existing_folder:
+            return existing_folder
+        
+        # Create new default folder
+        folder_data = MediaFolderCreate(
+            name="General Photos",
+            description="Auto-created folder for unfiled uploads",
+            branch_id=branch_id
+        )
+        
+        new_folder = await self.create_folder(folder_data, created_by)
+        return new_folder
+    
     async def get_folder_media_count(self, folder_id: UUID) -> int:
         """Get count of media files in a folder."""
         result = await self.session.execute(

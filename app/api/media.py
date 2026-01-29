@@ -267,7 +267,7 @@ async def delete_media_folder(
 @router.post("/upload/", response_model=MediaUploadResponse)
 async def upload_media(
     files: List[UploadFile] = File(...),
-    folder_id: UUID = Form(...),
+    folder_id: Optional[UUID] = Form(None),
     student_id: Optional[UUID] = Form(None),
     background_tasks: BackgroundTasks = None,
     current_user: Dict[str, Any] = Depends(get_current_user),
@@ -275,6 +275,10 @@ async def upload_media(
 ):
     """
     Upload media files to a folder.
+    
+    **folder_id:** Optional - If not provided, a default "General Photos" folder 
+    will be auto-created/reused for the teacher's branch. Teachers can upload 
+    immediately without creating folders first.
     
     **Permissions:** Teachers and above can upload media to accessible folders.
     """
@@ -287,6 +291,44 @@ async def upload_media(
     folder_service = MediaFolderService(session)
     media_service = MediaService(session)
     student_service = StudentService(session)
+    
+    # Auto-create default folder if folder_id not provided
+    if not folder_id:
+        user_role = current_user.get("role")
+        
+        if user_role == UserRole.TEACHER.value:
+            # Get teacher's assigned branch
+            from app.services.branch_assignment_service import BranchAssignmentService
+            branch_assignment_service = BranchAssignmentService(session)
+            teacher_branches = await branch_assignment_service.get_user_assigned_branches(
+                UUID(current_user["sub"])
+            )
+            
+            if not teacher_branches:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Teacher not assigned to any branch"
+                )
+            
+            branch_id = teacher_branches[0].id
+        elif user_role in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]:
+            # For admins, branch_id could be derived from student or require explicit folder
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="folder_id required for admin/owner roles (or create a folder first)"
+            )
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Parents cannot upload media"
+            )
+        
+        # Get or create default folder for this branch
+        default_folder = await folder_service.get_or_create_default_folder(
+            branch_id, UUID(current_user["sub"])
+        )
+        folder_id = default_folder.id
+        logger.info(f"Auto-created/reused default folder {folder_id} for teacher {current_user['sub']}")
     
     # Verify folder exists and user has access
     folder = await folder_service.get_folder_by_id(folder_id)
