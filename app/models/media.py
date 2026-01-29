@@ -10,6 +10,7 @@ from sqlalchemy import JSON, Column
 
 from .base import BaseTable
 from ..core.settings import settings
+from .media_student_link import MediaStudentLink
 
 
 class MediaType(str, Enum):
@@ -19,11 +20,21 @@ class MediaType(str, Enum):
 
 
 class MediaStatus(str, Enum):
-    """Media status enumeration."""
+    """Media status enumeration representing the lifecycle of media items."""
+    # Initial state - AI is processing
     PENDING = "pending"
-    ACCEPTED = "accepted"
-    REJECTED = "rejected"
-    REVIEW_REQUIRED = "review_required"
+    
+    # AI Processing Results
+    AI_APPROVED = "ai_approved"       # AI found no issues
+    AI_REJECTED = "ai_rejected"       # AI auto-rejected (e.g., too blurry)
+    REVIEW_REQUIRED = "review_required"  # AI flagged for human review
+    
+    # Admin Review Results
+    ADMIN_APPROVED = "admin_approved"   # Admin explicitly approved
+    ADMIN_REJECTED = "admin_rejected"   # Admin explicitly rejected
+    
+    # Final Published State
+    PUBLISHED_TO_PARENTS = "published_to_parents"  # Visible to parents
 
 
 class MediaFolder(BaseTable, table=True):
@@ -79,3 +90,6 @@ class Media(BaseTable, table=True):
     folder: Optional[MediaFolder] = Relationship(back_populates="media")  # type: ignore
     student: Optional["Student"] = Relationship(back_populates="media")  # type: ignore
     uploaded_by_user: Optional["User"] = Relationship(back_populates="uploaded_media")  # type: ignore
+    
+    # Many-to-Many Relationship
+    students: List["Student"] = Relationship(back_populates="tagged_in_media", link_model=MediaStudentLink)

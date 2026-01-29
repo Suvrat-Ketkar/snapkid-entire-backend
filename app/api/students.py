@@ -175,6 +175,14 @@ async def create_student(
         session
     )
 
+    # P0 FIX Issue 1.1: Validate Student-Branch-School Consistency
+    # Ensure student.school_id matches branch.school_id to prevent data corruption
+    if student_data.school_id and student_data.school_id != branch.school_id:
+        raise HTTPException(
+            status_code=400,
+            detail="Student school_id must match the branch's school_id"
+        )
+
     # --- 5️⃣ Handle class assignment for TEACHER role ---
     if current_user["role"] == UserRole.TEACHER and student_data.school_class_id:
         await ValidationHelper.validate_teacher_class_access(
@@ -396,6 +404,14 @@ async def upload_student_face(
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
+    """
+    Upload a face image for student recognition.
+    
+    P1 FIX: Now properly cleans up S3 file if Rekognition indexing fails.
+    """
+    import logging
+    logger = logging.getLogger(__name__)
+    
     student_service = StudentService(session)
     student = await student_service.get_student_by_id(student_id)
     if not student:
@@ -416,18 +432,9 @@ async def upload_student_face(
         )
 
     folder = f"students_images/{student_id}"
-    filename, url, file_size, mime_type = await storage.save_file(
-        file, folder
-    )
-
-    if mime_type and not mime_type.startswith("image/"):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Only image files are allowed"
-        )
-
-    s3_image_key = f"{folder}/{filename}"
-
+    filename = None
+    face_id = None
+    
     collection_id = settings.AWS_REKOGNITION_COLLECTION_ID
     bucket_name = settings.S3_BUCKET_NAME
 
@@ -436,57 +443,143 @@ async def upload_student_face(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Face recognition is not configured"
         )
-
+    
+    rekognition = boto3.client("rekognition", region_name=settings.AWS_REGION)
+    
     try:
-        rekognition = boto3.client("rekognition", region_name="ap-south-1")
-        rekognition_response = rekognition.index_faces(
-            CollectionId=collection_id,
-            ExternalImageId=str(student_id),
-            Image={
-                "S3Object": {
-                    "Bucket": bucket_name,
-                    "Name": s3_image_key,
-                }
-            },
-            MaxFaces=1,
-            QualityFilter="AUTO",
-            DetectionAttributes=[],
+        # Step 1: Save file to S3
+        filename, url, file_size, mime_type = await storage.save_file(file, folder)
+        s3_image_key = f"{folder}/{filename}"
+
+        if mime_type and not mime_type.startswith("image/"):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Only image files are allowed"
+            )
+
+        # Issue 1.2 FIX: Check for face uniqueness before indexing
+        # Search for existing faces that match this image
+        try:
+            search_response = rekognition.search_faces_by_image(
+                CollectionId=collection_id,
+                Image={"S3Object": {"Bucket": bucket_name, "Name": s3_image_key}},
+                FaceMatchThreshold=95.0,  # High threshold for deduplication
+                MaxFaces=1
+            )
+            
+            face_matches = search_response.get("FaceMatches", [])
+            if face_matches:
+                # Check if the matched face belongs to the same student
+                matched_face_id = face_matches[0]["Face"]["FaceId"]
+                matched_external_id = face_matches[0]["Face"].get("ExternalImageId", "")
+                
+                if matched_external_id == str(student_id):
+                    logger.info(f"Face already indexed for student {student_id} (face_id: {matched_face_id})")
+                    raise HTTPException(
+                        status_code=status.HTTP_409_CONFLICT,
+                        detail="This face is already registered for this student. Upload a different photo or continue with existing registration."
+                    )
+                else:
+                    # Face matches a different student - this could be a sibling or error
+                    logger.warning(f"Face matches different student {matched_external_id}, proceeding with indexing for {student_id}")
+                    
+        except rekognition.exceptions.InvalidParameterException:
+            # No face detected in search - will fail at index step
+            pass
+        except Exception as search_err:
+            # Search failed, proceed with indexing (better to have duplicate than fail upload)
+            logger.warning(f"Face search failed, proceeding with indexing: {search_err}")
+
+        # Step 2: Index face in Rekognition
+        try:
+            rekognition_response = rekognition.index_faces(
+                CollectionId=collection_id,
+                ExternalImageId=str(student_id),
+                Image={
+                    "S3Object": {
+                        "Bucket": bucket_name,
+                        "Name": s3_image_key,
+                    }
+                },
+                MaxFaces=1,
+                QualityFilter="AUTO",
+                DetectionAttributes=[],
+            )
+        except Exception as rek_err:
+            logger.error(f"Rekognition index_faces failed for student {student_id}: {rek_err}")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Failed to index face in recognition service"
+            )
+
+        face_records = rekognition_response.get("FaceRecords", [])
+        if not face_records:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="No face detected in image"
+            )
+
+        face_id = face_records[0]["Face"]["FaceId"]
+
+        # Step 3: Save to database
+        student_face = StudentFace(
+            face_id=face_id,
+            student_id=student_id,
+            s3_image_key=s3_image_key,
+            s3_image_url=url,
+            is_active=True
         )
-    except Exception:
+
+        session.add(student_face)
+        try:
+            await session.commit()
+            await session.refresh(student_face)
+        except IntegrityError:
+            await session.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Failed to save student face (duplicate or constraint violation)"
+            )
+
+        return student_face
+        
+    except HTTPException:
+        # P1 FIX: Cleanup S3 file on any HTTP exception (validation, Rekognition, DB failure)
+        if filename:
+            try:
+                await storage.delete_file(filename, folder)
+                logger.info(f"Cleaned up S3 file {folder}/{filename} after face upload failure")
+            except Exception as cleanup_err:
+                logger.warning(f"Failed to cleanup S3 file {folder}/{filename}: {cleanup_err}")
+        
+        # Also cleanup Rekognition face if it was indexed
+        if face_id:
+            try:
+                rekognition.delete_faces(CollectionId=collection_id, FaceIds=[face_id])
+                logger.info(f"Cleaned up Rekognition face {face_id} after DB failure")
+            except Exception as rek_cleanup_err:
+                logger.warning(f"Failed to cleanup Rekognition face {face_id}: {rek_cleanup_err}")
+        
+        raise
+    
+    except Exception as e:
+        # P1 FIX: Cleanup S3 file on any unexpected exception
+        logger.error(f"Unexpected error in face upload for student {student_id}: {e}")
+        if filename:
+            try:
+                await storage.delete_file(filename, folder)
+            except Exception:
+                pass
+        if face_id:
+            try:
+                rekognition.delete_faces(CollectionId=collection_id, FaceIds=[face_id])
+            except Exception:
+                pass
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to index face in recognition service"
+            detail="An unexpected error occurred during face upload"
         )
 
-    face_records = rekognition_response.get("FaceRecords", [])
-    if not face_records:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="No face detected in image"
-        )
-
-    face_id = face_records[0]["Face"]["FaceId"]
-
-    student_face = StudentFace(
-        face_id=face_id,
-        student_id=student_id,
-        s3_image_key=s3_image_key,
-        s3_image_url=url,
-        is_active=True
-    )
-
-    session.add(student_face)
-    try:
-        await session.commit()
-        await session.refresh(student_face)
-    except IntegrityError:
-        await session.rollback()
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Failed to save student face"
-        )
-
-    return student_face
 
 @router.put("/{student_id}", response_model=StudentResponse)
 async def update_student(

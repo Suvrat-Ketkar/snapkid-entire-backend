@@ -198,6 +198,31 @@ class S3StorageBackend(StorageBackend):
                 ContentType=mime_type or "application/octet-stream",
             )
 
+            # Issue 3.3 FIX: Verify S3 object was created successfully
+            try:
+                head_response = self.s3_client.head_object(
+                    Bucket=self.bucket_name,
+                    Key=object_key
+                )
+                s3_size = head_response.get('ContentLength', 0)
+                
+                if s3_size != file_size:
+                    logger.error(
+                        f"S3 verification failed: uploaded {file_size} bytes but S3 reports {s3_size} bytes"
+                    )
+                    # Attempt cleanup
+                    self.s3_client.delete_object(Bucket=self.bucket_name, Key=object_key)
+                    raise Exception(f"S3 upload verification failed: size mismatch")
+                    
+                logger.debug(f"S3 upload verified: {object_key} ({s3_size} bytes)")
+                
+            except self.s3_client.exceptions.ClientError as verify_err:
+                error_code = verify_err.response.get('Error', {}).get('Code', '')
+                if error_code == '404':
+                    logger.error(f"S3 verification failed: object {object_key} not found after put")
+                    raise Exception("S3 upload verification failed: object not found")
+                raise
+
             url = f"https://{self.bucket_name}.s3.{self.region}.amazonaws.com/{object_key}"
 
             logger.info(f"Uploaded file {file.filename} to S3 as {object_key} ({file_size} bytes)")

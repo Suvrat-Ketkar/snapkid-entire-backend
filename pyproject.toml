@@ -16,6 +16,8 @@ dependencies = [
     "passlib[bcrypt]>=1.7.4",
     "python-multipart>=0.0.12",
     "psycopg2-binary>=2.9.10",
+    "pillow>=12.1.0",
+    "boto3>=1.42.34",
 ]
 
 [project.optional-dependencies]

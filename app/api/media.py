@@ -7,6 +7,9 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form, Query
 from fastapi.responses import FileResponse, RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
+import logging
+
+logger = logging.getLogger(__name__)
 
 from app.core.database import get_session
 from app.core.dependencies import get_current_user
@@ -149,16 +152,17 @@ async def get_media_folder(
             detail="Media folder not found"
         )
     
-    # Check access permissions
-    user_role = current_user.get("role")
-    user_branch_id = current_user.get("branch_id")
     
-    if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]:
-        if user_branch_id != str(folder.branch_id):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Access denied to this media folder"
-            )
+    # P0 FIX Issue 2.3: Use centralized ValidationHelper to prevent cross-branch data leakage
+    # Check entity permission and get user context
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.MEDIA_FOLDER, Action.READ
+    )
+    
+    # Validate branch access using centralized validation
+    await ValidationHelper.validate_branch_access_for_role(
+        user_context, folder.branch_id, session
+    )
     
     # Add media count
     media_count = await folder_service.get_folder_media_count(folder.id)
@@ -321,8 +325,12 @@ async def upload_media(
     
     uploaded_media = []
     failed_files = []
+    uploaded_s3_files = []  # Track S3 files for rollback cleanup
     
     for file in files:
+        filename = None
+        s3_folder = f"branch_{folder.branch_id}"
+        
         try:
             # Validate file
             is_valid, error_msg = FileValidator.validate_file(file)
@@ -332,7 +340,7 @@ async def upload_media(
             
             # Save file to storage
             filename, url, file_size, mime_type = await storage.save_file(
-                file, f"branch_{folder.branch_id}"
+                file, s3_folder
             )
             
             # Determine media type
@@ -353,18 +361,50 @@ async def upload_media(
             
             media = await media_service.create_media(media_data)
             if media:
+                # Track uploaded S3 file for potential rollback
+                uploaded_s3_files.append((filename, s3_folder))
+                
+                # P0 FIX Issue 4.1: Commit immediately to avoid race condition
+                # The background job needs to find this media record in the database
+                try:
+                    await session.commit()
+                    await session.refresh(media)
+                except Exception as commit_err:
+                    # P0 FIX Issue 3.1: Cleanup S3 file if commit fails
+                    logger.error(f"Failed to commit media record: {commit_err}")
+                    await session.rollback()
+                    try:
+                        await storage.delete_file(filename, s3_folder)
+                    except Exception as cleanup_err:
+                        logger.warning(f"Failed to cleanup S3 file after commit failure: {cleanup_err}")
+                    failed_files.append(f"{file.filename}: Database commit failed")
+                    continue
+                
                 uploaded_media.append(media)
                 # Trigger AI processing in background
                 if background_tasks:
-                   # Use the standalone wrapper that manages its own session
-                   # Let's keep it simple: The user wants "Background AI Processing".
                    from app.services.ai_service import run_media_processing_background
                    background_tasks.add_task(run_media_processing_background, media.id)
-
             else:
+                # DB creation failed - cleanup S3 file
+                if filename:
+                    try:
+                        await storage.delete_file(filename, s3_folder)
+                    except Exception as cleanup_err:
+                        logger.warning(f"Failed to cleanup S3 file {filename}: {cleanup_err}")
                 failed_files.append(f"{file.filename}: Failed to create database record")
         
         except Exception as e:
+            # P0 FIX Issue 3.1: Rollback session on exception
+            logger.error(f"Upload failed for {file.filename}: {str(e)}")
+            await session.rollback()
+            
+            # Exception during upload - cleanup S3 file if it was created
+            if filename:
+                try:
+                    await storage.delete_file(filename, s3_folder)
+                except Exception as cleanup_err:
+                    logger.warning(f"Failed to cleanup S3 file {filename}: {cleanup_err}")
             failed_files.append(f"{file.filename}: {str(e)}")
     
     return MediaUploadResponse(
@@ -659,11 +699,11 @@ async def get_my_children_media(
             total_pages=0
         )
     
-    # Get media for all children (only ACCEPTED photos)
+    # Get media for all children (only PUBLISHED_TO_PARENTS photos)
     student_ids = [child.id for child in children]
     
-    # Enforce status filter for parents
-    params.status = MediaStatus.ACCEPTED
+    # Enforce status filter for parents - only see published media
+    params.status = MediaStatus.PUBLISHED_TO_PARENTS
     
     media_service = MediaService(session)
     media_list, total = await media_service.get_all_media(params, student_ids=student_ids)
@@ -681,32 +721,90 @@ async def get_my_children_media(
 
 # ==================== ADMIN REVIEW ENDPOINTS ====================
 
-@router.get("/review/", response_model=List[MediaResponse])
+@router.get("/review/", response_model=MediaListResponse)
 async def get_media_for_review(
-    branch_id: Optional[UUID] = Query(None),
+    branch_id: Optional[UUID] = Query(None, description="Filter by branch"),
+    folder_id: Optional[UUID] = Query(None, description="Filter by folder"),
+    status: Optional[MediaStatus] = Query(None, description="Filter by specific status"),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
     """
-    Get media items waiting for review.
+    Get media items awaiting Admin review.
     
-    **Permissions:** Teachers and above.
+    Returns media with status: AI_APPROVED, AI_REJECTED, REVIEW_REQUIRED.
+    
+    **Permissions:** Global Admin, Owner, Branch Admin (No Teachers/Parents).
     """
     user_role = current_user.get("role")
-    user_branch_id = current_user.get("branch_id")
     
-    # Permission check
-    if user_role == UserRole.PARENT:
-        raise HTTPException(status_code=403, detail="Not authorized")
-        
-    # Teachers/Branch Admins can only see their branch
-    if user_role in [UserRole.TEACHER, UserRole.BRANCH_ADMIN]:
-        if branch_id and str(branch_id) != user_branch_id:
-             raise HTTPException(status_code=403, detail="Cannot view other branches")
-        branch_id = UUID(user_branch_id)
-        
-    media_service = MediaService(session)
-    return await media_service.get_media_for_review(branch_id)
+    # Permission check: Strict RBAC
+    allowed_roles = [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]
+    if user_role not in allowed_roles:
+        raise HTTPException(
+            status_code=403, 
+            detail="Not authorized. Only Admins can review media."
+        )
+    
+    # Get accessible branch IDs for this user
+    branch_ids = await ValidationHelper.get_user_filtered_branch_ids(current_user, session, branch_id)
+    
+    if branch_ids is not None and len(branch_ids) == 0:
+        return MediaListResponse(media=[], total=0, page=page, page_size=page_size, total_pages=0)
+    
+    # Define reviewable statuses
+    reviewable_statuses = [
+        MediaStatus.AI_APPROVED,
+        MediaStatus.AI_REJECTED,
+        MediaStatus.REVIEW_REQUIRED
+    ]
+    
+    # Build query
+    from sqlalchemy import select
+    from app.models.media import Media, MediaFolder
+    
+    query = select(Media).join(MediaFolder)
+    
+    # Filter by reviewable statuses (or specific status if provided)
+    if status and status in reviewable_statuses:
+        query = query.where(Media.status == status)
+    else:
+        query = query.where(Media.status.in_(reviewable_statuses))
+    
+    # Filter by branch
+    if branch_ids:
+        query = query.where(MediaFolder.branch_id.in_(branch_ids))
+    elif branch_id:
+        query = query.where(MediaFolder.branch_id == branch_id)
+    
+    # Filter by folder
+    if folder_id:
+        query = query.where(Media.folder_id == folder_id)
+    
+    # Count total
+    from sqlalchemy import func
+    count_query = select(func.count()).select_from(query.subquery())
+    total_result = await session.execute(count_query)
+    total = total_result.scalar()
+    
+    # Pagination
+    offset = (page - 1) * page_size
+    query = query.offset(offset).limit(page_size).order_by(Media.created_at.desc())
+    
+    result = await session.execute(query)
+    media_list = result.scalars().all()
+    
+    total_pages = math.ceil(total / page_size) if total > 0 else 0
+    
+    return MediaListResponse(
+        media=[MediaResponse.from_orm(m) for m in media_list],
+        total=total,
+        page=page,
+        page_size=page_size,
+        total_pages=total_pages
+    )
 
 
 @router.post("/{media_id}/approve", response_model=MediaResponse)
@@ -715,18 +813,54 @@ async def approve_media(
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
-    """Approve media (Set status to ACCEPTED)."""
-    user_role = current_user.get("role")
-    if user_role == UserRole.PARENT:
-        raise HTTPException(status_code=403, detail="Not authorized")
+    """
+    Admin approves media (Set status to ADMIN_APPROVED).
+    
+    Next step: Call /publish to make visible to parents.
+    
+    """
+    await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.MEDIA, Action.APPROVE
+    )
         
     media_service = MediaService(session)
-    # Check existence
+    folder_service = MediaFolderService(session)
+    
     media = await media_service.get_media_by_id(media_id)
     if not media:
         raise HTTPException(status_code=404, detail="Media not found")
+    
+    # P1 FIX: Validate user has access to this media's branch
+    folder = await folder_service.get_folder_by_id(media.folder_id)    
+    # P0 FIX Issue 5.4: Proper branch access validation
+    # Check branch access with proper handling of empty branch lists
+    branch_ids = await ValidationHelper.get_user_filtered_branch_ids(current_user, session)
+    
+    # branch_ids can be:
+    # - None: unrestricted access (GLOBAL_ADMIN/OWNER)
+    # - []: no accessible branches (should deny)
+    # - [id1, id2, ...]: specific branches accessible
+    if branch_ids is not None:  # Branch-scoped user
+        if not branch_ids:  # No accessible branches
+            raise HTTPException(
+                status_code=403,
+                detail="You have no accessible branches"
+            )
+        if folder.branch_id not in branch_ids:
+            raise HTTPException(
+                status_code=403,
+                detail="You can only approve media in your accessible branches"
+            )
+    
+    # Validate current status
+    valid_statuses = [MediaStatus.AI_APPROVED, MediaStatus.AI_REJECTED, MediaStatus.REVIEW_REQUIRED]
+    if media.status not in valid_statuses:
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Cannot approve media with status '{media.status.value}'"
+        )
         
-    media.status = MediaStatus.ACCEPTED
+    media.status = MediaStatus.ADMIN_APPROVED
     await session.commit()
     await session.refresh(media)
     return media
@@ -738,17 +872,263 @@ async def reject_media(
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
-    """Reject media (Set status to REJECTED)."""
-    user_role = current_user.get("role")
-    if user_role == UserRole.PARENT:
-        raise HTTPException(status_code=403, detail="Not authorized")
+    """
+    Admin rejects media (Set status to ADMIN_REJECTED).
+    
+    **Permissions:** Global Admin, Owner, Branch Admin.
+    """
+    await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.MEDIA, Action.APPROVE
+    )
         
     media_service = MediaService(session)
+    folder_service = MediaFolderService(session)
+    
     media = await media_service.get_media_by_id(media_id)
     if not media:
         raise HTTPException(status_code=404, detail="Media not found")
+    
+    # P1 FIX: Validate user has access to this media's branch
+    folder = await folder_service.get_folder_by_id(media.folder_id)
+    
+    # P0 FIX Issue 5.4: Proper branch access validation (same logic as approve_media)
+    branch_ids = await ValidationHelper.get_user_filtered_branch_ids(current_user, session)
+    if branch_ids is not None:  # Branch-scoped user
+        if not branch_ids:  # No accessible branches
+            raise HTTPException(
+                status_code=403,
+                detail="You have no accessible branches"
+            )
+        if folder.branch_id not in branch_ids:
+            raise HTTPException(
+                status_code=403,
+                detail="You can only reject media in your accessible branches"
+            )
+    
+    # Validate current status
+    valid_statuses = [MediaStatus.AI_APPROVED, MediaStatus.AI_REJECTED, MediaStatus.REVIEW_REQUIRED, MediaStatus.ADMIN_APPROVED]
+    if media.status not in valid_statuses:
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Cannot reject media with status '{media.status.value}'"
+        )
         
-    media.status = MediaStatus.REJECTED
+    media.status = MediaStatus.ADMIN_REJECTED
     await session.commit()
     await session.refresh(media)
     return media
+
+
+@router.post("/{media_id}/publish", response_model=MediaResponse)
+async def publish_media(
+    media_id: UUID,
+    current_user: Dict[str, Any] = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session)
+):
+    """
+    Publish media to parents (Set status to PUBLISHED_TO_PARENTS).
+    
+    **Prerequisite:** Media must be ADMIN_APPROVED.
+    **Permissions:** Global Admin, Owner, Branch Admin.
+    """
+    await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.MEDIA, Action.PUBLISH
+    )
+        
+    media_service = MediaService(session)
+    
+    media = await media_service.get_media_by_id(media_id)
+    if not media:
+        raise HTTPException(status_code=404, detail="Media not found")
+    
+    if media.status != MediaStatus.ADMIN_APPROVED:
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Only ADMIN_APPROVED media can be published. Current status: '{media.status.value}'"
+        )
+    
+    # P0 FIX Issue 6.2: Reset expiry to +30 days from publish date
+    from datetime import datetime, timedelta
+    media.status = MediaStatus.PUBLISHED_TO_PARENTS
+    media.expires_at = datetime.utcnow() + timedelta(days=30)
+    
+    await session.commit()
+    await session.refresh(media)
+    return media
+
+
+# ==================== BULK ACTION ENDPOINTS ====================
+
+from pydantic import BaseModel
+
+class BulkMediaRequest(BaseModel):
+    media_ids: List[UUID]
+
+class BulkActionResponse(BaseModel):
+    success_count: int
+    failed_ids: List[UUID]
+
+
+@router.post("/bulk-approve", response_model=BulkActionResponse)
+async def bulk_approve_media(
+    request: BulkMediaRequest,
+    current_user: Dict[str, Any] = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session)
+):
+    """Bulk approve multiple media items (Admin/Owner only)."""
+    await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.MEDIA, Action.APPROVE
+    )
+    
+    media_service = MediaService(session)
+    success_count = 0
+    failed_ids = []
+    
+    valid_statuses = [MediaStatus.AI_APPROVED, MediaStatus.AI_REJECTED, MediaStatus.REVIEW_REQUIRED]
+    
+    for media_id in request.media_ids:
+        media = await media_service.get_media_by_id(media_id)
+        if media and media.status in valid_statuses:
+            media.status = MediaStatus.ADMIN_APPROVED
+            success_count += 1
+        else:
+            failed_ids.append(media_id)
+    
+    await session.commit()
+    return BulkActionResponse(success_count=success_count, failed_ids=failed_ids)
+
+
+@router.post("/bulk-reject", response_model=BulkActionResponse)
+async def bulk_reject_media(
+    request: BulkMediaRequest,
+    current_user: Dict[str, Any] = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session)
+):
+    """Bulk reject multiple media items (Admin/Owner only)."""
+    await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.MEDIA, Action.APPROVE
+    )
+    
+    media_service = MediaService(session)
+    success_count = 0
+    failed_ids = []
+    
+    valid_statuses = [MediaStatus.AI_APPROVED, MediaStatus.AI_REJECTED, MediaStatus.REVIEW_REQUIRED, MediaStatus.ADMIN_APPROVED]
+    
+    for media_id in request.media_ids:
+        media = await media_service.get_media_by_id(media_id)
+        if media and media.status in valid_statuses:
+            media.status = MediaStatus.ADMIN_REJECTED
+            success_count += 1
+        else:
+            failed_ids.append(media_id)
+    
+    await session.commit()
+    return BulkActionResponse(success_count=success_count, failed_ids=failed_ids)
+
+
+@router.post("/bulk-publish", response_model=BulkActionResponse)
+async def bulk_publish_media(
+    request: BulkMediaRequest,
+    current_user: Dict[str, Any] = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session)
+):
+    """Bulk publish multiple ADMIN_APPROVED media items to parents."""
+    await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.MEDIA, Action.PUBLISH
+    )
+    
+    media_service = MediaService(session)
+    success_count = 0
+    failed_ids = []
+    
+    from datetime import datetime, timedelta
+    
+    for media_id in request.media_ids:
+        media = await media_service.get_media_by_id(media_id)
+        if media and media.status == MediaStatus.ADMIN_APPROVED:
+            media.status = MediaStatus.PUBLISHED_TO_PARENTS
+            # P0 FIX Issue 6.2: Reset expiry to +30 days from publish date
+            media.expires_at = datetime.utcnow() + timedelta(days=30)
+            success_count += 1
+        else:
+            failed_ids.append(media_id)
+    
+    await session.commit()
+    return BulkActionResponse(success_count=success_count, failed_ids=failed_ids)
+
+
+# ==================== ADMIN MAINTENANCE ENDPOINTS ====================
+
+class RetryPendingResponse(BaseModel):
+    success_count: int
+    failed_count: int
+    processed_ids: List[str]
+    total_processed: int
+
+@router.post("/admin/retry-pending", response_model=RetryPendingResponse)
+async def retry_pending_ai_jobs(
+    max_age_minutes: int = Query(10, ge=1, le=1440, description="Only retry media older than X minutes"),
+    batch_size: int = Query(50, ge=1, le=200, description="Max items to process"),
+    current_user: Dict[str, Any] = Depends(get_current_user),
+):
+    """
+    P0 FIX: Retry AI processing for media stuck in PENDING status.
+    
+    This endpoint finds media that has been stuck in PENDING status for longer than
+    `max_age_minutes` and retries AI processing. Useful for recovering from 
+    background task failures.
+    
+    **Permissions:** Branch admins and above only.
+    
+    **Usage:**
+    - Call manually via API when needed
+    - Or set up an external cron job to call this every 5 minutes:
+      `curl -X POST "http://api/v1/media/admin/retry-pending" -H "Authorization: Bearer $TOKEN"`
+    """
+    user_role = current_user.get("role")
+    if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]:
+        raise HTTPException(status_code=403, detail="Only admins can trigger retry jobs")
+    
+    from app.services.ai_service import retry_stuck_pending_media
+    
+    result = await retry_stuck_pending_media(max_age_minutes=max_age_minutes, batch_size=batch_size)
+    return RetryPendingResponse(**result)
+
+
+class CleanupExpiredResponse(BaseModel):
+    success_count: int
+    failed_count: int
+    deleted_ids: List[str]
+    errors: List[Dict[str, Any]]
+    total_processed: int
+
+@router.post("/admin/cleanup-expired", response_model=CleanupExpiredResponse)
+async def cleanup_expired_media_endpoint(
+    batch_size: int = Query(100, ge=1, le=500, description="Max items to process"),
+    current_user: Dict[str, Any] = Depends(get_current_user),
+):
+    """
+    P1 FIX: Cleanup expired media (30-day retention policy).
+    
+    This endpoint finds media past its expires_at date and:
+    1. Deletes the file from S3 storage
+    2. Removes MediaStudentLink associations  
+    3. Deletes the database record
+    
+    **Permissions:** Global Admin and Owner only.
+    
+    **Usage:**
+    - Call manually via API when needed
+    - Or set up a daily cron job:
+      `curl -X POST "http://api/v1/media/admin/cleanup-expired" -H "Authorization: Bearer $TOKEN"`
+    """
+    user_role = current_user.get("role")
+    if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value]:
+        raise HTTPException(status_code=403, detail="Only global admins and owners can run cleanup jobs")
+    
+    from app.services.media_service import cleanup_expired_media
+    
+    result = await cleanup_expired_media(batch_size=batch_size)
+    return CleanupExpiredResponse(**result)
+

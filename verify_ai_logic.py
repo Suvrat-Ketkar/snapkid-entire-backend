@@ -130,18 +130,49 @@ async def test_ai_processing_logic():
         session.add(student)
         await session.commit()
         
+        # Generate unique Face IDs
+        face_id_1 = f"face-{uuid4()}"
+        face_id_2 = f"face-{uuid4()}"
+
         student_face = StudentFace(
-            face_id="some-face-id", # Matches the mock above
+            face_id=face_id_1, 
             student_id=student.id,
             s3_image_key="faces/test.jpg"
         )
         session.add(student_face)
         await session.commit()
-        print(f"✅ Created Test Student & Face: {student.name} -> some-face-id")
+        print(f"✅ Created Test Student & Face: {student.name} -> {face_id_1}")
 
+        # Create Second Student
+        student2 = Student(
+            name="Test Student 2",
+            branch_id=folder.branch_id,
+            date_of_birth=datetime(2021, 1, 1)
+        )
+        session.add(student2)
+        await session.commit()
+        
+        student_face2 = StudentFace(
+            face_id=face_id_2, 
+            student_id=student2.id,
+            s3_image_key="faces/test2.jpg"
+        )
+        session.add(student_face2)
+        await session.commit()
+        print(f"✅ Created Test Student 2 & Face: {student2.name} -> {face_id_2}")
+        
         # 3. Run AI Service with Mocks
         # We patch boto3.client to return our mock
+        # Mocking 2 faces now
+        mock_rekognition.search_faces_by_image.return_value = {
+            'FaceMatches': [
+                {'Face': {'FaceId': face_id_1}},
+                {'Face': {'FaceId': face_id_2}}
+            ]
+        }
+        
         with patch("boto3.client", return_value=mock_rekognition):
+            # ... (rest of the code)
             # We also need to patch settings to ensure keys exist
             with patch("app.core.settings.settings.AWS_ACCESS_KEY_ID", "fake"), \
                  patch("app.core.settings.settings.AWS_SECRET_ACCESS_KEY", "fake"), \
@@ -190,11 +221,47 @@ async def test_ai_processing_logic():
         # Let's add the StudentFace logic to the setup next time or trust the code change.
         # The user wants to see it working.
         
-        print("🔍 checking potential student link...")
-        if media.student_id:
-             print(f"✅ SUCCESS: Linked to Student ID: {media.student_id}")
+        print("🔍 checking potential student links...")
+        
+        # Check M2M directly
+        from sqlalchemy import text
+        link_res = await session.execute(
+            text(f"SELECT count(*) FROM media_student_link WHERE media_id = '{media.id}'")
+        )
+        count = link_res.scalar()
+        print(f"✅ Found {count} linked students (Expected 2)")
+        
+        if count == 2:
+             print("✅ SUCCESS: Multi-student tagging working!")
         else:
-             print("⚠️ NOTE: Student ID not linked in this test run (StudentFace record missing).")
+             print("❌ FAILURE: Incorrect number of tags.")
+
+        if media.student_id:
+             print(f"✅ SUCCESS: Legacy student_id populated: {media.student_id}")
+
+        # Verify Media Service Filtering
+        from app.schemas.media import MediaListParams
+        print("🔍 Verifying MediaService filtering...")
+        
+        # Check for Student 1
+        medias, total = await ai_service.media_service.get_all_media(
+            params=MediaListParams(page=1, page_size=10),
+            student_ids=[student.id]
+        )
+        if len(medias) == 1 and medias[0].id == media.id:
+            print("✅ SUCCESS: MediaService returned media for Student 1")
+        else:
+            print(f"❌ FAILURE: MediaService failed for Student 1. Found {len(medias)}")
+
+        # Check for Student 2
+        medias2, total2 = await ai_service.media_service.get_all_media(
+            params=MediaListParams(page=1, page_size=10),
+            student_ids=[student2.id]
+        )
+        if len(medias2) == 1 and medias2[0].id == media.id:
+            print("✅ SUCCESS: MediaService returned media for Student 2")
+        else:
+             print(f"❌ FAILURE: MediaService failed for Student 2. Found {len(medias2)}")
 
 
         # Cleanup

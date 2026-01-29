@@ -267,10 +267,23 @@ class MediaService:
             query = query.where(Media.folder_id == params.folder_id)
         
         # Add student filter if provided
+        # Add student filter if provided
         if student_ids:
-            query = query.where(Media.student_id.in_(student_ids))
+            from app.models.media_student_link import MediaStudentLink
+            query = query.outerjoin(MediaStudentLink).where(
+                or_(
+                    MediaStudentLink.student_id.in_(student_ids),
+                    Media.student_id.in_(student_ids)
+                )
+            ).distinct()
         elif params.student_id:
-            query = query.where(Media.student_id == params.student_id)
+            from app.models.media_student_link import MediaStudentLink
+            query = query.outerjoin(MediaStudentLink).where(
+                or_(
+                    MediaStudentLink.student_id == params.student_id,
+                    Media.student_id == params.student_id
+                )
+            ).distinct()
         
         # Add other filters
         if params.media_type:
@@ -400,3 +413,87 @@ class MediaService:
         except IntegrityError:
             await self.session.rollback()
             return []
+
+
+async def cleanup_expired_media(batch_size: int = 100) -> dict:
+    """
+    P1 FIX: Cleanup expired media (30-day retention policy).
+    
+    This function should be called periodically (e.g., daily via cron).
+    It finds media that has passed its expires_at date and:
+    1. Deletes the file from S3 storage
+    2. Deletes associated MediaStudentLink records
+    3. Deletes the media record from database
+    
+    Args:
+        batch_size: Maximum number of media items to process per run
+        
+    Returns:
+        Dict with success_count, failed_count, and processed details
+    """
+    import logging
+    from app.core.database import AsyncSessionLocal
+    from app.core.storage import storage
+    from app.models.media_student_link import MediaStudentLink
+    from sqlalchemy import delete
+    
+    logger = logging.getLogger(__name__)
+    
+    success_count = 0
+    failed_count = 0
+    deleted_ids = []
+    errors = []
+    
+    async with AsyncSessionLocal() as session:
+        media_service = MediaService(session)
+        folder_service = MediaFolderService(session)
+        
+        # Get expired media
+        expired_media = await media_service.get_expired_media(batch_size)
+        
+        logger.info(f"Found {len(expired_media)} expired media items to cleanup")
+        
+        for media in expired_media:
+            try:
+                # Get folder for S3 path
+                folder = await folder_service.get_folder_by_id(media.folder_id)
+                if not folder:
+                    logger.warning(f"Folder not found for media {media.id}, skipping S3 cleanup")
+                else:
+                    # Delete from S3
+                    s3_folder = f"branch_{folder.branch_id}"
+                    try:
+                        await storage.delete_file(media.filename, s3_folder)
+                        logger.info(f"Deleted S3 object: {s3_folder}/{media.filename}")
+                    except Exception as s3_err:
+                        logger.warning(f"Failed to delete S3 file for media {media.id}: {s3_err}")
+                        # Continue anyway - we still want to clean DB
+                
+                # Delete MediaStudentLink associations
+                await session.execute(
+                    delete(MediaStudentLink).where(MediaStudentLink.media_id == media.id)
+                )
+                
+                # Delete media record
+                await session.delete(media)
+                await session.commit()
+                
+                deleted_ids.append(str(media.id))
+                success_count += 1
+                logger.info(f"Successfully cleaned up expired media {media.id}")
+                
+            except Exception as e:
+                await session.rollback()
+                logger.error(f"Failed to cleanup media {media.id}: {e}")
+                errors.append({"media_id": str(media.id), "error": str(e)})
+                failed_count += 1
+    
+    logger.info(f"Cleanup complete: {success_count} deleted, {failed_count} failed")
+    
+    return {
+        "success_count": success_count,
+        "failed_count": failed_count,
+        "deleted_ids": deleted_ids,
+        "errors": errors,
+        "total_processed": len(expired_media)
+    }

@@ -27,6 +27,8 @@ class Action(str, Enum):
     UPDATE = "update"
     DELETE = "delete"
     LIST = "list"
+    APPROVE = "approve"
+    PUBLISH = "publish"
 
 
 class PermissionChecker:
@@ -40,7 +42,7 @@ class PermissionChecker:
             EntityType.BRANCH: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
             EntityType.STUDENT: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
             EntityType.USER: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
-            EntityType.MEDIA: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
+            EntityType.MEDIA: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST, Action.APPROVE, Action.PUBLISH],
             EntityType.MEDIA_FOLDER: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
             EntityType.SCHOOL_CLASS: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],
         },
@@ -50,7 +52,7 @@ class PermissionChecker:
             EntityType.BRANCH: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # ALL branches in their school
             EntityType.STUDENT: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # ALL students in their school
             EntityType.USER: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # ALL users in their school
-            EntityType.MEDIA: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # ALL media in their school
+            EntityType.MEDIA: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST, Action.APPROVE, Action.PUBLISH],  # ALL media in their school
             EntityType.MEDIA_FOLDER: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # ALL folders in their school
             EntityType.SCHOOL_CLASS: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # ALL classes in their school
         },
@@ -60,7 +62,7 @@ class PermissionChecker:
             EntityType.BRANCH: [Action.READ, Action.UPDATE, Action.LIST],  # Only assigned branches
             EntityType.STUDENT: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # Only in assigned branches
             EntityType.USER: [Action.CREATE, Action.READ, Action.UPDATE, Action.LIST],  # Can create Teachers, Parents in assigned branches
-            EntityType.MEDIA: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # Only in assigned branches
+            EntityType.MEDIA: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST, Action.APPROVE, Action.PUBLISH],  # Only in assigned branches
             EntityType.MEDIA_FOLDER: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # Only in assigned branches
             EntityType.SCHOOL_CLASS: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # Classes in assigned branches
         },

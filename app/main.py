@@ -8,7 +8,7 @@ import time
 import json
 from pathlib import Path
 
-from .api import auth, schools, branches, students, users, media, backoffice_auth, backoffice_schools
+from .api import auth, schools, branches, students, users, media, backoffice_auth, backoffice_schools, admin
 from .api import school_classes
 from .core.settings import settings
 
@@ -133,6 +133,9 @@ app.include_router(school_classes.router, prefix=settings.API_V1_STR)
 # Backoffice routers (Global Admin only)
 app.include_router(backoffice_auth.router, prefix=settings.API_V1_STR)
 app.include_router(backoffice_schools.router, prefix=settings.API_V1_STR)
+
+# Admin utilities (Global Admin only)
+app.include_router(admin.router, prefix=settings.API_V1_STR)
 
 # Serve uploaded files (for development)
 uploads_dir = Path("uploads")

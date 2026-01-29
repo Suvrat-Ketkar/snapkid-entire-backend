@@ -195,12 +195,53 @@ class StudentService:
             return None
     
     async def delete_student(self, student_id: UUID) -> bool:
-        """Delete a student."""
+        """Delete a student.
+        
+        P0 FIX Issue 1.2: Also cleanup Rekognition faces to prevent orphaned faces.
+        """
         student = await self.get_student_by_id(student_id)
         if not student:
             return False
         
         try:
+            # P0 FIX Issue 1.2: Cleanup Rekognition faces before deleting student
+            from app.core.settings import settings
+            import boto3
+            import logging
+            
+            logger = logging.getLogger(__name__)
+            
+            # Fetch all faces for this student
+            from app.models.student import StudentFace
+            from sqlalchemy import select
+            
+            result = await self.session.execute(
+                select(StudentFace).where(StudentFace.student_id == student_id)
+            )
+            faces = result.scalars().all()
+            
+            # Delete faces from Rekognition collection
+            if faces and settings.AWS_ACCESS_KEY_ID and settings.AWS_REKOGNITION_COLLECTION_ID:
+                try:
+                    rekognition = boto3.client(
+                        "rekognition",
+                        region_name=settings.AWS_REGION,
+                        aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+                        aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY
+                    )
+                    
+                    face_ids = [face.face_id for face in faces]
+                    if face_ids:
+                        rekognition.delete_faces(
+                            CollectionId=settings.AWS_REKOGNITION_COLLECTION_ID,
+                            FaceIds=face_ids
+                        )
+                        logger.info(f"Deleted {len(face_ids)} Rekognition faces for student {student_id}")
+                except Exception as rek_error:
+                    # Log error but don't fail the deletion
+                    logger.warning(f"Failed to delete Rekognition faces for student {student_id}: {rek_error}")
+            
+            # Delete student (DB cascade will delete StudentFace records)
             await self.session.delete(student)
             await self.session.commit()
             return True
@@ -219,13 +260,35 @@ class StudentService:
         return result.scalars().all()
     
     async def get_students_by_parent_phone(self, parent_phone: str) -> List[Student]:
-        """Get all students for a parent (by phone number)."""
+        """Get all students for a parent (by phone number).
+        
+        Uses phone normalization to handle different formats (e.g., +919876543210 vs 9876543210).
+        """
+        from app.core.phone_utils import normalize_phone
+        
+        # Normalize the parent phone number for comparison
+        normalized_parent_phone = normalize_phone(parent_phone)
+        
+        if not normalized_parent_phone:
+            return []
+        
+        # Get all students and filter by normalized phone numbers
         result = await self.session.execute(
-            select(Student)
-            .where((Student.father_phone == parent_phone) | (Student.mother_phone == parent_phone))
-            .order_by(Student.name)
+            select(Student).order_by(Student.name)
         )
-        return result.scalars().all()
+        all_students = result.scalars().all()
+        
+        # Filter students whose father or mother phone matches (after normalization)
+        matched_students = []
+        for student in all_students:
+            father_normalized = normalize_phone(student.father_phone)
+            mother_normalized = normalize_phone(student.mother_phone)
+            
+            if (father_normalized == normalized_parent_phone or 
+                mother_normalized == normalized_parent_phone):
+                matched_students.append(student)
+        
+        return matched_students
     
     async def student_exists(self, student_id: UUID) -> bool:
         """Check if a student exists."""

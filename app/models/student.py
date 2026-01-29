@@ -8,6 +8,7 @@ from sqlmodel import Field, SQLModel, Column, Relationship
 from sqlalchemy import DateTime
 
 from .base import BaseTable
+from .media_student_link import MediaStudentLink
 
 
 class Student(BaseTable, table=True):
@@ -38,6 +39,9 @@ class Student(BaseTable, table=True):
     school_class: Optional["SchoolClass"] = Relationship(back_populates="students")  # type: ignore
     media: List["Media"] = Relationship(back_populates="student")  # type: ignore
     faces: List["StudentFace"] = Relationship(back_populates="student")  # type: ignore
+    
+    # Many-to-Many Relationship
+    tagged_in_media: List["Media"] = Relationship(back_populates="students", link_model=MediaStudentLink)
 
 
 class StudentFace(SQLModel, table=True):
