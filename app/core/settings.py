@@ -41,6 +41,17 @@ class Settings(BaseSettings):
     S3_BUCKET_NAME: Optional[str] = Field(None, env="S3_BUCKET_NAME")
     AWS_REKOGNITION_COLLECTION_ID: Optional[str] = Field(None, env="AWS_REKOGNITION_COLLECTION_ID")
     
+    # AI Processing Mode
+    # Options: "FULL_REKOGNITION" (use AWS for everything) | "HYBRID_LOCAL" (local detection + AWS matching)
+    AI_PROCESSING_MODE: str = Field("FULL_REKOGNITION", env="AI_PROCESSING_MODE")
+    
+    # Local ML Settings (only used when AI_PROCESSING_MODE=HYBRID_LOCAL)
+    LOCAL_FACE_DETECTION_MODEL: str = Field("buffalo_sc", env="LOCAL_FACE_DETECTION_MODEL")
+    LOCAL_FACE_DETECTION_SIZE: int = Field(640, env="LOCAL_FACE_DETECTION_SIZE")
+    LOCAL_BLUR_THRESHOLD: float = Field(100.0, env="LOCAL_BLUR_THRESHOLD")
+    LOCAL_EMOTION_THRESHOLD: float = Field(50.0, env="LOCAL_EMOTION_THRESHOLD")
+    LOCAL_HSEMOTION_MODEL: str = Field("enet_b0_8_best_afew", env="LOCAL_HSEMOTION_MODEL")
+    
     # SMS Provider (optional for now)
     SMS_PROVIDER: str = Field("twilio", env="SMS_PROVIDER")
     TWILIO_ACCOUNT_SID: Optional[str] = Field(None, env="TWILIO_ACCOUNT_SID")

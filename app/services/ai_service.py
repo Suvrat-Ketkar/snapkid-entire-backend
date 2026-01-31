@@ -1,4 +1,11 @@
-"""AI Service for media processing using AWS Rekognition."""
+"""AI Service for media processing using AWS Rekognition.
+
+This module provides two processing modes:
+1. FULL_REKOGNITION (default): Uses AWS Rekognition for all AI tasks
+2. HYBRID_LOCAL: Uses local ML models for detection/emotion + AWS for face matching
+
+Set AI_PROCESSING_MODE in environment to switch between modes.
+"""
 
 import boto3
 from botocore.exceptions import ClientError
@@ -282,14 +289,37 @@ class AIService:
             return False
 
 
+def get_ai_service(session: AsyncSession):
+    """
+    Factory function to get the appropriate AI service based on configuration.
+    
+    Returns:
+        AIService if AI_PROCESSING_MODE=FULL_REKOGNITION (default)
+        HybridAIService if AI_PROCESSING_MODE=HYBRID_LOCAL
+    """
+    mode = settings.AI_PROCESSING_MODE
+    
+    if mode == "HYBRID_LOCAL":
+        logger.info("Using HYBRID_LOCAL AI processing mode")
+        from app.services.hybrid_ai_service import HybridAIService
+        return HybridAIService(session)
+    else:
+        # Default: FULL_REKOGNITION
+        logger.debug("Using FULL_REKOGNITION AI processing mode")
+        return AIService(session)
+
+
 async def run_media_processing_background(media_id: UUID):
     """
     Background task wrapper to ensure a fresh session is used.
+    
+    Uses the factory pattern to select the appropriate AI service
+    based on the AI_PROCESSING_MODE environment variable.
     """
     from app.core.database import AsyncSessionLocal
     
     async with AsyncSessionLocal() as session:
-        service = AIService(session)
+        service = get_ai_service(session)
         await service.process_media(media_id)
 
 
@@ -334,7 +364,7 @@ async def retry_stuck_pending_media(max_age_minutes: int = 10, batch_size: int =
             try:
                 # Create fresh session for each media to avoid transaction issues
                 async with AsyncSessionLocal() as retry_session:
-                    service = AIService(retry_session)
+                    service = get_ai_service(retry_session)
                     result = await service.process_media(media.id)
                     if result:
                         success_count += 1

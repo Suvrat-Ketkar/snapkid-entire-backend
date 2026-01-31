@@ -31,6 +31,13 @@ dev = [
     "ruff>=0.8.0",
     "mypy>=1.13.0",
 ]
+local-ml = [
+    # For HYBRID_LOCAL AI processing mode
+    "insightface>=0.7.3",       # SCRFD face detection
+    "onnxruntime>=1.16.0",      # ONNX inference engine
+    "hsemotion-onnx>=0.3",      # Emotion detection
+    "opencv-python-headless>=4.8.0",  # Image processing
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["."]

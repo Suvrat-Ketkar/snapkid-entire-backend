@@ -168,7 +168,12 @@ class S3StorageBackend(StorageBackend):
         self.region = settings.AWS_REGION
         if not self.bucket_name:
             raise ValueError("S3_BUCKET_NAME must be configured for S3StorageBackend")
-        self.s3_client = boto3.client("s3", region_name=self.region)
+        self.s3_client = boto3.client(
+            "s3",
+            region_name=self.region,
+            aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+            aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY
+        )
 
     def _generate_unique_filename(self, original_filename: str) -> str:
         """Generate a unique filename while preserving extension."""

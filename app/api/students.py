@@ -444,7 +444,12 @@ async def upload_student_face(
             detail="Face recognition is not configured"
         )
     
-    rekognition = boto3.client("rekognition", region_name=settings.AWS_REGION)
+    rekognition = boto3.client(
+        "rekognition",
+        region_name=settings.AWS_REGION,
+        aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+        aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY
+    )
     
     try:
         # Step 1: Save file to S3
