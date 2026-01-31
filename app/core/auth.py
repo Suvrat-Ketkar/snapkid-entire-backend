@@ -2,6 +2,7 @@
 
 import secrets
 import string
+import hashlib
 from datetime import datetime, timedelta
 from typing import Optional, Dict, Any
 
@@ -27,6 +28,16 @@ class AuthService:
     def get_password_hash(password: str) -> str:
         """Hash a password."""
         return pwd_context.hash(password)
+    
+    @staticmethod
+    def hash_otp(otp: str) -> str:
+        """Hash OTP using SHA256 (simple, fast for temp codes)."""
+        return hashlib.sha256(otp.encode()).hexdigest()
+    
+    @staticmethod
+    def verify_otp(plain_otp: str, hashed_otp: str) -> bool:
+        """Verify OTP against its SHA256 hash."""
+        return hashlib.sha256(plain_otp.encode()).hexdigest() == hashed_otp
     
     @staticmethod
     def generate_otp(length: int = None) -> str:

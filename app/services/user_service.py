@@ -66,8 +66,8 @@ class UserService:
     
     async def update_user_otp(self, user: User, otp: str) -> User:
         """Update user's OTP secret."""
-        # Hash the OTP before storing (security best practice)
-        user.otp_secret = AuthService.get_password_hash(otp)
+        # Hash the OTP using SHA256 (simple, fast for temporary codes)
+        user.otp_secret = AuthService.hash_otp(otp)
         await self.session.commit()
         await self.session.refresh(user)
         return user
@@ -77,7 +77,8 @@ class UserService:
         if not user.otp_secret:
             return False
         
-        return AuthService.verify_password(otp, user.otp_secret)
+        # Verify OTP using SHA256 comparison
+        return AuthService.verify_otp(otp, user.otp_secret)
     
     async def update_last_login(self, user: User) -> User:
         """Update user's last login timestamp."""
