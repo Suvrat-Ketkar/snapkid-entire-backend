@@ -15,6 +15,7 @@ from app.schemas.media import (
     MediaFolderCreate, MediaFolderUpdate, MediaFolderListParams,
     MediaCreate, MediaUpdate, MediaListParams
 )
+from app.core.storage import storage
 
 
 class MediaFolderService:
@@ -250,7 +251,9 @@ class MediaService:
         result = await self.session.execute(
             select(Media).where(Media.id == media_id)
         )
-        return result.scalar_one_or_none()
+        media = result.scalar_one_or_none()
+        
+        return media
     
     async def get_media_by_folder(
         self, 
@@ -297,8 +300,8 @@ class MediaService:
     ) -> Tuple[List[Media], int]:
         """Get all media with optional filtering and pagination."""
         
-        # Build base query
-        query = select(Media)
+        # Build base query - join with MediaFolder to get branch_id for S3 key
+        query = select(Media).join(MediaFolder)
         
         # Add folder filter if provided
         if folder_ids:
@@ -306,7 +309,6 @@ class MediaService:
         elif params.folder_id:
             query = query.where(Media.folder_id == params.folder_id)
         
-        # Add student filter if provided
         # Add student filter if provided
         if student_ids:
             from app.models.media_student_link import MediaStudentLink
@@ -348,9 +350,9 @@ class MediaService:
         query = query.order_by(Media.created_at.desc())
         
         result = await self.session.execute(query)
-        media = result.scalars().all()
+        media_items = result.scalars().all()
         
-        return list(media), total
+        return list(media_items), total
     
     async def update_media(
         self, 

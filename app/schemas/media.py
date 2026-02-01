@@ -70,7 +70,6 @@ class MediaResponse(BaseModel):
     id: UUID
     filename: str
     original_filename: str
-    url: str
     media_type: MediaType
     file_size: Optional[int]
     mime_type: Optional[str]
@@ -82,6 +81,9 @@ class MediaResponse(BaseModel):
     status: MediaStatus
     is_blurred: bool
     crying_detected: bool
+    
+    url: str
+    presigned_url: Optional[str] = None
     
     expires_at: datetime
     created_at: datetime

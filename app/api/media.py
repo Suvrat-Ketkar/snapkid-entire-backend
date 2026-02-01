@@ -422,7 +422,12 @@ async def upload_media(
                     failed_files.append(f"{file.filename}: Database commit failed")
                     continue
                 
-                uploaded_media.append(media)
+                m_res = MediaResponse.from_orm(media)
+                m_res.presigned_url = await storage.get_download_url(
+                    filename, 
+                    s3_folder
+                )
+                uploaded_media.append(m_res)
                 # Trigger AI processing in background
                 if background_tasks:
                    from app.services.ai_service import run_media_processing_background
@@ -450,7 +455,7 @@ async def upload_media(
             failed_files.append(f"{file.filename}: {str(e)}")
     
     return MediaUploadResponse(
-        media=[MediaResponse.from_orm(m) for m in uploaded_media],
+        media=uploaded_media,
         uploaded_count=len(uploaded_media),
         failed_count=len(failed_files),
         failed_files=failed_files
@@ -458,6 +463,188 @@ async def upload_media(
 
 
 # ==================== MEDIA MANAGEMENT ENDPOINTS ====================
+
+# ==================== PARENT GALLERY ENDPOINTS ====================
+
+@router.get("/my-children/", response_model=MediaListResponse)
+async def get_my_children_media(
+    params: MediaListParams = Depends(),
+    current_user: Dict[str, Any] = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session)
+):
+    """
+    Get media for parent's children.
+    
+    **Permissions:** Parents can only see media of their own children.
+    """
+    user_role = current_user.get("role")
+    if user_role != UserRole.PARENT.value:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This endpoint is only for parents"
+        )
+    
+    # Get parent's children
+    from app.services.student_service import StudentService
+    student_service = StudentService(session)
+    parent_phone = current_user.get("phone")
+    children = await student_service.get_students_by_parent_phone(parent_phone)
+    
+    if not children:
+        return MediaListResponse(
+            media=[],
+            total=0,
+            page=params.page,
+            page_size=params.page_size,
+            total_pages=0
+        )
+    
+    # Get media for all children (only PUBLISHED_TO_PARENTS photos)
+    student_ids = [child.id for child in children]
+    
+    # Enforce status filter for parents - only see published media
+    params.status = MediaStatus.PUBLISHED_TO_PARENTS
+    
+    media_list, total = await media_service.get_all_media(params, student_ids=student_ids)
+    
+    # Populate presigned URLs on the response models
+    response_media = []
+    for m in media_list:
+        m_res = MediaResponse.from_orm(m)
+        try:
+            folder_result = await session.execute(
+                select(MediaFolder).where(MediaFolder.id == m.folder_id)
+            )
+            folder = folder_result.scalar_one_or_none()
+            if folder:
+                m_res.presigned_url = await storage.get_download_url(
+                    m.filename, 
+                    f"branch_{folder.branch_id}"
+                )
+        except Exception as e:
+            logger.warning(f"Failed to generate presigned URL for media {m.id}: {e}")
+            m_res.presigned_url = None
+        response_media.append(m_res)
+
+    total_pages = math.ceil(total / params.page_size) if total > 0 else 0
+    
+    return MediaListResponse(
+        media=response_media,
+        total=total,
+        page=params.page,
+        page_size=params.page_size,
+        total_pages=total_pages
+    )
+
+
+# ==================== ADMIN REVIEW ENDPOINTS ====================
+
+@router.get("/review/", response_model=MediaListResponse)
+async def get_media_for_review(
+    branch_id: Optional[UUID] = Query(None, description="Filter by branch"),
+    folder_id: Optional[UUID] = Query(None, description="Filter by folder"),
+    status: Optional[MediaStatus] = Query(None, description="Filter by specific status"),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    current_user: Dict[str, Any] = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session)
+):
+    """
+    Get media items awaiting Admin review.
+    
+    Returns media with status: AI_APPROVED, AI_REJECTED, REVIEW_REQUIRED.
+    
+    **Permissions:** Global Admin, Owner, Branch Admin (No Teachers/Parents).
+    """
+    user_role = current_user.get("role")
+    
+    # Permission check: Strict RBAC
+    allowed_roles = [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]
+    if user_role not in allowed_roles:
+        raise HTTPException(
+            status_code=403, 
+            detail="Not authorized. Only Admins can review media."
+        )
+    
+    # Get accessible branch IDs for this user
+    branch_ids = await ValidationHelper.get_user_filtered_branch_ids(current_user, session, branch_id)
+    
+    if branch_ids is not None and len(branch_ids) == 0:
+        return MediaListResponse(media=[], total=0, page=page, page_size=page_size, total_pages=0)
+    
+    # Define reviewable statuses
+    reviewable_statuses = [
+        MediaStatus.AI_APPROVED,
+        MediaStatus.AI_REJECTED,
+        MediaStatus.REVIEW_REQUIRED
+    ]
+    
+    # Build query
+    from sqlalchemy import select
+    from app.models.media import Media, MediaFolder
+    
+    query = select(Media).join(MediaFolder)
+    
+    # Filter by reviewable statuses (or specific status if provided)
+    if status and status in reviewable_statuses:
+        query = query.where(Media.status == status)
+    else:
+        query = query.where(Media.status.in_(reviewable_statuses))
+    
+    # Filter by branch
+    if branch_ids:
+        query = query.where(MediaFolder.branch_id.in_(branch_ids))
+    elif branch_id:
+        query = query.where(MediaFolder.branch_id == branch_id)
+    
+    # Filter by folder
+    if folder_id:
+        query = query.where(Media.folder_id == folder_id)
+    
+    # Count total
+    from sqlalchemy import func
+    count_query = select(func.count()).select_from(query.subquery())
+    total_result = await session.execute(count_query)
+    total = total_result.scalar()
+    
+    # Pagination
+    offset = (page - 1) * page_size
+    query = query.offset(offset).limit(page_size).order_by(Media.created_at.desc())
+    
+    result = await session.execute(query)
+    media_list = result.scalars().all()
+    
+    # Populate presigned URLs for the response
+    response_media = []
+    for m in media_list:
+        m_res = MediaResponse.from_orm(m)
+        try:
+            # We already have MediaFolder joined in the query, but let's be safe
+            # and get the branch_id from the folder
+            folder_result = await session.execute(
+                select(MediaFolder).where(MediaFolder.id == m.folder_id)
+            )
+            folder = folder_result.scalar_one_or_none()
+            if folder:
+                m_res.presigned_url = await storage.get_download_url(
+                    m.filename, 
+                    f"branch_{folder.branch_id}"
+                )
+        except Exception as e:
+            logger.warning(f"Failed to generate presigned URL for media {m.id}: {e}")
+            m_res.presigned_url = None
+        response_media.append(m_res)
+            
+    total_pages = math.ceil(total / page_size) if total > 0 else 0
+    
+    return MediaListResponse(
+        media=response_media,
+        total=total,
+        page=page,
+        page_size=page_size,
+        total_pages=total_pages
+    )
+
 
 @router.get("/", response_model=MediaListResponse)
 async def list_media(
@@ -503,10 +690,29 @@ async def list_media(
     
     media_list, total = await media_service.get_all_media(params, folder_ids, student_ids)
     
+    # Populate presigned URLs on the response models
+    response_media = []
+    for m in media_list:
+        m_res = MediaResponse.from_orm(m)
+        try:
+            folder_result = await session.execute(
+                select(MediaFolder).where(MediaFolder.id == m.folder_id)
+            )
+            folder = folder_result.scalar_one_or_none()
+            if folder:
+                m_res.presigned_url = await storage.get_download_url(
+                    m.filename, 
+                    f"branch_{folder.branch_id}"
+                )
+        except Exception as e:
+            logger.warning(f"Failed to generate presigned URL for media {m.id}: {e}")
+            m_res.presigned_url = None
+        response_media.append(m_res)
+
     total_pages = math.ceil(total / params.page_size) if total > 0 else 0
     
     return MediaListResponse(
-        media=[MediaResponse.from_orm(m) for m in media_list],
+        media=response_media,
         total=total,
         page=params.page,
         page_size=params.page_size,
@@ -562,7 +768,18 @@ async def get_media(
                         detail="Access denied to this media"
                     )
     
-    return MediaResponse.from_orm(media)
+    m_res = MediaResponse.from_orm(media)
+    try:
+        if folder:
+            m_res.presigned_url = await storage.get_download_url(
+                media.filename, 
+                f"branch_{folder.branch_id}"
+            )
+    except Exception as e:
+        logger.warning(f"Failed to generate presigned URL for media {media.id}: {e}")
+        m_res.presigned_url = None
+        
+    return m_res
 
 
 @router.get("/{media_id}/download", response_model=MediaDownloadResponse)
@@ -706,147 +923,6 @@ async def delete_media(
     return {"message": "Media deleted successfully"}
 
 
-# ==================== PARENT GALLERY ENDPOINTS ====================
-
-@router.get("/my-children/", response_model=MediaListResponse)
-async def get_my_children_media(
-    params: MediaListParams = Depends(),
-    current_user: Dict[str, Any] = Depends(get_current_user),
-    session: AsyncSession = Depends(get_session)
-):
-    """
-    Get media for parent's children.
-    
-    **Permissions:** Parents can only see media of their own children.
-    """
-    user_role = current_user.get("role")
-    if user_role != UserRole.PARENT.value:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="This endpoint is only for parents"
-        )
-    
-    # Get parent's children
-    from app.services.student_service import StudentService
-    student_service = StudentService(session)
-    parent_phone = current_user.get("phone")
-    children = await student_service.get_students_by_parent_phone(parent_phone)
-    
-    if not children:
-        return MediaListResponse(
-            media=[],
-            total=0,
-            page=params.page,
-            page_size=params.page_size,
-            total_pages=0
-        )
-    
-    # Get media for all children (only PUBLISHED_TO_PARENTS photos)
-    student_ids = [child.id for child in children]
-    
-    # Enforce status filter for parents - only see published media
-    params.status = MediaStatus.PUBLISHED_TO_PARENTS
-    
-    media_service = MediaService(session)
-    media_list, total = await media_service.get_all_media(params, student_ids=student_ids)
-    
-    total_pages = math.ceil(total / params.page_size) if total > 0 else 0
-    
-    return MediaListResponse(
-        media=[MediaResponse.from_orm(m) for m in media_list],
-        total=total,
-        page=params.page,
-        page_size=params.page_size,
-        total_pages=total_pages
-    )
-
-
-# ==================== ADMIN REVIEW ENDPOINTS ====================
-
-@router.get("/review/", response_model=MediaListResponse)
-async def get_media_for_review(
-    branch_id: Optional[UUID] = Query(None, description="Filter by branch"),
-    folder_id: Optional[UUID] = Query(None, description="Filter by folder"),
-    status: Optional[MediaStatus] = Query(None, description="Filter by specific status"),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
-    current_user: Dict[str, Any] = Depends(get_current_user),
-    session: AsyncSession = Depends(get_session)
-):
-    """
-    Get media items awaiting Admin review.
-    
-    Returns media with status: AI_APPROVED, AI_REJECTED, REVIEW_REQUIRED.
-    
-    **Permissions:** Global Admin, Owner, Branch Admin (No Teachers/Parents).
-    """
-    user_role = current_user.get("role")
-    
-    # Permission check: Strict RBAC
-    allowed_roles = [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]
-    if user_role not in allowed_roles:
-        raise HTTPException(
-            status_code=403, 
-            detail="Not authorized. Only Admins can review media."
-        )
-    
-    # Get accessible branch IDs for this user
-    branch_ids = await ValidationHelper.get_user_filtered_branch_ids(current_user, session, branch_id)
-    
-    if branch_ids is not None and len(branch_ids) == 0:
-        return MediaListResponse(media=[], total=0, page=page, page_size=page_size, total_pages=0)
-    
-    # Define reviewable statuses
-    reviewable_statuses = [
-        MediaStatus.AI_APPROVED,
-        MediaStatus.AI_REJECTED,
-        MediaStatus.REVIEW_REQUIRED
-    ]
-    
-    # Build query
-    from sqlalchemy import select
-    from app.models.media import Media, MediaFolder
-    
-    query = select(Media).join(MediaFolder)
-    
-    # Filter by reviewable statuses (or specific status if provided)
-    if status and status in reviewable_statuses:
-        query = query.where(Media.status == status)
-    else:
-        query = query.where(Media.status.in_(reviewable_statuses))
-    
-    # Filter by branch
-    if branch_ids:
-        query = query.where(MediaFolder.branch_id.in_(branch_ids))
-    elif branch_id:
-        query = query.where(MediaFolder.branch_id == branch_id)
-    
-    # Filter by folder
-    if folder_id:
-        query = query.where(Media.folder_id == folder_id)
-    
-    # Count total
-    from sqlalchemy import func
-    count_query = select(func.count()).select_from(query.subquery())
-    total_result = await session.execute(count_query)
-    total = total_result.scalar()
-    
-    # Pagination
-    offset = (page - 1) * page_size
-    query = query.offset(offset).limit(page_size).order_by(Media.created_at.desc())
-    
-    result = await session.execute(query)
-    media_list = result.scalars().all()
-    
-    total_pages = math.ceil(total / page_size) if total > 0 else 0
-    
-    return MediaListResponse(
-        media=[MediaResponse.from_orm(m) for m in media_list],
-        total=total,
-        page=page,
-        page_size=page_size,
-        total_pages=total_pages
-    )
 
 
 @router.post("/{media_id}/approve", response_model=MediaResponse)
