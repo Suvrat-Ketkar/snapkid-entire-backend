@@ -208,6 +208,7 @@ class HybridAIService:
                 normalized_threshold = (settings.LOCAL_BLUR_THRESHOLD / 500.0) * 100.0
                 if sharpness < normalized_threshold:
                     is_blurred = True
+                    logger.info(f"Media {media_id}: Face {i} is blurry (sharpness={sharpness:.2f}, threshold={normalized_threshold:.2f})")
                 
                 # ----- LOCAL: Emotion Detection -----
                 emotions = self._emotion_detector.detect_emotions(face_crop)
@@ -273,9 +274,12 @@ class HybridAIService:
             status = MediaStatus.AI_APPROVED
             
             if is_blurred:
-                status = MediaStatus.AI_REJECTED
+                # P0 FIX: Blurry photos should be reviewed, not auto-rejected
+                status = MediaStatus.REVIEW_REQUIRED
+                logger.info(f"Media {media_id}: Blurry face(s) detected - flagging for review")
             elif crying_detected:
                 status = MediaStatus.REVIEW_REQUIRED
+                logger.info(f"Media {media_id}: Crying detected - flagging for review")
             elif faces_detected > 0 and len(all_matched_student_ids) == 0:
                 status = MediaStatus.REVIEW_REQUIRED
                 logger.info(f"Media {media_id}: {faces_detected} faces detected, none matched - flagging for review")
@@ -322,11 +326,15 @@ class HybridAIService:
         except Exception as e:
             logger.error(f"Error in hybrid AI processing for media {media_id}: {str(e)}")
             try:
-                media.status = MediaStatus.AI_REJECTED
+                # P0 FIX: System errors should NOT result in AI_REJECTED. 
+                # Keep as PENDING or mark as REVIEW_REQUIRED so it's not hidden.
+                # Here we use REVIEW_REQUIRED to signal something went wrong but it's not the photo's fault.
+                media.status = MediaStatus.REVIEW_REQUIRED
                 media.ai_metadata = {
                     "processing_mode": "HYBRID_LOCAL",
                     "error": str(e),
                     "error_type": type(e).__name__,
+                    "system_error": True,
                     "processing_failed": True
                 }
                 await self.session.commit()
