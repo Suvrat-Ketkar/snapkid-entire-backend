@@ -511,6 +511,8 @@ async def get_my_children_media(
     response_media = []
     for m in media_list:
         m_res = MediaResponse.from_orm(m)
+        m_res.confidence_score = m.blur_score
+        m_res.ai_metadata = m.ai_metadata
         try:
             folder_result = await session.execute(
                 select(MediaFolder).where(MediaFolder.id == m.folder_id)
@@ -618,6 +620,8 @@ async def get_media_for_review(
     response_media = []
     for m in media_list:
         m_res = MediaResponse.from_orm(m)
+        m_res.confidence_score = m.blur_score
+        m_res.ai_metadata = m.ai_metadata
         try:
             # We already have MediaFolder joined in the query, but let's be safe
             # and get the branch_id from the folder
@@ -769,6 +773,9 @@ async def get_media(
                     )
     
     m_res = MediaResponse.from_orm(media)
+    # Populate real confidence score from blur_score (0-100 scale)
+    m_res.confidence_score = media.blur_score
+    m_res.ai_metadata = media.ai_metadata
     try:
         if folder:
             m_res.presigned_url = await storage.get_download_url(

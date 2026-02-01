@@ -85,6 +85,9 @@ class MediaResponse(BaseModel):
     url: str
     presigned_url: Optional[str] = None
     
+    confidence_score: Optional[float] = None
+    ai_metadata: Optional[dict] = None
+    
     expires_at: datetime
     created_at: datetime
     updated_at: datetime
