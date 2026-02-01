@@ -7,6 +7,7 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+from sqlalchemy.orm import selectinload
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy import and_, or_, func
 
@@ -348,6 +349,7 @@ class MediaService:
         offset = (params.page - 1) * params.page_size
         query = query.offset(offset).limit(params.page_size)
         query = query.order_by(Media.created_at.desc())
+        query = query.options(selectinload(Media.folder))
         
         result = await self.session.execute(query)
         media_items = result.scalars().all()

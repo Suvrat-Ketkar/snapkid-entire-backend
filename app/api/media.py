@@ -7,6 +7,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form, Query
 from fastapi.responses import FileResponse, RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 import logging
 
 logger = logging.getLogger(__name__)
@@ -514,10 +515,8 @@ async def get_my_children_media(
         m_res.confidence_score = m.blur_score
         m_res.ai_metadata = m.ai_metadata
         try:
-            folder_result = await session.execute(
-                select(MediaFolder).where(MediaFolder.id == m.folder_id)
-            )
-            folder = folder_result.scalar_one_or_none()
+            # Check if folder is loaded (should be from join/selectinload)
+            folder = m.folder
             if folder:
                 m_res.presigned_url = await storage.get_download_url(
                     m.filename, 
@@ -612,6 +611,7 @@ async def get_media_for_review(
     # Pagination
     offset = (page - 1) * page_size
     query = query.offset(offset).limit(page_size).order_by(Media.created_at.desc())
+    query = query.options(selectinload(Media.folder))
     
     result = await session.execute(query)
     media_list = result.scalars().all()
@@ -623,12 +623,7 @@ async def get_media_for_review(
         m_res.confidence_score = m.blur_score
         m_res.ai_metadata = m.ai_metadata
         try:
-            # We already have MediaFolder joined in the query, but let's be safe
-            # and get the branch_id from the folder
-            folder_result = await session.execute(
-                select(MediaFolder).where(MediaFolder.id == m.folder_id)
-            )
-            folder = folder_result.scalar_one_or_none()
+            folder = m.folder
             if folder:
                 m_res.presigned_url = await storage.get_download_url(
                     m.filename, 
@@ -698,11 +693,10 @@ async def list_media(
     response_media = []
     for m in media_list:
         m_res = MediaResponse.from_orm(m)
+        m_res.confidence_score = m.blur_score
+        m_res.ai_metadata = m.ai_metadata
         try:
-            folder_result = await session.execute(
-                select(MediaFolder).where(MediaFolder.id == m.folder_id)
-            )
-            folder = folder_result.scalar_one_or_none()
+            folder = m.folder
             if folder:
                 m_res.presigned_url = await storage.get_download_url(
                     m.filename, 
