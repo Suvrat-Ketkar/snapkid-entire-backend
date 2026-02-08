@@ -270,14 +270,23 @@ class HybridAIService:
             # ============================================================
             # STEP 5: Determine Status
             # ============================================================
-            status = MediaStatus.AI_APPROVED
+            # Default to REVIEW_REQUIRED - only AI_APPROVED if students are matched
+            status = MediaStatus.REVIEW_REQUIRED
             
             if is_blurred:
                 status = MediaStatus.AI_REJECTED
             elif crying_detected:
                 status = MediaStatus.REVIEW_REQUIRED
-            elif faces_detected > 0 and len(all_matched_student_ids) == 0:
+            elif len(all_matched_student_ids) > 0:
+                # At least one student matched -> AI approved
+                status = MediaStatus.AI_APPROVED
+                logger.info(f"Media {media_id}: Matched to {len(all_matched_student_ids)} students - AI approved")
+            elif faces_detected == 0:
+                # No faces detected at all -> Needs review
                 status = MediaStatus.REVIEW_REQUIRED
+                logger.info(f"Media {media_id}: No faces detected - flagging for review")
+            else:
+                # Faces found but no students matched -> Needs review
                 logger.info(f"Media {media_id}: {faces_detected} faces detected, none matched - flagging for review")
             
             # ============================================================

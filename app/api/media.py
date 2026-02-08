@@ -34,6 +34,57 @@ from fastapi import BackgroundTasks
 router = APIRouter(prefix="/media", tags=["media"])
 
 
+# ==================== HELPER FUNCTIONS ====================
+
+async def enrich_media_with_presigned_urls(
+    media_list: list,
+    session: AsyncSession
+) -> List[dict]:
+    """
+    Add presigned URLs, branch_id, and ai_metadata to media items.
+    
+    This helper function enriches media responses with:
+    - presigned_url: Pre-signed S3 URL for direct image access
+    - branch_id: The branch ID from the media's folder
+    - ai_metadata: Full AI analysis metadata from the media record
+    """
+    folder_service = MediaFolderService(session)
+    enriched = []
+    
+    # Cache folder -> branch_id mapping to avoid repeated queries
+    folder_branch_cache = {}
+    
+    for media in media_list:
+        media_dict = MediaResponse.from_orm(media).dict()
+        
+        # Get branch_id from folder (with caching)
+        if media.folder_id not in folder_branch_cache:
+            folder = await folder_service.get_folder_by_id(media.folder_id)
+            folder_branch_cache[media.folder_id] = folder.branch_id if folder else None
+        
+        branch_id = folder_branch_cache[media.folder_id]
+        media_dict["branch_id"] = branch_id
+        
+        # Generate presigned URL for S3 access
+        try:
+            presigned_url = await storage.get_download_url(
+                media.filename,
+                f"branch_{branch_id}",
+                expires_in_seconds=3600  # 1 hour
+            )
+            media_dict["presigned_url"] = presigned_url
+        except Exception as e:
+            logger.warning(f"Failed to generate presigned URL for media {media.id}: {e}")
+            media_dict["presigned_url"] = None
+        
+        # Include ai_metadata from the media record
+        media_dict["ai_metadata"] = media.ai_metadata
+        
+        enriched.append(media_dict)
+    
+    return enriched
+
+
 # ==================== MEDIA FOLDER ENDPOINTS ====================
 
 @router.post("/folders/", response_model=MediaFolderResponse)
@@ -116,15 +167,18 @@ async def list_media_folders(
     
     folders, total = await folder_service.get_all_folders(params, branch_ids)
     
-    # Add media counts
+    # Build folder responses with media counts
+    folder_responses = []
     for folder in folders:
         media_count = await folder_service.get_folder_media_count(folder.id)
-        folder.media_count = media_count
+        folder_response = MediaFolderResponse.from_orm(folder)
+        folder_response.media_count = media_count
+        folder_responses.append(folder_response)
     
     total_pages = math.ceil(total / params.page_size) if total > 0 else 0
     
     return MediaFolderListResponse(
-        folders=[MediaFolderResponse.from_orm(f) for f in folders],
+        folders=folder_responses,
         total=total,
         page=params.page,
         page_size=params.page_size,
@@ -449,8 +503,11 @@ async def upload_media(
                     logger.warning(f"Failed to cleanup S3 file {filename}: {cleanup_err}")
             failed_files.append(f"{file.filename}: {str(e)}")
     
+    # Enrich uploaded media with presigned URLs for consistent response
+    enriched_media = await enrich_media_with_presigned_urls(uploaded_media, session) if uploaded_media else []
+    
     return MediaUploadResponse(
-        media=[MediaResponse.from_orm(m) for m in uploaded_media],
+        media=enriched_media,
         uploaded_count=len(uploaded_media),
         failed_count=len(failed_files),
         failed_files=failed_files
@@ -505,8 +562,11 @@ async def list_media(
     
     total_pages = math.ceil(total / params.page_size) if total > 0 else 0
     
+    # Enrich media with presigned URLs, branch_id, and ai_metadata
+    enriched_media = await enrich_media_with_presigned_urls(media_list, session)
+    
     return MediaListResponse(
-        media=[MediaResponse.from_orm(m) for m in media_list],
+        media=enriched_media,
         total=total,
         page=params.page,
         page_size=params.page_size,
@@ -752,8 +812,11 @@ async def get_my_children_media(
     
     total_pages = math.ceil(total / params.page_size) if total > 0 else 0
     
+    # Enrich media with presigned URLs for parent app
+    enriched_media = await enrich_media_with_presigned_urls(media_list, session)
+    
     return MediaListResponse(
-        media=[MediaResponse.from_orm(m) for m in media_list],
+        media=enriched_media,
         total=total,
         page=params.page,
         page_size=params.page_size,
@@ -840,8 +903,11 @@ async def get_media_for_review(
     
     total_pages = math.ceil(total / page_size) if total > 0 else 0
     
+    # Enrich media with presigned URLs, branch_id, and ai_metadata
+    enriched_media = await enrich_media_with_presigned_urls(media_list, session)
+    
     return MediaListResponse(
-        media=[MediaResponse.from_orm(m) for m in media_list],
+        media=enriched_media,
         total=total,
         page=page,
         page_size=page_size,
@@ -905,7 +971,10 @@ async def approve_media(
     media.status = MediaStatus.ADMIN_APPROVED
     await session.commit()
     await session.refresh(media)
-    return media
+    
+    # Return enriched response with presigned URL
+    enriched = await enrich_media_with_presigned_urls([media], session)
+    return enriched[0]
 
 
 @router.post("/{media_id}/reject", response_model=MediaResponse)
@@ -958,7 +1027,10 @@ async def reject_media(
     media.status = MediaStatus.ADMIN_REJECTED
     await session.commit()
     await session.refresh(media)
-    return media
+    
+    # Return enriched response with presigned URL
+    enriched = await enrich_media_with_presigned_urls([media], session)
+    return enriched[0]
 
 
 @router.post("/{media_id}/publish", response_model=MediaResponse)
@@ -996,7 +1068,11 @@ async def publish_media(
     
     await session.commit()
     await session.refresh(media)
-    return media
+    
+    # Return enriched response with presigned URL
+    folder_service = MediaFolderService(session)
+    enriched = await enrich_media_with_presigned_urls([media], session)
+    return enriched[0]
 
 
 # ==================== BULK ACTION ENDPOINTS ====================

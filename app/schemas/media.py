@@ -71,10 +71,12 @@ class MediaResponse(BaseModel):
     filename: str
     original_filename: str
     url: str
+    presigned_url: Optional[str] = None  # Pre-signed S3 URL for direct access
     media_type: MediaType
     file_size: Optional[int]
     mime_type: Optional[str]
     folder_id: UUID
+    branch_id: Optional[UUID] = None  # Branch ID for convenience
     student_id: Optional[UUID]
     uploaded_by: UUID
     
@@ -82,6 +84,7 @@ class MediaResponse(BaseModel):
     status: MediaStatus
     is_blurred: bool
     crying_detected: bool
+    ai_metadata: Optional[dict] = None  # Full AI analysis metadata
     
     expires_at: datetime
     created_at: datetime
