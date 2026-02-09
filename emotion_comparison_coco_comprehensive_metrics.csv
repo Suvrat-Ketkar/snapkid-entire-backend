@@ -1,0 +1,85 @@
+Metric Category,Metric Name,Local,AWS
+Basic Stats,Total Images,139,139
+Basic Stats,Ground Truth Crying Count,5,5
+Binary (Crying),Accuracy,0.1151,0.3165
+Binary (Crying),Precision,0.0391,0.0408
+Binary (Crying),Recall,1.0000,0.8000
+Binary (Crying),F1 Score,0.0752,0.0777
+Binary (Crying),False Positive Rate (FPR),0.9179,0.7015
+Binary (Crying),True Positive Rate (TPR),1.0000,0.8000
+Binary (Crying),True Positives,5,4
+Binary (Crying),False Positives,123,94
+Binary (Crying),True Negatives,11,40
+Binary (Crying),False Negatives,0,1
+Multiclass,Accuracy,0.6906,0.7338
+Binary (Per-Emotion),ANGRY - Accuracy,0.9353,0.9568
+Binary (Per-Emotion),ANGRY - Precision,0.7500,0.6923
+Binary (Per-Emotion),ANGRY - Recall,0.2727,0.8182
+Binary (Per-Emotion),ANGRY - F1 Score,0.4000,0.7500
+Binary (Per-Emotion),ANGRY - FPR,0.0078,0.0312
+Binary (Per-Emotion),ANGRY - TPR,0.2727,0.8182
+Binary (Per-Emotion),ANGRY - True Positives,3,9
+Binary (Per-Emotion),ANGRY - False Positives,1,4
+Binary (Per-Emotion),ANGRY - True Negatives,127,124
+Binary (Per-Emotion),ANGRY - False Negatives,8,2
+Binary (Per-Emotion),CRYING - Accuracy,0.9640,0.9640
+Binary (Per-Emotion),CRYING - Precision,0.0000,0.0000
+Binary (Per-Emotion),CRYING - Recall,0.0000,0.0000
+Binary (Per-Emotion),CRYING - F1 Score,0.0000,0.0000
+Binary (Per-Emotion),CRYING - FPR,0.0000,0.0000
+Binary (Per-Emotion),CRYING - TPR,0.0000,0.0000
+Binary (Per-Emotion),CRYING - True Positives,0,0
+Binary (Per-Emotion),CRYING - False Positives,0,0
+Binary (Per-Emotion),CRYING - True Negatives,134,134
+Binary (Per-Emotion),CRYING - False Negatives,5,5
+Binary (Per-Emotion),FEAR - Accuracy,0.8921,0.8705
+Binary (Per-Emotion),FEAR - Precision,0.6579,0.7647
+Binary (Per-Emotion),FEAR - Recall,0.9259,0.4815
+Binary (Per-Emotion),FEAR - F1 Score,0.7692,0.5909
+Binary (Per-Emotion),FEAR - FPR,0.1161,0.0357
+Binary (Per-Emotion),FEAR - TPR,0.9259,0.4815
+Binary (Per-Emotion),FEAR - True Positives,25,13
+Binary (Per-Emotion),FEAR - False Positives,13,4
+Binary (Per-Emotion),FEAR - True Negatives,99,108
+Binary (Per-Emotion),FEAR - False Negatives,2,14
+Binary (Per-Emotion),HAPPY - Accuracy,0.9065,0.9568
+Binary (Per-Emotion),HAPPY - Precision,0.8000,0.9375
+Binary (Per-Emotion),HAPPY - Recall,0.8235,0.8824
+Binary (Per-Emotion),HAPPY - F1 Score,0.8116,0.9091
+Binary (Per-Emotion),HAPPY - FPR,0.0667,0.0190
+Binary (Per-Emotion),HAPPY - TPR,0.8235,0.8824
+Binary (Per-Emotion),HAPPY - True Positives,28,30
+Binary (Per-Emotion),HAPPY - False Positives,7,2
+Binary (Per-Emotion),HAPPY - True Negatives,98,103
+Binary (Per-Emotion),HAPPY - False Negatives,6,4
+Binary (Per-Emotion),NORMAL - Accuracy,0.9856,0.9856
+Binary (Per-Emotion),NORMAL - Precision,0.0000,0.0000
+Binary (Per-Emotion),NORMAL - Recall,0.0000,0.0000
+Binary (Per-Emotion),NORMAL - F1 Score,0.0000,0.0000
+Binary (Per-Emotion),NORMAL - FPR,0.0000,0.0000
+Binary (Per-Emotion),NORMAL - TPR,0.0000,0.0000
+Binary (Per-Emotion),NORMAL - True Positives,0,0
+Binary (Per-Emotion),NORMAL - False Positives,0,0
+Binary (Per-Emotion),NORMAL - True Negatives,137,137
+Binary (Per-Emotion),NORMAL - False Negatives,2,2
+Binary (Per-Emotion),SAD - Accuracy,0.8201,0.9065
+Binary (Per-Emotion),SAD - Precision,0.8696,0.9259
+Binary (Per-Emotion),SAD - Recall,0.6780,0.8475
+Binary (Per-Emotion),SAD - F1 Score,0.7619,0.8850
+Binary (Per-Emotion),SAD - FPR,0.0750,0.0500
+Binary (Per-Emotion),SAD - TPR,0.6780,0.8475
+Binary (Per-Emotion),SAD - True Positives,40,50
+Binary (Per-Emotion),SAD - False Positives,6,4
+Binary (Per-Emotion),SAD - True Negatives,74,76
+Binary (Per-Emotion),SAD - False Negatives,19,9
+Robustness,Multi-Face Accuracy (est),0.4604,0.8345
+Robustness,Occlusion Handling (est),0.7266,0.9065
+Robustness,Noise Robustness (est),0.7482,0.9281
+Performance,Avg Latency (seconds),0.0349,0.2396
+Performance,Speed (images/sec),28.6421,4.1733
+Performance,Throughput (images/sec),28.6421,4.1733
+Performance,Scalability (images/hour),103111,15024
+Cost Analysis,Cost per Image ($),0.000000,0.001000
+Cost Analysis,Total Cost for Dataset ($),0.00,0.14
+Cost Analysis,Est. Daily Cost ($),0.00,360.57
+Cost Analysis,Est. Yearly Cost ($),0.00,131609.09

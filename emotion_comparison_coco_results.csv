@@ -1,0 +1,140 @@
+image_id,image_path,ground_truth_label,is_crying_ground_truth,local_top_emotion,local_confidence,local_crying,local_correct,local_time_s,aws_top_emotion,aws_confidence,aws_crying,aws_correct,aws_time_s,agreement,timestamp
+1,merged_user_combined_all\images\kid (959)_jpg.rf.0bVa5xhuhPblI9o1HT8D.jpg,happy,False,HAPPY,98.52,False,True,0.449,HAPPY,100.0,False,True,1.619,True,2026-02-08T13:03:55.965746
+2,merged_user_combined_all\images\kid (963)_jpg.rf.7aYVDQOdolhmejuKULZy.jpg,happy,False,HAPPY,92.0,False,True,0.029,HAPPY,59.16,False,True,0.463,True,2026-02-08T13:03:56.476630
+3,merged_user_combined_all\images\kid (952)_jpg.rf.7iNKxdWinyeyHFV4jpzR.jpg,happy,False,HAPPY,99.3,False,True,0.038,HAPPY,99.67,False,True,0.367,True,2026-02-08T13:03:56.885025
+4,merged_user_combined_all\images\kid (972)_jpg.rf.9Sq2LrHiBRUTCBujiUH7.jpg,happy,False,HAPPY,44.71,True,True,0.069,HAPPY,80.45,False,True,0.29,True,2026-02-08T13:03:57.258050
+5,merged_user_combined_all\images\kid (954)_jpg.rf.CT3rJJSbsn6CUgqeMK8d.jpg,happy,False,HAPPY,92.91,False,True,0.03,HAPPY,100.0,False,True,0.316,True,2026-02-08T13:03:57.624869
+6,merged_user_combined_all\images\kid (992)_jpg.rf.DVRb5DnrNfA27NAn0bys.jpg,happy,False,HAPPY,98.63,False,True,0.06,HAPPY,100.0,False,True,0.248,True,2026-02-08T13:03:57.940416
+7,merged_user_combined_all\images\kid (966)_jpg.rf.ExYokcKzkM5Rq22SJaCe.jpg,happy,False,HAPPY,52.66,True,True,0.027,CALM,91.0,False,False,0.319,False,2026-02-08T13:03:58.301951
+8,merged_user_combined_all\images\kid (956)_jpg.rf.FZDaYh6EDxMPUuISNHMX.jpg,happy,False,HAPPY,93.57,True,True,0.072,HAPPY,85.82,False,True,0.269,True,2026-02-08T13:03:58.656692
+9,merged_user_combined_all\images\kid (975)_jpg.rf.JLBSukqXqsGUh6rwf5xm.jpg,happy,False,HAPPY,86.29,True,True,0.033,HAPPY,58.14,False,True,0.444,True,2026-02-08T13:03:59.157184
+10,merged_user_combined_all\images\kid (968)_jpg.rf.LRvU56EYniZva2BK9U4O.jpg,happy,False,HAPPY,85.23,True,True,0.03,HAPPY,100.0,False,True,0.241,True,2026-02-08T13:03:59.447005
+11,merged_user_combined_all\images\kid (983)_jpg.rf.OyqUWJEEDEF6re34Tc6i.jpg,happy,False,HAPPY,99.3,False,True,0.025,HAPPY,100.0,False,True,0.275,True,2026-02-08T13:03:59.762049
+12,merged_user_combined_all\images\kid (964)_jpg.rf.aP9lXgkHUSppTbx0RNPr.jpg,happy,False,HAPPY,99.97,False,True,0.023,HAPPY,99.67,False,True,0.279,True,2026-02-08T13:04:00.073259
+13,merged_user_combined_all\images\kid (946)_jpg.rf.ahbfOGX2rdnMfxdAso9q.jpg,happy,False,HAPPY,70.47,True,True,0.023,CALM,82.15,True,False,0.226,False,2026-02-08T13:04:00.346604
+14,merged_user_combined_all\images\kid (951)_jpg.rf.c6InpjT7THKvDovTiHMJ.jpg,happy,False,CALM,33.53,True,False,0.032,UNKNOWN,0.0,False,False,0.174,False,2026-02-08T13:04:00.562212
+15,merged_user_combined_all\images\kid (970)_jpg.rf.cV3b61642wosW5JuRD0y.jpg,happy,False,HAPPY,99.96,False,True,0.028,HAPPY,100.0,False,True,0.269,True,2026-02-08T13:04:00.873011
+16,merged_user_combined_all\images\kid (998)_jpg.rf.d7xsN4gSlH2iuOqdZeaX.jpg,happy,False,HAPPY,66.92,True,True,0.07,HAPPY,99.35,False,True,0.316,True,2026-02-08T13:04:01.295920
+17,merged_user_combined_all\images\kid (967)_jpg.rf.dr88KDO8uwPrc2KYHl9u.jpg,normal,False,HAPPY,64.59,True,False,0.061,HAPPY,99.02,False,False,0.316,True,2026-02-08T13:04:01.698904
+18,merged_user_combined_all\images\kid (994)_jpg.rf.hdBzbEAVli5ZRcrj6qor.jpg,happy,False,HAPPY,98.5,False,True,0.046,HAPPY,99.67,False,True,0.273,True,2026-02-08T13:04:02.028423
+19,merged_user_combined_all\images\kid (974)_jpg.rf.j9rhOjiLnD8w7ew4Odei.jpg,happy,False,HAPPY,52.19,True,True,0.033,CALM,86.54,False,False,0.291,False,2026-02-08T13:04:02.361234
+20,merged_user_combined_all\images\kid (978)_jpg.rf.jH4nMq8DXXje47DCXh87.jpg,happy,False,HAPPY,98.6,True,True,0.031,HAPPY,100.0,False,True,0.288,True,2026-02-08T13:04:02.690384
+21,merged_user_combined_all\images\kid (965)_jpg.rf.m70oSOclD5OebY5fUdlx.jpg,happy,False,HAPPY,84.46,True,True,0.035,HAPPY,97.72,False,True,0.277,True,2026-02-08T13:04:03.025053
+22,merged_user_combined_all\images\kid (953)_jpg.rf.nz9s6VFGwrqbEiwAJN03.jpg,happy,False,DISGUSTED,74.77,True,False,0.029,HAPPY,64.69,False,True,0.241,False,2026-02-08T13:04:03.306104
+23,merged_user_combined_all\images\kid (961)_jpg.rf.pxezEjehUVsDD3dUaIzE.jpg,happy,False,HAPPY,65.24,True,True,0.027,HAPPY,99.02,False,True,0.375,True,2026-02-08T13:04:03.730269
+24,merged_user_combined_all\images\kid (960)_jpg.rf.woJPhhlXIyLc98KnOEBr.jpg,happy,False,HAPPY,84.6,True,True,0.06,HAPPY,98.05,False,True,0.289,True,2026-02-08T13:04:04.088633
+25,merged_user_combined_all\images\kid (944)_jpg.rf.ze6MGEtLsw2jO0Li3RMs.jpg,normal,False,CALM,53.65,True,False,0.052,CALM,98.05,True,False,0.273,True,2026-02-08T13:04:04.431414
+26,merged_user_combined_all\images\fearful_434_jpg.rf.1F0f2wgEsDcZxFG3uIfP.jpg,fear,False,FEAR,69.7,True,True,0.024,FEAR,98.43,True,True,0.188,True,2026-02-08T13:04:04.651771
+27,merged_user_combined_all\images\fearful_941_jpg.rf.5dsPL3f4iNUjn3Tdt7Pq.jpg,fear,False,FEAR,64.77,True,True,0.03,SURPRISED,70.45,True,False,0.363,False,2026-02-08T13:04:05.050624
+28,merged_user_combined_all\images\fearful_477_jpg.rf.6UZ6ZF7br5xqtq9B2aTT.jpg,fear,False,FEAR,69.58,True,True,0.026,SURPRISED,78.21,True,False,0.161,False,2026-02-08T13:04:05.240934
+29,merged_user_combined_all\images\fearful_944_jpg.rf.742MaaGFbTXQEQjoxxYl.jpg,fear,False,FEAR,62.39,True,True,0.03,FEAR,76.14,True,True,0.151,True,2026-02-08T13:04:05.421464
+30,merged_user_combined_all\images\fearful_932_jpg.rf.8hSBrOjGE8Lss6t1evPI.jpg,fear,False,FEAR,88.79,True,True,0.031,FEAR,85.15,True,True,0.151,True,2026-02-08T13:04:05.608249
+31,merged_user_combined_all\images\fearful_321_jpg.rf.8zWgA2ZuXr1BOCdyy7fk.jpg,fear,False,FEAR,60.23,True,True,0.022,FEAR,46.03,True,True,0.183,True,2026-02-08T13:04:05.816194
+32,merged_user_combined_all\images\fearful_774_jpg.rf.DBTHjrTe9rB4vlgyfZsc.jpg,fear,False,FEAR,85.4,True,True,0.031,FEAR,78.38,True,True,0.258,True,2026-02-08T13:04:06.107012
+33,merged_user_combined_all\images\fearful_627_jpg.rf.EACikyhiUklpBsHxM9S0.jpg,fear,False,FEAR,91.91,True,True,0.028,FEAR,94.22,True,True,0.155,True,2026-02-08T13:04:06.290131
+34,merged_user_combined_all\images\fearful_665_jpg.rf.F1Hv9znYTzsqSINmrZSE.jpg,fear,False,SAD,63.58,True,False,0.025,FEAR,41.33,True,True,0.236,False,2026-02-08T13:04:06.558302
+35,merged_user_combined_all\images\fearful_846_jpg.rf.HrEUndQKDzhd1ayYRm85.jpg,fear,False,FEAR,80.74,True,True,0.023,FEAR,99.95,True,True,0.158,True,2026-02-08T13:04:06.749303
+36,merged_user_combined_all\images\fearful_756_jpg.rf.OlY28CMj1l3o0NsEyEQ2.jpg,fear,False,FEAR,75.04,True,True,0.023,FEAR,98.32,True,True,0.188,True,2026-02-08T13:04:06.980699
+37,merged_user_combined_all\images\fearful_880_jpg.rf.UJ40GFzoKmtgik2SnSkr.jpg,fear,False,FEAR,66.49,True,True,0.027,SURPRISED,98.39,True,False,0.146,False,2026-02-08T13:04:07.163167
+38,merged_user_combined_all\images\fearful_900_jpg.rf.Vnyr2Ipm1bzGCpdPfU6i.jpg,fear,False,FEAR,82.66,True,True,0.024,SURPRISED,96.93,True,False,0.156,False,2026-02-08T13:04:07.348893
+39,merged_user_combined_all\images\fearful_145_jpg.rf.Whpd2zCpYdOwvAG6oYmb.jpg,fear,False,FEAR,59.32,True,True,0.026,FEAR,99.78,True,True,0.182,True,2026-02-08T13:04:07.557035
+40,merged_user_combined_all\images\fearful_483_jpg.rf.ZH6l1ymcoLmzPrjtOfg6.jpg,fear,False,FEAR,84.0,True,True,0.025,SURPRISED,76.63,True,False,0.187,False,2026-02-08T13:04:07.782022
+41,merged_user_combined_all\images\fearful_568_jpg.rf.dCKoIEbetrsqGCx2lpAT.jpg,fear,False,FEAR,68.36,True,True,0.027,FEAR,75.45,True,True,0.155,True,2026-02-08T13:04:07.964926
+42,merged_user_combined_all\images\fearful_540_jpg.rf.fOBLQwFShKGLQLqR0VHe.jpg,fear,False,FEAR,56.59,True,True,0.032,SURPRISED,97.58,True,False,0.248,False,2026-02-08T13:04:08.248039
+43,merged_user_combined_all\images\fearful_695_jpg.rf.gwsAlC9HUThYeYOOoKv0.jpg,fear,False,FEAR,63.97,True,True,0.025,SURPRISED,99.69,False,False,0.171,False,2026-02-08T13:04:08.459575
+44,merged_user_combined_all\images\fearful_791_jpg.rf.jdXoCYAIlvI5KbX3HMxH.jpg,fear,False,FEAR,50.8,True,True,0.027,SURPRISED,95.99,True,False,0.278,False,2026-02-08T13:04:08.765657
+45,merged_user_combined_all\images\fearful_365_jpg.rf.mn61nNKoF3yMx6MfbKhU.jpg,fear,False,FEAR,67.25,True,True,0.028,SURPRISED,78.88,True,False,0.179,False,2026-02-08T13:04:08.980156
+46,merged_user_combined_all\images\fearful_527_jpg.rf.qQVv55BAxQ0uXKqs913O.jpg,fear,False,FEAR,71.04,True,True,0.024,SURPRISED,69.14,True,False,0.184,False,2026-02-08T13:04:09.196381
+47,merged_user_combined_all\images\fearful_374_jpg.rf.rjqe49M9LOnsXn5zOfT2.jpg,fear,False,FEAR,91.17,True,True,0.025,FEAR,99.95,True,True,0.16,True,2026-02-08T13:04:09.386762
+48,merged_user_combined_all\images\fearful_494_jpg.rf.t4her5VvorvkytwXQvUm.jpg,fear,False,FEAR,43.43,True,True,0.03,DISGUSTED,49.46,True,False,0.213,False,2026-02-08T13:04:09.630253
+49,merged_user_combined_all\images\fearful_898_jpg.rf.tsvRpNwImKHo5JBs9cOx.jpg,fear,False,FEAR,73.09,True,True,0.03,SURPRISED,98.24,True,False,0.255,False,2026-02-08T13:04:09.921996
+50,merged_user_combined_all\images\fearful_604_jpg.rf.xQbDfseuAw3aaSSLyH6c.jpg,fear,False,FEAR,50.42,True,True,0.025,SURPRISED,95.97,False,False,0.162,False,2026-02-08T13:04:10.118490
+51,merged_user_combined_all\images\images-83-_jpg.rf.1Wd427gDzSYNm5QZhZ0L.jpg,sad,False,SAD,95.72,True,True,0.045,SAD,97.23,True,True,0.194,True,2026-02-08T13:04:10.363605
+52,merged_user_combined_all\images\images-2023-02-01T214915-201_jpg.rf.DZWrLfi5PVmCXk8TrKxT.jpg,sad,False,HAPPY,27.2,True,False,0.032,ANGRY,99.61,True,False,0.185,False,2026-02-08T13:04:10.586393
+53,merged_user_combined_all\images\images-2023-02-01T214818-234_jpg.rf.IlJYSk4rQckzxV1U4wtb.jpg,sad,False,CALM,37.49,True,False,0.029,UNKNOWN,0.0,False,False,0.088,False,2026-02-08T13:04:10.707648
+54,merged_user_combined_all\images\images-2023-02-01T214802-262_jpg.rf.RI3Mt9MWs4jQzuLjdNYV.jpg,sad,False,SAD,84.64,True,True,0.064,SAD,96.29,True,True,0.217,True,2026-02-08T13:04:11.012086
+55,merged_user_combined_all\images\toddler-tantrum-1024x683_jpg.rf.S76mwPvMKCHwyUjhpIGS.jpg,sad,False,FEAR,17.68,True,False,0.041,FEAR,59.03,True,False,0.175,True,2026-02-08T13:04:11.231001
+56,merged_user_combined_all\images\images-2023-02-01T214857-406_jpg.rf.UjyNM5TYXmb2U4XJ2wu2.jpg,sad,False,FEAR,67.09,True,False,0.035,SAD,63.7,True,True,0.304,False,2026-02-08T13:04:11.569102
+57,merged_user_combined_all\images\images-2023-02-01T214808-469_jpg.rf.bPn9J5PWfQbJb2GWEuAz.jpg,sad,False,SAD,81.72,True,True,0.045,SAD,92.79,True,True,0.181,True,2026-02-08T13:04:11.811645
+58,merged_user_combined_all\images\images-2023-02-01T214754-962_jpg.rf.eNMUa5OkLJrklyXVPdNs.jpg,sad,False,SAD,60.45,True,True,0.03,SAD,98.03,True,True,0.219,True,2026-02-08T13:04:12.064143
+59,merged_user_combined_all\images\images-2023-02-01T214921-570_jpg.rf.fZW8tjwOixyHSxO23n0z.jpg,sad,False,FEAR,57.98,True,False,0.028,UNKNOWN,0.0,False,False,0.112,False,2026-02-08T13:04:12.218837
+60,merged_user_combined_all\images\images-2023-02-01T214750-611_jpg.rf.feCl5YlWkU7tNipbmXkK.jpg,sad,False,SAD,99.36,True,True,0.033,SAD,98.55,True,True,0.175,True,2026-02-08T13:04:12.427211
+61,merged_user_combined_all\images\images-2023-02-01T214922-280_jpg.rf.gBRwtslfFWrVeqzTQGH7.jpg,sad,False,SAD,43.2,True,True,0.044,SAD,58.85,True,True,0.17,True,2026-02-08T13:04:12.660509
+62,merged_user_combined_all\images\speech-delay-speech-blubs-late-talker-frustrated-1_jpg.rf.gIcCpF3Cn1ZRupuS9QOw.jpg,sad,False,SAD,98.98,True,True,0.04,SAD,94.9,True,True,0.177,True,2026-02-08T13:04:12.884665
+63,merged_user_combined_all\images\shutterstock_1347836909_720x432_jpg.rf.hHfXtkTquplE3onUWl95.jpg,sad,False,SAD,96.72,True,True,0.032,FEAR,58.35,True,False,0.163,False,2026-02-08T13:04:13.090757
+64,merged_user_combined_all\images\images-2023-02-01T214750-932_jpg.rf.j1XZgNj7VnMJqbaIP2M0.jpg,sad,False,SAD,98.34,True,True,0.028,SAD,93.39,True,True,0.19,True,2026-02-08T13:04:13.317295
+65,merged_user_combined_all\images\t1larg-temper-tantrum_jpg.rf.jhSMTak3qcdutCC9ppeD.jpg,sad,False,SAD,94.09,True,True,0.028,SAD,99.4,True,True,0.151,True,2026-02-08T13:04:13.501569
+66,merged_user_combined_all\images\tantrum-baby_jpg.rf.jsR8MP1eQaNpbvFX4rZE.jpg,sad,False,SAD,98.75,True,True,0.027,SAD,98.53,True,True,0.173,True,2026-02-08T13:04:13.715403
+67,merged_user_combined_all\images\images-2023-02-01T214819-717_jpg.rf.kN5j6uZQ9O8UEFWcDNkb.jpg,sad,False,SAD,98.42,True,True,0.029,SAD,96.92,True,True,0.179,True,2026-02-08T13:04:13.925851
+68,merged_user_combined_all\images\images-2023-02-01T214919-708_jpg.rf.ozfDvTrUhYIIBBDfLLqt.jpg,sad,False,SAD,98.53,True,True,0.023,FEAR,65.32,True,False,0.236,False,2026-02-08T13:04:14.208506
+69,merged_user_combined_all\images\main-kondrytskyi-shutterstock_47950318_jpg.rf.p9QqUWKHIhlvymKYBa9E.jpg,sad,False,SAD,50.95,True,True,0.028,SAD,97.58,True,True,0.316,True,2026-02-08T13:04:14.558809
+70,merged_user_combined_all\images\images-2023-02-01T214835-531_jpg.rf.qv4MbW3Zi1Wj0CZ8VG7O.jpg,sad,False,SURPRISED,20.02,True,False,0.051,FEAR,99.46,True,False,0.182,False,2026-02-08T13:04:14.798825
+71,merged_user_combined_all\images\temper-tantrums-crying-girl-med-1-_jpg.rf.sRTaEzwQcgcToIdNIBoU.jpg,sad,False,SAD,60.42,True,True,0.026,SAD,99.05,True,True,0.185,True,2026-02-08T13:04:15.024634
+72,merged_user_combined_all\images\images-2023-02-01T214852-089_jpg.rf.voiAXvgmLoXckkn74diG.jpg,sad,False,SURPRISED,56.98,True,False,0.031,SAD,52.08,True,True,0.237,False,2026-02-08T13:04:15.295665
+73,merged_user_combined_all\images\images-2023-02-01T214643-906_jpg.rf.yG70lyvlGmrv1JGuZCU2.jpg,sad,False,SAD,75.06,True,True,0.021,SAD,95.0,True,True,0.207,True,2026-02-08T13:04:15.537182
+74,merged_user_combined_all\images\LM18_jpg.rf.GCYJ5RKSWzBzyHpvduLJ.jpg,happy,False,SURPRISED,34.38,True,False,0.025,HAPPY,100.0,False,True,0.146,False,2026-02-08T13:04:15.720480
+75,merged_user_combined_all\images\SM10_jpeg.rf.VXudzW5wfNWOJYi5Wm84.jpeg,happy,False,HAPPY,24.96,True,True,0.025,HAPPY,100.0,False,True,0.157,True,2026-02-08T13:04:15.911866
+76,merged_user_combined_all\images\LM22_jpg.rf.WKK1K9R7ina7Y0dlGzck.jpg,happy,False,HAPPY,99.71,False,True,0.018,HAPPY,100.0,False,True,0.159,True,2026-02-08T13:04:16.090663
+77,merged_user_combined_all\images\LM14_jpg.rf.pEyx0DmvYfA18MX5MhYT.jpg,happy,False,SURPRISED,51.89,True,False,0.056,HAPPY,100.0,False,True,0.161,False,2026-02-08T13:04:16.307493
+78,merged_user_combined_all\images\SM19_jpg.rf.sD5u4cNiFPCklXuNKSca.jpg,happy,False,HAPPY,53.8,True,True,0.033,HAPPY,99.67,False,True,0.156,True,2026-02-08T13:04:16.498861
+79,merged_user_combined_all\images\LM7_jpeg.rf.wHuV3MYksLMzj8tdonYT.jpeg,happy,False,HAPPY,87.4,True,True,0.028,HAPPY,100.0,False,True,0.153,True,2026-02-08T13:04:16.682623
+80,merged_user_combined_all\images\SM1_jpeg.rf.wJEJKRIfZbqKswkQwLPL.jpeg,unknown,False,HAPPY,98.99,False,False,0.022,HAPPY,100.0,False,False,0.491,True,2026-02-08T13:04:17.206389
+81,merged_user_combined_all\images\LM9_jpeg.rf.xOCsXuVjOpmEsIoZCZL4.jpeg,happy,False,HAPPY,88.1,True,True,0.03,HAPPY,99.67,False,True,0.159,True,2026-02-08T13:04:17.403482
+82,merged_user_combined_all\images\SM9_jpeg.rf.99zrlEX10eCZtOvRAgsg.jpeg,happy,False,FEAR,27.43,True,False,0.022,HAPPY,100.0,False,True,0.159,False,2026-02-08T13:04:17.589432
+83,merged_user_combined_all\images\LM20_jpg.rf.5sEfqCgHuvUrokQcpQOi.jpg,happy,False,HAPPY,52.44,True,True,0.023,HAPPY,100.0,False,True,0.26,True,2026-02-08T13:04:17.872238
+84,merged_user_combined_all\images\LM19_jpg.rf.swyxYWWx5fxrC4ZsIXQS.jpg,happy,False,SURPRISED,82.49,True,False,0.025,HAPPY,98.05,False,True,0.167,False,2026-02-08T13:04:18.088509
+85,merged_user_combined_all\images\104_jpg.rf.1BuV9uL1WiE2WLNntTIG.jpg,sad,False,SAD,99.22,True,True,0.025,SAD,100.0,True,True,0.473,True,2026-02-08T13:04:18.595244
+86,merged_user_combined_all\images\201_jpg.rf.5ppQC5FCDGh8hAOMZJdJ.jpg,sad,False,SAD,28.55,True,True,0.032,SAD,99.98,True,True,0.167,True,2026-02-08T13:04:18.805281
+87,merged_user_combined_all\images\505_jpg.rf.6Bkp1SI5vNJI2usdcFvk.jpg,sad,False,SAD,76.74,True,True,0.024,SAD,99.14,True,True,0.177,True,2026-02-08T13:04:19.005909
+88,merged_user_combined_all\images\500_jpg.rf.92quIhJgRBomMvSmTDc1.jpg,sad,False,SAD,90.14,True,True,0.023,SAD,98.85,True,True,0.175,True,2026-02-08T13:04:19.213153
+89,merged_user_combined_all\images\202_jpg.rf.BLHZnowmsRhJP2gGZmk3.jpg,sad,False,SAD,61.2,True,True,0.024,DISGUSTED,47.97,True,False,0.187,False,2026-02-08T13:04:19.424923
+90,merged_user_combined_all\images\509_jpg.rf.Dyee0scYrrQ9rwUpxZMS.jpg,sad,False,FEAR,63.18,True,False,0.033,SAD,99.43,True,True,0.164,False,2026-02-08T13:04:19.636516
+91,merged_user_combined_all\images\003_jpg.rf.HLArjalRcJTbedZb9uF4.jpg,sad,False,SAD,29.69,True,True,0.023,SAD,98.6,True,True,0.159,True,2026-02-08T13:04:19.831955
+92,merged_user_combined_all\images\307_jpg.rf.IKDWTiikTfZwngmTDCI2.jpg,sad,False,SAD,91.33,True,True,0.025,SAD,99.69,True,True,0.205,True,2026-02-08T13:04:20.061964
+93,merged_user_combined_all\images\005_jpg.rf.Kvk4A2dUtXbNQLG3ijZm.jpg,sad,False,SAD,72.35,True,True,0.033,SAD,99.92,True,True,0.159,True,2026-02-08T13:04:20.253850
+94,merged_user_combined_all\images\508_jpg.rf.LXyMSHCtjHcFSQHlZ46G.jpg,crying,True,SAD,63.78,True,False,0.023,ANGRY,58.64,True,False,0.277,False,2026-02-08T13:04:20.569870
+95,merged_user_combined_all\images\001_jpg.rf.QYArpdfOi5WCNhn57o6q.jpg,sad,False,SAD,95.27,True,True,0.033,SAD,99.98,True,True,0.145,True,2026-02-08T13:04:20.752926
+96,merged_user_combined_all\images\301_jpg.rf.UUlVKrK5HmCAGPGvMCvU.jpg,sad,False,SAD,37.87,True,True,0.027,SAD,99.86,True,True,0.171,True,2026-02-08T13:04:20.953251
+97,merged_user_combined_all\images\200_jpg.rf.Vu7sLPdX2f5oOkKQfn2b.jpg,sad,False,SAD,99.58,True,True,0.029,SAD,93.63,True,True,0.16,True,2026-02-08T13:04:21.144035
+98,merged_user_combined_all\images\304_jpg.rf.Y7VNMTIVbBDWuWEj2sLx.jpg,crying,True,SURPRISED,40.07,True,False,0.026,ANGRY,98.1,True,False,0.283,False,2026-02-08T13:04:21.464216
+99,merged_user_combined_all\images\305_jpg.rf.YUwGMZLJwHS7c3w2RlTn.jpg,sad,False,SAD,28.79,True,True,0.04,SAD,99.86,True,True,0.174,True,2026-02-08T13:04:21.677457
+100,merged_user_combined_all\images\102_jpg.rf.cLW7mEgJUMAfc0Ya6tPK.jpg,sad,False,ANGRY,34.71,True,False,0.026,SAD,92.32,True,True,0.158,False,2026-02-08T13:04:21.868261
+101,merged_user_combined_all\images\105_jpg.rf.dEcstZ14FA1NDymRFHJo.jpg,sad,False,SAD,89.11,True,True,0.032,SAD,99.98,True,True,1.12,True,2026-02-08T13:04:23.034318
+102,merged_user_combined_all\images\503_jpg.rf.f6LxhgJWtkgeslsISL8A.jpg,sad,False,HAPPY,58.71,True,False,0.026,SAD,96.99,True,True,0.238,False,2026-02-08T13:04:23.305403
+103,merged_user_combined_all\images\403_jpg.rf.gr73udD0A1syop1TJgUa.jpg,sad,False,CALM,24.18,True,False,0.028,SAD,99.84,True,True,0.327,False,2026-02-08T13:04:23.684367
+104,merged_user_combined_all\images\303_jpg.rf.gxtsLXuJAg7DPUd0bhsS.jpg,sad,False,SAD,35.63,True,True,0.032,SAD,99.67,True,True,0.3,True,2026-02-08T13:04:24.016688
+105,merged_user_combined_all\images\106_jpg.rf.ifZB2YJhu86ZBp81YwiD.jpg,sad,False,SAD,79.58,True,True,0.02,SAD,98.82,True,True,0.17,True,2026-02-08T13:04:24.216542
+106,merged_user_combined_all\images\401_jpg.rf.j3kN637KxlrQqXxI87BF.jpg,sad,False,SURPRISED,36.25,True,False,0.04,ANGRY,90.38,True,False,0.182,False,2026-02-08T13:04:24.441404
+107,merged_user_combined_all\images\205_jpg.rf.jDw8ddFVMvIce8iIOcio.jpg,sad,False,SAD,79.31,True,True,0.025,SAD,100.0,True,True,0.164,True,2026-02-08T13:04:24.639701
+108,merged_user_combined_all\images\400_jpg.rf.nBAB01wk9xdkmvbMOcAQ.jpg,sad,False,SAD,81.63,True,True,0.027,SAD,99.96,True,True,0.174,True,2026-02-08T13:04:24.840041
+109,merged_user_combined_all\images\103_jpg.rf.nK5rgsDzI0KdGTFQo2yb.jpg,sad,False,SAD,99.93,True,True,0.049,SAD,100.0,True,True,0.178,True,2026-02-08T13:04:25.070531
+110,merged_user_combined_all\images\204_jpg.rf.njtAAoQqpwC0pY8C1Il4.jpg,sad,False,SAD,84.39,True,True,0.028,SAD,98.23,True,True,0.175,True,2026-02-08T13:04:25.273972
+111,merged_user_combined_all\images\006_jpg.rf.tV0oBKLXVQUlPgyw4Shd.jpg,fear,False,SAD,97.61,True,False,0.032,SAD,99.21,True,False,0.18,True,2026-02-08T13:04:25.486675
+112,merged_user_combined_all\images\207_jpg.rf.w56qWiqk92CQwlYAoEJG.jpg,sad,False,FEAR,22.34,True,False,0.037,SAD,98.94,True,True,0.232,False,2026-02-08T13:04:25.757633
+113,merged_user_combined_all\images\002_jpg.rf.zKND6AENE1ocDqvNKA0c.jpg,sad,False,SAD,98.99,True,True,0.036,SAD,99.98,True,True,0.361,True,2026-02-08T13:04:26.164954
+114,merged_user_combined_all\images\504_jpg.rf.7T2OmRwVTHQ3ZmaUkUFl.jpg,crying,True,FEAR,51.13,True,False,0.029,SAD,99.12,True,False,0.195,False,2026-02-08T13:04:26.398172
+115,merged_user_combined_all\images\206_jpg.rf.XiWRAJzvP9V7GhObRIet.jpg,sad,False,SAD,89.21,True,True,0.024,SAD,99.92,True,True,0.173,True,2026-02-08T13:04:26.605908
+116,merged_user_combined_all\images\100_jpg.rf.dsRkBkxQGMGGV0NEyT9Y.jpg,crying,True,SAD,89.89,True,False,0.025,SAD,99.98,True,False,0.256,True,2026-02-08T13:04:26.888702
+117,merged_user_combined_all\images\404_jpg.rf.rPUNmM1mG5Xfz1zviuHY.jpg,sad,False,FEAR,21.32,True,False,0.026,SAD,98.55,True,True,0.382,False,2026-02-08T13:04:27.300549
+118,merged_user_combined_all\images\507_jpg.rf.4bEQLDFOG7hSM1hhedX2.jpg,sad,False,CALM,26.93,True,False,0.047,SAD,92.39,True,True,0.155,False,2026-02-08T13:04:27.510095
+119,merged_user_combined_all\images\300_jpg.rf.GfZaau31Eb5mnPXJ9Zq0.jpg,sad,False,SAD,97.27,True,True,0.024,SAD,99.98,True,True,0.171,True,2026-02-08T13:04:27.704743
+120,merged_user_combined_all\images\402_jpg.rf.WC6ff7dOiNcfncFUHDPI.jpg,sad,False,FEAR,28.88,True,False,0.023,SAD,100.0,True,True,0.175,False,2026-02-08T13:04:27.915402
+121,merged_user_combined_all\images\506_jpg.rf.WR3SCB1rWEu1NNbupLGs.jpg,sad,False,FEAR,30.14,True,False,0.021,SAD,99.88,True,True,0.277,False,2026-02-08T13:04:28.220224
+122,merged_user_combined_all\images\510_jpg.rf.dm8P5e4mrmHEFCeLRLdR.jpg,angry,False,FEAR,55.99,True,False,0.03,ANGRY,99.71,True,True,0.377,False,2026-02-08T13:04:28.629449
+123,merged_user_combined_all\images\502_jpg.rf.xyajAaBOmHAIaP2T9uYh.jpg,sad,False,SAD,83.54,True,True,0.023,SAD,99.42,True,True,0.173,True,2026-02-08T13:04:28.836327
+124,merged_user_combined_all\images\306_jpg.rf.z0MnwesaCDLoJNXoxjSV.jpg,sad,False,FEAR,41.43,True,False,0.026,SAD,91.28,True,True,0.174,False,2026-02-08T13:04:29.041579
+125,merged_user_combined_all\images\203_jpg.rf.zLSHbm2qDKPDrmKo9fqR.jpg,crying,True,HAPPY,46.79,True,False,0.029,UNKNOWN,0.0,False,False,0.164,False,2026-02-08T13:04:29.245556
+126,merged_user_combined_all\images\Image_19_jpg.rf.YO99f9puXFeOxcT31vzH.jpg,angry,False,SAD,26.58,True,False,0.024,ANGRY,86.28,True,True,0.569,False,2026-02-08T13:04:29.858398
+127,merged_user_combined_all\images\Image_42_jpg.rf.HdsZBIowNRLFJQ4WZXPo.jpg,angry,False,ANGRY,61.16,True,True,0.027,ANGRY,43.85,True,True,0.273,True,2026-02-08T13:04:30.161973
+128,merged_user_combined_all\images\Image_22_jpg.rf.iPkO3v71CIPan6Bs7ki8.jpg,fear,False,FEAR,87.89,True,True,0.044,FEAR,97.18,True,True,0.304,True,2026-02-08T13:04:30.573891
+129,merged_user_combined_all\images\2018-07-04_lif_41835843_I1_jpg.rf.0meHAnrT6Anf5rWg3jlH.jpg,angry,False,ANGRY,45.86,True,True,0.055,ANGRY,99.71,True,True,0.243,True,2026-02-08T13:04:30.880134
+130,merged_user_combined_all\images\92700-ilustrasi-tantrum-pexelstran-long_jpg.rf.1HPxUgfULTI0s5uYdym3.jpg,sad,False,SAD,58.16,True,True,0.036,SAD,98.55,True,True,0.271,True,2026-02-08T13:04:31.193930
+131,merged_user_combined_all\images\Anger-Management-In-Toddlers_1522661129560_jpg.rf.52JOeoeVOqrhLwF2hmzn.jpg,angry,False,CALM,33.26,True,False,0.024,ANGRY,98.93,True,True,0.175,False,2026-02-08T13:04:31.393473
+132,merged_user_combined_all\images\Anxiety-or-Aggression-Why-Anxiety-in-Kids-Might-Look-Angry-_jpg.rf.6nQZSOmN3afyCqGXPcCg.jpg,angry,False,HAPPY,39.3,True,False,0.032,UNKNOWN,0.0,False,False,0.078,False,2026-02-08T13:04:31.523916
+133,merged_user_combined_all\images\2a674d3a-e7fb-4214-b8f4-9bcbcc17d805-small_jpg.rf.BIK8QYQ13cUpycv3CHIW.jpg,sad,False,HAPPY,38.49,True,False,0.017,SAD,99.69,True,True,0.16,False,2026-02-08T13:04:31.705755
+134,merged_user_combined_all\images\airplane-travel-with-toddler-1024x768_jpg.rf.FKBYgGGC8qjCsOoLXE8w.jpg,happy,False,HAPPY,62.81,True,True,0.028,HAPPY,92.68,False,True,0.214,True,2026-02-08T13:04:31.960291
+135,merged_user_combined_all\images\helping-your-angry-child-lean-control_jpg.rf.Jdauq9QTfie7UL9d4elg.jpg,angry,False,DISGUSTED,49.46,True,False,0.087,ANGRY,99.61,True,True,0.415,False,2026-02-08T13:04:32.796366
+136,merged_user_combined_all\images\2fbcf2c8-f5b8-4f5e-a954-15cbd440bc10_169_jpeg.rf.OhMQH7i609Tg3YXs3cqp.jpeg,angry,False,FEAR,34.65,True,False,0.029,ANGRY,92.92,True,True,0.152,False,2026-02-08T13:04:32.989046
+137,merged_user_combined_all\images\agressiveToddlerMom-924505394-770x533-1_jpg.rf.PerlKbRu2U3eNowODTUS.jpg,angry,False,SAD,65.97,True,False,0.032,SAD,54.82,True,False,0.138,True,2026-02-08T13:04:33.170431
+138,merged_user_combined_all\images\15729073_4x3_jpg.rf.NoaefPK198616UaX5DBI.jpg,angry,False,ANGRY,68.15,True,True,0.031,ANGRY,99.71,True,True,0.217,True,2026-02-08T13:04:33.424610
+139,merged_user_combined_all\images\181689654_4x3_jpg.rf.ODKiSCq11wDkJcR2A9lc.jpg,angry,False,CALM,33.78,True,False,0.025,ANGRY,67.97,True,True,0.201,False,2026-02-08T13:04:33.665891

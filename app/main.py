@@ -40,7 +40,7 @@ app = FastAPI(
 # Add CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -52,73 +52,62 @@ if settings.DEBUG:
     async def log_requests_and_responses(request: Request, call_next):
         start_time = time.time()
         
-        # Log request details
-        # logger.info(f"\n{'='*80}")
-        # logger.info(f"🔄 INCOMING REQUEST")
-        # logger.info(f"Method: {request.method}")
-        # logger.info(f"URL: {request.url}")
-        # logger.info(f"Headers: {dict(request.headers)}")
-        
         # Log request body if available and not too large
         request_body = None
         if request.method in ["POST", "PUT", "PATCH"]:
             try:
+                # We need to receive the body to log it, but we MUST make it available
+                # for the actual endpoint later. FastAPI handles this if we use request._body.
                 body = await request.body()
                 if body:
-                    if len(body) < 10000:  # Only log if body is less than 10KB
+                    if len(body) < 10000:
                         try:
-                            # Try to parse as JSON for pretty printing
                             request_body = json.loads(body)
-                            logger.info(f"Request Body: {json.dumps(request_body, indent=2)}")
-                        except (json.JSONDecodeError, UnicodeDecodeError):
-                            logger.info(f"Request Body (raw): {body[:1000]}...")  # First 1000 chars
-                    else:
-                        logger.info(f"Request Body: <Large body - {len(body)} bytes>")
+                            logger.info(f"--- Request Body: {json.dumps(request_body, indent=2)}")
+                        except:
+                            pass
             except Exception as e:
                 logger.error(f"Error reading request body: {e}")
         
-        # Call the actual endpoint
-        response = await call_next(request)
-        
-        # Calculate processing time
-        process_time = time.time() - start_time
-        
-        # Log response details
-        # logger.info(f"\n📤 RESPONSE")
-        # logger.info(f"Status Code: {response.status_code}")
-        # logger.info(f"Processing Time: {process_time:.4f} seconds")
-        # logger.info(f"Response Headers: {dict(response.headers)}")
-        
-        # Log response body if it's JSON and not too large
-        if response.headers.get("content-type", "").startswith("application/json"):
-            try:
-                # Read response body
-                response_body = b""
-                async for chunk in response.body_iterator:
-                    response_body += chunk
-                
-                if response_body and len(response_body) < 10000:  # Only log if less than 10KB
-                    try:
-                        response_data = json.loads(response_body)
-                        logger.info(f"Response Body: {json.dumps(response_data, indent=2)}")
-                    except (json.JSONDecodeError, UnicodeDecodeError):
-                        logger.info(f"Response Body (raw): {response_body[:1000]}...")  # First 1000 chars
-                else:
-                    logger.info(f"Response Body: <Large response - {len(response_body)} bytes>")
-                
-                # Create new response with the same body
-                response = Response(
-                    content=response_body,
-                    status_code=response.status_code,
-                    headers=dict(response.headers),
-                    media_type=response.headers.get("content-type")
-                )
-            except Exception as e:
-                logger.error(f"Error reading response body: {e}")
-        
-        logger.info(f"{'='*80}\n")
-        
-        return response
+        try:
+            # Call the actual endpoint
+            response = await call_next(request)
+            
+            # Log response details if it's JSON and not too large
+            if response.headers.get("content-type", "").startswith("application/json"):
+                try:
+                    response_body = b""
+                    async for chunk in response.body_iterator:
+                        response_body += chunk
+                    
+                    if response_body and len(response_body) < 10000:
+                        try:
+                            response_data = json.loads(response_body)
+                            logger.info(f"--- Response Body: {json.dumps(response_data, indent=2)}")
+                        except:
+                            pass
+                    
+                    # Reconstruct the response since we consumed the iterator
+                    return Response(
+                        content=response_body,
+                        status_code=response.status_code,
+                        headers=dict(response.headers),
+                        media_type=response.headers.get("content-type")
+                    )
+                except Exception as e:
+                    logger.error(f"Error logging response body: {e}")
+                    return response
+            
+            return response
+            
+        except Exception as e:
+            logger.error(f"CRITICAL ERROR in middleware: {e}", exc_info=True)
+            # Re-raise so FastAPI's exception handler can catch it 
+            # and return a proper response with CORS headers
+            raise e
+        finally:
+            process_time = time.time() - start_time
+            # logger.info(f"Request processed in {process_time:.4f}s")
 
 # Include routers
 app.include_router(auth.router, prefix=settings.API_V1_STR)

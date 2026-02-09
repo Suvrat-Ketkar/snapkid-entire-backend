@@ -1,0 +1,11 @@
+metric,local,aws
+total_images,40,40
+binary_TP,11,10
+binary_FP,24,14
+binary_TN,5,15
+binary_FN,0,1
+binary_accuracy,0.4000,0.6250
+binary_precision,0.3143,0.4167
+binary_recall,1.0000,0.9091
+binary_f1,0.4783,0.5714
+multiclass_accuracy,0.5500,0.4500

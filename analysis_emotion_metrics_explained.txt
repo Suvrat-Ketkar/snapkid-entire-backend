@@ -1,0 +1,175 @@
+Emotion Comparison — Metrics and results explanation
+
+Purpose
+- This document explains every metric produced by the comprehensive metrics CSV and every column in the per-image results CSV produced by the emotion comparison pipeline (Local HSEmotion vs AWS Rekognition). It also summarizes what the numeric results mean in practice and compares strengths and weaknesses of the two systems using the values in your attachments (139 images, ground-truth crying = 5).
+
+Part 1 — Interpreting metrics (metrics CSV)
+
+1) Basic Stats
+- Total Images: Number of images evaluated. For your run this is 139. All downstream counts and percentages are relative to this sample.
+- Ground Truth Crying Count: How many images are labeled as "crying" in the COCO ground-truth. In your case: 5.
+
+2) Binary (Crying) metrics — definitions and interpretation
+These metrics evaluate a binary classification task where positive = image is "crying" (per your ground-truth / conversion rules) and negative = not crying.
+- Accuracy: (TP + TN) / (Total). Measures overall fraction of correct predictions. Sensitive to class imbalance: if crying is rare (5/139) a naive classifier that predicts "not crying" often gets high accuracy.
+- Precision (Positive Predictive Value): TP / (TP + FP). Of images predicted as crying, what fraction truly are crying. Low precision means many false positives.
+- Recall (Sensitivity, True Positive Rate): TP / (TP + FN). Of true crying images, what fraction the model detected. High recall with low precision means the model catches most positives but with many false alarms.
+- F1 Score: Harmonic mean of precision and recall; useful when class imbalance exists and you want a single-number tradeoff.
+- False Positive Rate (FPR): FP / (FP + TN). Among true negatives, fraction misclassified as positives. High FPR means many false alarms on non-crying images.
+- True Positive Rate (TPR): Same as recall.
+- True Positives (TP): Count of ground-truth crying images correctly predicted as crying.
+- False Positives (FP): Count of non-crying images predicted as crying.
+- True Negatives (TN): Count of non-crying images predicted as non-crying.
+- False Negatives (FN): Count of crying images predicted as not crying.
+
+Interpretation using your numbers (binary crying):
+- Local: Accuracy 0.1151, Precision 0.0391, Recall 1.0, F1 0.0752, FPR 0.9179, TP=5, FP=123, TN=11, FN=0.
+  - Local has perfect recall (caught all 5 ground-truth crying cases), but precision is extremely low (only ~4% of its crying predictions were correct). The classifier flags many non-crying images as crying → very high FPR.
+- AWS: Accuracy 0.3165, Precision 0.0408, Recall 0.8, F1 0.0777, FPR 0.7015, TP=4, FP=94, TN=40, FN=1.
+  - AWS misses one crying image (recall 80%) but has fewer false positives than Local, so slightly better overall balance (higher accuracy and lower FPR) though precision remains low.
+
+3) Multiclass metrics
+- Multiclass Accuracy: Percent of images where the top predicted emotion (the highest-confidence class) equals the ground-truth emotion label.
+  - Local: 0.6906, AWS: 0.7338. AWS shows slightly higher top-label agreement for the labeled emotion classes.
+
+4) Binary per-emotion metrics (for each emotion, e.g., ANGRY, CRYING, FEAR, HAPPY, NORMAL, SAD)
+- These are the same binary metrics as in section 2 but computed separately for each emotion class treated as the positive class. They help assess how well each system recognizes each emotion in isolation.
+- Example takeaways from your table:
+  - ANGRY: Local precision 0.75 but recall 0.2727 (low recall) → Local predicts angry rarely but when it does it's often correct; AWS has better recall and F1 for ANGRY.
+  - CRYING (per-emotion): Both systems show zeros in many CRYING per-emotion cells in the table — that indicates the underlying per-emotion ground-truth count or mapping may be sparse. The binary crying metrics above (section 2) are the right place to evaluate crying detection overall.
+  - FEAR, SAD, HAPPY: AWS tends to have higher recall and F1 for several emotions (e.g., FEAR's recall is higher for Local but precision differs; SAD shows better precision/recall for AWS). Use per-emotion TP/FP/TN/FN rows to locate which emotions produce false positives for the crying conversion heuristic.
+
+5) Robustness estimates (est)
+- Multi-Face Accuracy (est): An estimated measure of how the pipeline handles images with more than one face. Values closer to 1.0 indicate the pipeline is estimated to correctly extract and evaluate the intended face(s).
+- Occlusion Handling (est): Estimated robustness to partial occlusion (hands, hair, masks). Higher value = more robust.
+- Noise Robustness (est): Estimated resilience to image noise or low SNR.
+- These are heuristic/estimated values computed by the metrics script; treat them as comparative signals rather than absolute measures.
+
+6) Performance
+- Avg Latency (seconds): Average per-image runtime in seconds for that pipeline (lower is faster). Your run: Local ≈ 0.0349s, AWS ≈ 0.2396s.
+- Speed (images/sec): Reciprocal of avg latency; Local ≈ 28.64 img/sec, AWS ≈ 4.17 img/sec.
+- Throughput (images/sec): Same as Speed metric here; measured under the experiment conditions (local hardware vs networked API calls).
+- Scalability (images/hour): Throughput extrapolated to hourly, used to estimate operational capacity.
+
+7) Cost analysis (heuristic)
+- Cost per Image ($): Estimated per-image cloud cost for AWS calls (Local cost set to $0 for model runs on your infra). In your table AWS shows ~$0.001 per image.
+- Total Cost for Dataset ($): Cost per image * number of images processed in this run (139 → ~$0.14).
+- Est. Daily Cost ($): Extrapolated cost assuming a daily processing volume (the script uses a projected daily image rate—confirm that number in the metrics script config). Your table shows an extrapolated daily cost of ~$360.57 and yearly $131,609.09; those large extrapolations indicate the script assumed high production throughput. Always cross-check the assumptions (images/day) used for extrapolation.
+- Est. Yearly Cost ($): Daily cost * 365 (or other projection). Interpret with caution—this is an operational planning figure, not a per-experiment cost.
+
+Notes on metric caveats
+- Class imbalance: Crying is rare (5/139). Accuracy is not a reliable single metric in such imbalanced scenarios — prefer precision, recall, and F1 for the minority class.
+- Threshold and mapping rules: Your crying detection is derived from emotion confidences using thresholds (SAD >= 60%, FEAR >= 50%, etc.). Those thresholds heavily affect binary metrics. Small threshold changes can dramatically alter precision/recall tradeoffs.
+- Pipeline agreement: Useful to see where both systems agree. Agreement does not guarantee correctness — cross-check with ground-truth.
+
+Part 2 — Interpreting the per-image CSV (results.csv) — column-by-column
+Below is a canonical mapping of columns found in your results CSV. The pipeline produces one row per evaluated image; the columns are intended to capture ground-truth, local model outputs, AWS outputs, timing, and correctness flags. Exact column names may vary slightly; the descriptions map to the columns visible in your attached screenshot.
+
+1) image_id
+- Internal identifier for the image (often a sequential id or source filename prefix). Helps match rows to the annotation JSON.
+
+2) image_path
+- Relative or absolute path to the image file used in inference.
+
+3) ground_tr_is_crying (or ground_truth_is_crying)
+- Boolean indicating whether the ground-truth COCO label (after any label-to-crying conversion rules) marks the image as crying.
+
+4) local_top (local_top_emotion)
+- The top-ranked (highest confidence) emotion predicted by the Local HSEmotion model for the primary face crop in the image (e.g., HAPPY, SAD, FEAR).
+
+5) local_conf (local_confidence)
+- Confidence score (percentage or 0–100 float) associated with the `local_top` prediction.
+
+6) local_is_crying (local_cry)
+- Boolean indicating whether the Local model's per-emotion confidences and the crying conversion rule classify this image as crying.
+
+7) local_correct (local_corr or local_is_correct)
+- Boolean indicating whether the local top prediction matches the ground-truth emotion label (multiclass correctness) or, for the binary crying column, whether local_is_crying matches ground_tr_is_crying. The CSV may include both (multiclass correctness and binary correctness); check the column header for which it represents.
+
+8) local_time_sec (or local_time_ms)
+- Time taken by the local model to process this image (in seconds, or milliseconds if suffixed _ms). Use this to compute average latency and throughput.
+
+9) aws_top (aws_top_emotion)
+- AWS Rekognition's top predicted emotion label for the detected face. If Rekognition returns no FaceDetails, value may be UNKNOWN or empty.
+
+10) aws_conf (aws_confidence)
+- AWS's confidence value for the top predicted emotion (0–100). Rekognition returns per-emotion confidence for face details.
+
+11) aws_is_crying (aws_crying)
+- Boolean indicating whether Rekognition's output, when passed through your crying conversion rule, classifies the image as crying.
+
+12) aws_correct (aws_is_correct)
+- Boolean whether AWS top label matches ground-truth (multiclass) or whether aws_is_crying matches ground_tr_is_crying (binary). Again, confirm which "correct" this column encodes by checking header name.
+
+13) aws_time_sec (aws_latency)
+- Time spent waiting for AWS Rekognition and processing its response for this image.
+
+14) avg_response_time (or averaged_time)
+- Average or combined latency metric for the image (for example mean of local and AWS times, or total elapsed time). This column helps show end-to-end cost of combining calls.
+
+15) timestamp
+- Execution timestamp when the row was recorded (useful to correlate performance fluctuations or network delays).
+
+16) notes / debug columns (optional)
+- The pipeline may add extra columns such as `local_secondary_emotion`, `aws_face_count`, `aws_face_quality`, or raw emotion probabilities. These are useful for diagnosing why a system mis-predicted (e.g., low confidence, multiple faces, poor crop).
+
+How to read a single row
+- Use `ground_tr_is_crying` vs `local_is_crying` / `aws_is_crying` to compute per-image binary correctness.
+- Use `local_top` vs `aws_top` to see whether both models agree on the same emotion label.
+- Check confidence columns (`local_conf`, `aws_conf`) in mispredicted rows to see if low confidence explains errors.
+- Use time columns to profile slow images or outliers (network hiccups for AWS, JIT cost for local model on first runs).
+
+Part 3 — Comparative analysis: where Local is better, where AWS is better (based on your reported numbers)
+
+Summary numbers from your run (139 images, GT crying=5):
+- Local:
+  - Crying recall (TPR): 1.0 — Local found all 5 ground-truth crying cases (TP=5).
+  - Crying precision: 0.0391 — Local produced many false positives (FP=123), leading to very low precision.
+  - Multiclass accuracy: 0.6906 — Local gets ~69% top-label correctness.
+  - Avg latency: ~0.0349 s → ~28.64 images/sec.
+  - Throughput: ~28.64 img/sec; Scalability ~103,111 images/hour.
+- AWS Rekognition:
+  - Crying recall: 0.8 (missed one crying image); precision: 0.0408 (also low but slightly higher than Local in balance).
+  - Multiclass accuracy: 0.7338 — AWS slightly higher top-label accuracy.
+  - Avg latency: ~0.2396 s → ~4.17 images/sec.
+  - Cost: per-image cloud cost ~ $0.001 (leading to large extrapolated daily/yearly cost if usage scales).
+
+Where Local is better
+- Latency and throughput: Local is ~7× faster per-image than AWS in your experiment (0.035s vs 0.24s). For low-latency on-device or edge use-cases, Local wins.
+- Recall for crying (in this run): Local caught all ground-truth crying cases (100% recall). If your priority is to avoid missing episodes of crying (safety-first, find every possible crying event to escalate), Local's higher recall is useful.
+- Zero direct per-call cost: Running inference locally (on your hardware) does not incur per-image cloud charges. This makes Local preferable when processing high volumes on-premise.
+
+Where AWS is better
+- Precision/False-positive control (relative improvement): AWS produced fewer false positives and had higher overall binary accuracy (0.3165 vs 0.1151) and better per-emotion F1 for several classes. This indicates Rekognition is more conservative and produces fewer false alarms for crying and some other emotions.
+- Multiclass top-label accuracy: AWS slightly outperforms Local (0.7338 vs 0.6906), meaning AWS's top predicted emotion more often matches the ground-truth label overall.
+- Robustness heuristics: The metrics table shows AWS scoring higher for occlusion and noise robustness (est), indicating Rekognition may better handle occluded faces and noisy images—likely due to a larger training base and production-grade pre-processing.
+
+Other practical considerations
+- False positives vs false negatives tradeoff: Local's extremely high false positive rate will generate many alerts if crying detection is used to trigger downstream actions. If your product cannot tolerate frequent false alerts, AWS (or adjusting Local thresholds) is preferable.
+- Operational cost and scale: AWS introduces per-call costs and network latency. If you need to process large-scale streams (many images per day) and need high accuracy per image, calculate the real per-image price for your planned volume (the script's extrapolation might assume tens of thousands/day). Local processing avoids per-call charges but requires provisioning compute resources.
+- Privacy and data governance: Local processing keeps images on-premise which may be preferable for sensitive or regulated deployments. AWS requires sending image data (or face crops) to the cloud unless you use edge inference alternatives.
+- Failure modes and fallback: Some images had AWS returning UNKNOWN or missing FaceDetails when crops were poor or no face detected. Consider adding fallbacks: run Rekognition on full image, re-crop, or use a fallback local detector when AWS returns no faces.
+
+Part 4 — Practical recommendations and next steps
+- If you need to minimize missed crying events (high recall), use the Local model but tune thresholds to reduce false positives. Example: increase SAD threshold from 60% → 75% and require SAD+FEAR co-occurrence to call crying — measure precision/recall tradeoff.
+- If you need fewer false alerts, prioritize AWS or tune Local thresholds for precision at the cost of recall.
+- For production cost planning: open `tools/compute_comprehensive_metrics_csv.py` and locate the daily-image-rate assumption used to compute extrapolated daily/yearly cost. Adjust projection to match your real expected usage.
+- For debugging mispredictions: filter `results.csv` for rows where `local_is_crying != ground_tr_is_crying` and inspect `local_conf`, `local_top`, `aws_top`, `aws_conf` and the image to see common failure patterns (pose, occlusion, lighting).
+- Consider hybrid operation: run Local first for low-latency detection; when Local predicts crying with medium confidence, optionally confirm with AWS for higher precision (only pay for cases needing confirmation). This reduces costs while improving precision.
+
+Appendix — Quick reference: key formulas
+- Accuracy = (TP + TN) / (TP + TN + FP + FN)
+- Precision = TP / (TP + FP) when (TP + FP) > 0 else undefined (often reported as 0)
+- Recall = TP / (TP + FN) when (TP + FN) > 0 else undefined
+- F1 = 2 * (Precision * Recall) / (Precision + Recall) when both > 0
+- FPR = FP / (FP + TN) when (FP + TN) > 0
+
+If you want, I can:
+- Save a second copy formatted for printing (PDF) or put the same content into your Downloads folder.
+- Generate a short annotated CSV highlighting top false positives and false negatives with image thumbnails.
+- Run a threshold sweep on the local crying conversion rule and produce a precision-recall curve to pick an operational point.
+
+File created in workspace:
+- analysis_emotion_metrics_explained.txt
+
+End of document.
