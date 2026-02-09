@@ -1,7 +1,7 @@
 """Branch management API endpoints."""
 
 import math
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status, Query
@@ -166,7 +166,7 @@ async def list_branches(
     page: int = Query(1, ge=1, description="Page number"),
     page_size: int = Query(20, ge=1, le=100, description="Items per page"),
     search: str = Query(None, description="Search term"),
-    school_id: UUID = Query(None, description="Filter by school ID"),
+    school_id: Optional[UUID] = Query(None, description="Filter by school ID"),
     user_context: Dict[str, Any] = Depends(_branch_list_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
@@ -512,7 +512,7 @@ async def list_archived_branches(
     page: int = Query(1, ge=1, description="Page number"),
     page_size: int = Query(20, ge=1, le=100, description="Items per page"),
     search: str = Query(None, description="Search term"),
-    school_id: UUID = Query(None, description="Filter by school ID"),
+    school_id: Optional[UUID] = Query(None, description="Filter by school ID"),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):

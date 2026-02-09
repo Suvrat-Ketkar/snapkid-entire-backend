@@ -12,23 +12,43 @@ from .api import auth, schools, branches, students, users, media, backoffice_aut
 from .api import school_classes
 from .core.settings import settings
 
-# Configure logging for debug mode
-if settings.DEBUG:
-    logging.basicConfig(
-        level=logging.DEBUG,
-        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-        handlers=[
-            logging.StreamHandler(),
-        ]
-    )
-    
-    # Disable noisy loggers while keeping OTP and other important logs
-    logging.getLogger('sqlalchemy.engine').setLevel(logging.WARNING)
-    logging.getLogger('passlib.handlers.bcrypt').setLevel(logging.WARNING)
-    
-    logger = logging.getLogger("snapkid")
-else:
-    logger = logging.getLogger("snapkid")
+def log_to_file(message: str):
+    """Directly append to a debug file to bypass stdout buffering issues."""
+    try:
+        with open("server_debug.log", "a", encoding="utf-8") as f:
+            timestamp = datetime.now().isoformat()
+            f.write(f"[{timestamp}] {message}\n")
+    except Exception:
+        pass
+
+# Configure logging
+# Force configuration even if uvicorn has touched it
+import sys
+
+# Create formatter
+formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+
+# Create console handler and set level to debug
+ch = logging.StreamHandler(sys.stdout)
+ch.setLevel(logging.DEBUG if settings.DEBUG else logging.INFO)
+ch.setFormatter(formatter)
+
+# Get logger
+logger = logging.getLogger("snapkid")
+logger.setLevel(logging.DEBUG if settings.DEBUG else logging.INFO)
+
+# Clear existing handlers to avoid duplicates and add the new one
+if logger.hasHandlers():
+    logger.handlers.clear()
+logger.addHandler(ch)
+
+# Propagate to root logger to capture library logs if unexpected
+logger.propagate = False
+
+print("----------------------------------------------------------------")
+print(f"[{settings.APP_NAME}] STDOUT LOGGING ENABLED. DEBUG={settings.DEBUG}")
+print("----------------------------------------------------------------")
+logger.info("Logger initialized successfully.")
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -40,7 +60,7 @@ app = FastAPI(
 # Add CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -53,29 +73,10 @@ if settings.DEBUG:
         start_time = time.time()
         
         # Log request details
-        # logger.info(f"\n{'='*80}")
-        # logger.info(f"🔄 INCOMING REQUEST")
-        # logger.info(f"Method: {request.method}")
-        # logger.info(f"URL: {request.url}")
-        # logger.info(f"Headers: {dict(request.headers)}")
+        log_to_file(f"CTRL: INCOMING REQUEST: {request.method} {request.url}")
         
-        # Log request body if available and not too large
-        request_body = None
         if request.method in ["POST", "PUT", "PATCH"]:
-            try:
-                body = await request.body()
-                if body:
-                    if len(body) < 10000:  # Only log if body is less than 10KB
-                        try:
-                            # Try to parse as JSON for pretty printing
-                            request_body = json.loads(body)
-                            logger.info(f"Request Body: {json.dumps(request_body, indent=2)}")
-                        except (json.JSONDecodeError, UnicodeDecodeError):
-                            logger.info(f"Request Body (raw): {body[:1000]}...")  # First 1000 chars
-                    else:
-                        logger.info(f"Request Body: <Large body - {len(body)} bytes>")
-            except Exception as e:
-                logger.error(f"Error reading request body: {e}")
+            log_to_file("CTRL: Request has body. Skipping body read.")
         
         # Call the actual endpoint
         response = await call_next(request)
@@ -83,42 +84,22 @@ if settings.DEBUG:
         # Calculate processing time
         process_time = time.time() - start_time
         
-        # Log response details
-        # logger.info(f"\n📤 RESPONSE")
-        # logger.info(f"Status Code: {response.status_code}")
-        # logger.info(f"Processing Time: {process_time:.4f} seconds")
-        # logger.info(f"Response Headers: {dict(response.headers)}")
-        
-        # Log response body if it's JSON and not too large
-        if response.headers.get("content-type", "").startswith("application/json"):
-            try:
-                # Read response body
-                response_body = b""
-                async for chunk in response.body_iterator:
-                    response_body += chunk
-                
-                if response_body and len(response_body) < 10000:  # Only log if less than 10KB
-                    try:
-                        response_data = json.loads(response_body)
-                        logger.info(f"Response Body: {json.dumps(response_data, indent=2)}")
-                    except (json.JSONDecodeError, UnicodeDecodeError):
-                        logger.info(f"Response Body (raw): {response_body[:1000]}...")  # First 1000 chars
-                else:
-                    logger.info(f"Response Body: <Large response - {len(response_body)} bytes>")
-                
-                # Create new response with the same body
-                response = Response(
-                    content=response_body,
-                    status_code=response.status_code,
-                    headers=dict(response.headers),
-                    media_type=response.headers.get("content-type")
-                )
-            except Exception as e:
-                logger.error(f"Error reading response body: {e}")
-        
-        logger.info(f"{'='*80}\n")
+        log_to_file(f"CTRL: RESPONSE: {response.status_code} ({process_time:.4f}s)")
         
         return response
+
+# ... (omitting intermediate code) ...
+
+@app.get("/health")
+async def health_check():
+    print("DEBUG: /health endpoint hit!", flush=True)
+    return {
+        "status": "healthy",
+        "timestamp": datetime.now().isoformat(),
+        "service": settings.APP_NAME,
+        "version": settings.APP_VERSION,
+        "environment": "development" if settings.DEBUG else "production"
+    }
 
 # Include routers
 app.include_router(auth.router, prefix=settings.API_V1_STR)

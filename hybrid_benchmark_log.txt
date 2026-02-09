@@ -1,0 +1,1848 @@
+﻿python : 2026-02-08 
+17:33:37,137 - INFO 
+- Starting Benchmark 
+using Mode: 
+HYBRID_LOCAL
+At line:1 char:158
++ ... OLD='85.0'; 
+python scripts\benchm
+ark_ai_pipeline.py 
+--output results/ ...
++                 ~~~
+~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~
+    + CategoryInfo   
+           : NotSpe  
+  cified: (2026-02   
+ -08 17:3...e: HY    
+BRID_LOCAL:Strin    
+g) [], RemoteExc    
+eption
+    + FullyQualified 
+   ErrorId : Native  
+  CommandError
+ 
+2026-02-08 
+17:33:37,362 - INFO 
+- Found 100 images 
+to process from 
+ref_new.
+2026-02-08 
+17:33:37,362 - INFO 
+- Processing 1/100: 
+id_0001_ref.jpg
+2026-02-08 
+17:33:39,278 - INFO 
+- Initializing local 
+ML models for 
+HybridAIService...
+2026-02-08 
+17:33:39,278 - INFO 
+- Local ML models 
+initialized 
+successfully
+2026-02-08 
+17:33:40,395 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:40,395 - ERROR 
+- Error in hybrid AI 
+processing for media 
+a8cb62b3-ea2b-4432-92
+f5-a648deb49523: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:40,406 - INFO 
+- Processing 2/100: 
+id_0002_ref.jpg
+2026-02-08 
+17:33:41,337 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:41,337 - ERROR 
+- Error in hybrid AI 
+processing for media 
+fc2fbb6d-2e6a-4835-90
+37-c7c4dfd53872: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:41,349 - INFO 
+- Processing 3/100: 
+id_0003_ref.jpg
+2026-02-08 
+17:33:42,316 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:42,316 - ERROR 
+- Error in hybrid AI 
+processing for media 
+7448683f-b237-40ad-a1
+40-a191438f58b2: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:42,320 - INFO 
+- Processing 4/100: 
+id_0004_ref.jpg
+2026-02-08 
+17:33:43,146 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:43,146 - ERROR 
+- Error in hybrid AI 
+processing for media 
+94a11065-b9a1-459c-b7
+bb-95addecb2a8e: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:43,152 - INFO 
+- Processing 5/100: 
+id_0005_ref.jpg
+2026-02-08 
+17:33:44,098 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:44,098 - ERROR 
+- Error in hybrid AI 
+processing for media 
+1798e8fd-ed0e-4820-bb
+a3-b2b3bcb3a978: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:44,120 - INFO 
+- Processing 6/100: 
+id_0006_ref.jpg
+2026-02-08 
+17:33:44,964 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:44,964 - ERROR 
+- Error in hybrid AI 
+processing for media 
+851de2d0-bb10-4abd-a2
+ec-23432df496f9: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:44,970 - INFO 
+- Processing 7/100: 
+id_0007_ref.jpg
+2026-02-08 
+17:33:45,709 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:45,709 - ERROR 
+- Error in hybrid AI 
+processing for media 
+41f3f96a-078f-4100-8c
+d9-f9016bc86c9b: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:45,717 - INFO 
+- Processing 8/100: 
+id_0008_ref.jpg
+2026-02-08 
+17:33:46,502 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:46,502 - ERROR 
+- Error in hybrid AI 
+processing for media 
+22023d24-8230-4fb9-a6
+3d-4f72c7b214b6: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:46,510 - INFO 
+- Processing 9/100: 
+id_0009_ref.jpg
+2026-02-08 
+17:33:47,269 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:47,269 - ERROR 
+- Error in hybrid AI 
+processing for media 
+0edd880b-53c9-451b-94
+4d-44e1ec0abb15: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:47,300 - INFO 
+- Processing 10/100: 
+id_0010_ref.jpg
+2026-02-08 
+17:33:48,084 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:48,084 - ERROR 
+- Error in hybrid AI 
+processing for media 
+41d9da7e-f537-47a6-9f
+43-0d6cba427644: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:48,089 - INFO 
+- Processing 11/100: 
+id_0011_ref.jpg
+2026-02-08 
+17:33:48,752 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:48,754 - ERROR 
+- Error in hybrid AI 
+processing for media 
+b1dc03b9-94a1-46a9-b6
+f1-de63d9161bda: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:48,754 - INFO 
+- Processing 12/100: 
+id_0012_ref.jpg
+2026-02-08 
+17:33:49,452 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:49,452 - ERROR 
+- Error in hybrid AI 
+processing for media 
+e71db439-272b-45a7-ae
+c6-df2c01619e96: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:49,458 - INFO 
+- Processing 13/100: 
+id_0013_ref.jpg
+2026-02-08 
+17:33:50,287 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:50,287 - ERROR 
+- Error in hybrid AI 
+processing for media 
+11430bc6-0e05-47d7-b5
+cb-1cae09a4215d: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:50,292 - INFO 
+- Processing 14/100: 
+id_0014_ref.jpg
+2026-02-08 
+17:33:50,919 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:50,919 - ERROR 
+- Error in hybrid AI 
+processing for media 
+48fe1734-cfdf-4d03-9a
+a2-769021abfcfa: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:50,919 - INFO 
+- Processing 15/100: 
+id_0015_ref.jpg
+2026-02-08 
+17:33:51,614 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:51,614 - ERROR 
+- Error in hybrid AI 
+processing for media 
+e8bb5a7f-d1f7-47e6-98
+9d-d3b66662c94d: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:51,620 - INFO 
+- Processing 16/100: 
+id_0016_ref.jpg
+2026-02-08 
+17:33:52,333 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:52,333 - ERROR 
+- Error in hybrid AI 
+processing for media 
+20ccb218-6b4a-42b9-87
+fe-b28bc9a2449a: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:52,337 - INFO 
+- Processing 17/100: 
+id_0017_ref.jpg
+2026-02-08 
+17:33:53,099 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:53,099 - ERROR 
+- Error in hybrid AI 
+processing for media 
+c21bdcf5-f675-4da5-a0
+c9-ddbe6b519128: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:53,102 - INFO 
+- Processing 18/100: 
+id_0018_ref.jpg
+2026-02-08 
+17:33:53,823 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:53,823 - ERROR 
+- Error in hybrid AI 
+processing for media 
+9eea1c09-a5ef-4d3f-b2
+cc-a01297cab40b: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:53,827 - INFO 
+- Processing 19/100: 
+id_0019_ref.jpg
+2026-02-08 
+17:33:54,502 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:54,502 - ERROR 
+- Error in hybrid AI 
+processing for media 
+4daf0c4a-c991-4df3-85
+65-db2a189dd31c: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:54,502 - INFO 
+- Processing 20/100: 
+id_0020_ref.jpg
+2026-02-08 
+17:33:55,258 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:55,258 - ERROR 
+- Error in hybrid AI 
+processing for media 
+f511d4f8-afe9-4b68-ae
+c4-1ca40fe54080: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:55,263 - INFO 
+- Processing 21/100: 
+id_0021_ref.jpg
+2026-02-08 
+17:33:56,002 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:56,002 - ERROR 
+- Error in hybrid AI 
+processing for media 
+20e04dd7-7078-46b6-ad
+26-33c28ce4b43b: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:56,002 - INFO 
+- Processing 22/100: 
+id_0022_ref.jpg
+2026-02-08 
+17:33:56,475 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:56,475 - ERROR 
+- Error in hybrid AI 
+processing for media 
+e1bc3543-9ed6-4d50-a5
+98-9a9df20131d5: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:56,481 - INFO 
+- Processing 23/100: 
+id_0023_ref.jpg
+2026-02-08 
+17:33:56,922 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:56,922 - ERROR 
+- Error in hybrid AI 
+processing for media 
+44814354-d90d-4988-b6
+e9-c8e6cb198843: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:56,924 - INFO 
+- Processing 24/100: 
+id_0024_ref.jpg
+2026-02-08 
+17:33:57,462 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:57,462 - ERROR 
+- Error in hybrid AI 
+processing for media 
+cbb35225-644f-4510-99
+d8-d7c9c8afbf67: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:57,469 - INFO 
+- Processing 25/100: 
+id_0025_ref.jpg
+2026-02-08 
+17:33:57,887 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:57,887 - ERROR 
+- Error in hybrid AI 
+processing for media 
+222101c5-01bb-4c54-84
+c5-1e5e3766cc47: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:57,897 - INFO 
+- Processing 26/100: 
+id_0026_ref.jpg
+2026-02-08 
+17:33:58,348 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:58,348 - ERROR 
+- Error in hybrid AI 
+processing for media 
+f5782483-3b2a-4e35-bd
+4f-78aeae5f0dc9: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:58,352 - INFO 
+- Processing 27/100: 
+id_0027_ref.jpg
+2026-02-08 
+17:33:58,818 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:58,818 - ERROR 
+- Error in hybrid AI 
+processing for media 
+0bbc6622-4021-4d01-b5
+46-3616ed903352: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:58,822 - INFO 
+- Processing 28/100: 
+id_0028_ref.jpg
+2026-02-08 
+17:33:59,220 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:59,220 - ERROR 
+- Error in hybrid AI 
+processing for media 
+411e36ee-e64d-4e71-aa
+06-ba479ff7a29e: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:59,220 - INFO 
+- Processing 29/100: 
+id_0029_ref.jpg
+2026-02-08 
+17:33:59,840 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:33:59,840 - ERROR 
+- Error in hybrid AI 
+processing for media 
+02ccfa29-14a8-4a74-bf
+67-0aea06bfac57: No 
+module named 
+'insightface'
+2026-02-08 
+17:33:59,845 - INFO 
+- Processing 30/100: 
+id_0030_ref.jpg
+2026-02-08 
+17:34:00,280 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:00,280 - ERROR 
+- Error in hybrid AI 
+processing for media 
+fb43a522-d316-4d1e-88
+df-542348655b9a: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:00,280 - INFO 
+- Processing 31/100: 
+id_0031_ref.jpg
+2026-02-08 
+17:34:00,744 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:00,744 - ERROR 
+- Error in hybrid AI 
+processing for media 
+ce36a442-28a3-47ef-9b
+c2-8a5ef9fbe69d: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:00,751 - INFO 
+- Processing 32/100: 
+id_0032_ref.jpg
+2026-02-08 
+17:34:01,159 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:01,159 - ERROR 
+- Error in hybrid AI 
+processing for media 
+85b5cfd7-c3b4-46da-83
+86-83d56c6214bb: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:01,159 - INFO 
+- Processing 33/100: 
+id_0033_ref.jpg
+2026-02-08 
+17:34:01,587 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:01,587 - ERROR 
+- Error in hybrid AI 
+processing for media 
+0d267258-42cb-401e-a7
+40-351e48692076: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:01,587 - INFO 
+- Processing 34/100: 
+id_0034_ref.jpg
+2026-02-08 
+17:34:02,161 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:02,163 - ERROR 
+- Error in hybrid AI 
+processing for media 
+b7751823-11df-49fa-8c
+d9-1f0635054e4c: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:02,163 - INFO 
+- Processing 35/100: 
+id_0035_ref.jpg
+2026-02-08 
+17:34:03,052 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:03,052 - ERROR 
+- Error in hybrid AI 
+processing for media 
+55c25a58-d614-4759-a4
+bc-efa8d58fefbf: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:03,072 - INFO 
+- Processing 36/100: 
+id_0036_ref.jpg
+2026-02-08 
+17:34:03,714 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:03,714 - ERROR 
+- Error in hybrid AI 
+processing for media 
+8182e77c-b4a1-4c44-b6
+25-bd3bb06e8f2f: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:03,715 - INFO 
+- Processing 37/100: 
+id_0037_ref.jpg
+2026-02-08 
+17:34:04,368 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:04,368 - ERROR 
+- Error in hybrid AI 
+processing for media 
+acd0981b-74da-481a-ad
+4e-6e6e7e7a594b: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:04,375 - INFO 
+- Processing 38/100: 
+id_0038_ref.jpg
+2026-02-08 
+17:34:04,837 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:04,837 - ERROR 
+- Error in hybrid AI 
+processing for media 
+7ace9eac-4e7d-4864-81
+8c-c7f191ff27b9: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:04,842 - INFO 
+- Processing 39/100: 
+id_0039_ref.jpg
+2026-02-08 
+17:34:05,349 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:05,349 - ERROR 
+- Error in hybrid AI 
+processing for media 
+e82c978f-3029-46dc-86
+42-d595b6389641: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:05,352 - INFO 
+- Processing 40/100: 
+id_0040_ref.jpg
+2026-02-08 
+17:34:05,816 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:05,816 - ERROR 
+- Error in hybrid AI 
+processing for media 
+c72b06eb-f9af-4cf7-ae
+40-1268bb4fd685: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:05,823 - INFO 
+- Processing 41/100: 
+id_0041_ref.jpg
+2026-02-08 
+17:34:06,260 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:06,260 - ERROR 
+- Error in hybrid AI 
+processing for media 
+fff9b52b-da58-4956-b8
+85-5de355776497: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:06,260 - INFO 
+- Processing 42/100: 
+id_0042_ref.jpg
+2026-02-08 
+17:34:06,702 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:06,702 - ERROR 
+- Error in hybrid AI 
+processing for media 
+5901f6e6-5631-4c18-ab
+26-d461596a1ac4: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:06,707 - INFO 
+- Processing 43/100: 
+id_0043_ref.jpg
+2026-02-08 
+17:34:07,142 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:07,142 - ERROR 
+- Error in hybrid AI 
+processing for media 
+36d2d647-7778-4711-98
+78-ae7874453ea5: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:07,146 - INFO 
+- Processing 44/100: 
+id_0044_ref.jpg
+2026-02-08 
+17:34:07,642 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:07,642 - ERROR 
+- Error in hybrid AI 
+processing for media 
+525bd5fe-e4b7-49aa-83
+a3-04df8a503e33: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:07,648 - INFO 
+- Processing 45/100: 
+id_0045_ref.jpg
+2026-02-08 
+17:34:08,769 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:08,769 - ERROR 
+- Error in hybrid AI 
+processing for media 
+f0b7050a-beb3-4c6f-a8
+e8-9c04981b3f8e: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:08,780 - INFO 
+- Processing 46/100: 
+id_0046_ref.jpg
+2026-02-08 
+17:34:09,233 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:09,233 - ERROR 
+- Error in hybrid AI 
+processing for media 
+49d14e34-9f01-4394-84
+cd-95b6873d6bba: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:09,237 - INFO 
+- Processing 47/100: 
+id_0047_ref.jpg
+2026-02-08 
+17:34:09,789 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:09,789 - ERROR 
+- Error in hybrid AI 
+processing for media 
+f180cc8c-592c-40e0-83
+f7-27750a95b3be: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:09,790 - INFO 
+- Processing 48/100: 
+id_0048_ref.jpg
+2026-02-08 
+17:34:10,681 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:10,681 - ERROR 
+- Error in hybrid AI 
+processing for media 
+b26b18e7-d9fc-4dbc-a2
+86-8aa3603c5631: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:10,694 - INFO 
+- Processing 49/100: 
+id_0049_ref.jpg
+2026-02-08 
+17:34:11,174 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:11,174 - ERROR 
+- Error in hybrid AI 
+processing for media 
+ba1aab48-4431-4d53-bc
+c3-285bb330bed8: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:11,187 - INFO 
+- Processing 50/100: 
+id_0050_ref.jpg
+2026-02-08 
+17:34:11,582 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:11,582 - ERROR 
+- Error in hybrid AI 
+processing for media 
+0544d308-0444-4a45-98
+08-2aefe3dee5b0: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:11,582 - INFO 
+- Processing 51/100: 
+id_0051_ref.jpg
+2026-02-08 
+17:34:12,115 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:12,115 - ERROR 
+- Error in hybrid AI 
+processing for media 
+d112be05-3c14-4555-b9
+fd-42381a70ad34: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:12,118 - INFO 
+- Processing 52/100: 
+id_0052_ref.jpg
+2026-02-08 
+17:34:12,582 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:12,582 - ERROR 
+- Error in hybrid AI 
+processing for media 
+16e28650-eb9c-4dd7-b2
+17-5c2914240824: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:12,587 - INFO 
+- Processing 53/100: 
+id_0053_ref.jpg
+2026-02-08 
+17:34:13,084 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:13,084 - ERROR 
+- Error in hybrid AI 
+processing for media 
+fdca4ea3-0701-4e59-bf
+f8-7b7f48cf381d: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:13,087 - INFO 
+- Processing 54/100: 
+id_0054_ref.jpg
+2026-02-08 
+17:34:13,578 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:13,578 - ERROR 
+- Error in hybrid AI 
+processing for media 
+4a852854-54d9-4753-96
+66-cc54c556b49e: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:13,580 - INFO 
+- Processing 55/100: 
+id_0055_ref.jpg
+2026-02-08 
+17:34:14,152 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:14,152 - ERROR 
+- Error in hybrid AI 
+processing for media 
+7e42721c-a679-4f2d-bd
+55-5af078e7120e: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:14,168 - INFO 
+- Processing 56/100: 
+id_0056_ref.jpg
+2026-02-08 
+17:34:14,929 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:14,929 - ERROR 
+- Error in hybrid AI 
+processing for media 
+0089ccb1-039c-4fdb-b0
+38-f910529c6e57: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:14,956 - INFO 
+- Processing 57/100: 
+id_0057_ref.jpg
+2026-02-08 
+17:34:15,741 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:15,741 - ERROR 
+- Error in hybrid AI 
+processing for media 
+ecebff30-cb23-4644-ab
+ec-5794c766eb8d: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:15,758 - INFO 
+- Processing 58/100: 
+id_0058_ref.jpg
+2026-02-08 
+17:34:16,594 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:16,594 - ERROR 
+- Error in hybrid AI 
+processing for media 
+f88ece0c-d3dc-4e7f-9c
+e3-905875f9db33: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:16,610 - INFO 
+- Processing 59/100: 
+id_0059_ref.jpg
+2026-02-08 
+17:34:17,694 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:17,694 - ERROR 
+- Error in hybrid AI 
+processing for media 
+7edc5922-dd35-465f-ba
+f2-accc20566ac0: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:17,712 - INFO 
+- Processing 60/100: 
+id_0060_ref.jpg
+2026-02-08 
+17:34:18,444 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:18,444 - ERROR 
+- Error in hybrid AI 
+processing for media 
+616fbe5a-6e7d-48c3-b7
+57-3203299e19da: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:18,447 - INFO 
+- Processing 61/100: 
+id_0061_ref.jpg
+2026-02-08 
+17:34:19,069 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:19,069 - ERROR 
+- Error in hybrid AI 
+processing for media 
+3e9e144d-ad59-4ee5-9b
+b5-1e3ec8a7d01f: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:19,088 - INFO 
+- Processing 62/100: 
+id_0062_ref.jpg
+2026-02-08 
+17:34:19,712 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:19,712 - ERROR 
+- Error in hybrid AI 
+processing for media 
+c7d59c18-db54-4f95-b5
+54-a3711d1fe5eb: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:19,712 - INFO 
+- Processing 63/100: 
+id_0063_ref.jpg
+2026-02-08 
+17:34:20,252 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:20,252 - ERROR 
+- Error in hybrid AI 
+processing for media 
+bc464045-58a3-49fe-8d
+1b-bba59d0c6723: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:20,252 - INFO 
+- Processing 64/100: 
+id_0064_ref.jpg
+2026-02-08 
+17:34:20,806 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:20,806 - ERROR 
+- Error in hybrid AI 
+processing for media 
+b8338d4c-8207-40ce-a9
+e8-72729009155e: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:20,812 - INFO 
+- Processing 65/100: 
+id_0065_ref.jpg
+2026-02-08 
+17:34:21,378 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:21,378 - ERROR 
+- Error in hybrid AI 
+processing for media 
+0c943349-a47c-4c3a-b7
+5c-c45c1b090509: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:21,382 - INFO 
+- Processing 66/100: 
+id_0066_ref.jpg
+2026-02-08 
+17:34:21,905 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:21,905 - ERROR 
+- Error in hybrid AI 
+processing for media 
+049d5247-7883-4171-a5
+08-aa1b4b2c8e52: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:21,927 - INFO 
+- Processing 67/100: 
+id_0067_ref.jpg
+2026-02-08 
+17:34:22,445 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:22,445 - ERROR 
+- Error in hybrid AI 
+processing for media 
+aff65bf7-7574-4de0-87
+83-5e5b0a37b841: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:22,452 - INFO 
+- Processing 68/100: 
+id_0068_ref.jpg
+2026-02-08 
+17:34:23,079 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:23,079 - ERROR 
+- Error in hybrid AI 
+processing for media 
+baacde42-06a8-446f-9a
+9b-6339dba64672: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:23,099 - INFO 
+- Processing 69/100: 
+id_0069_ref.jpg
+2026-02-08 
+17:34:23,528 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:23,528 - ERROR 
+- Error in hybrid AI 
+processing for media 
+b25bf4fb-df55-47c8-98
+63-377fa562dad5: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:23,546 - INFO 
+- Processing 70/100: 
+id_0070_ref.jpg
+2026-02-08 
+17:34:24,016 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:24,016 - ERROR 
+- Error in hybrid AI 
+processing for media 
+edf68f67-fa18-400c-8b
+28-b8303ae50cdf: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:24,036 - INFO 
+- Processing 71/100: 
+id_0071_ref.jpg
+2026-02-08 
+17:34:24,494 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:24,494 - ERROR 
+- Error in hybrid AI 
+processing for media 
+b202b0b9-f312-45a6-98
+28-4b313289483b: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:24,494 - INFO 
+- Processing 72/100: 
+id_0072_ref.jpg
+2026-02-08 
+17:34:25,111 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:25,111 - ERROR 
+- Error in hybrid AI 
+processing for media 
+fe83ecfc-62f8-4cb5-a5
+ed-ebb8ce21895f: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:25,127 - INFO 
+- Processing 73/100: 
+id_0073_ref.jpg
+2026-02-08 
+17:34:25,913 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:25,913 - ERROR 
+- Error in hybrid AI 
+processing for media 
+5b1c411a-8258-428a-a1
+67-72c5090fcf01: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:25,918 - INFO 
+- Processing 74/100: 
+id_0074_ref.jpg
+2026-02-08 
+17:34:26,402 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:26,402 - ERROR 
+- Error in hybrid AI 
+processing for media 
+5a31c437-30af-4e92-a7
+de-0a2f00306272: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:26,410 - INFO 
+- Processing 75/100: 
+id_0075_ref.jpg
+2026-02-08 
+17:34:26,993 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:26,993 - ERROR 
+- Error in hybrid AI 
+processing for media 
+a4622cd5-609e-4c16-97
+16-5cbd4d2d7cdd: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:27,002 - INFO 
+- Processing 76/100: 
+id_0076_ref.jpg
+2026-02-08 
+17:34:27,493 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:27,493 - ERROR 
+- Error in hybrid AI 
+processing for media 
+4c8593dc-11ce-4ebe-af
+68-fc26b998bc56: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:27,493 - INFO 
+- Processing 77/100: 
+id_0077_ref.jpg
+2026-02-08 
+17:34:27,919 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:27,919 - ERROR 
+- Error in hybrid AI 
+processing for media 
+54e7d1fa-f1cb-4fc6-a9
+1c-5da16613a90d: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:27,925 - INFO 
+- Processing 78/100: 
+id_0078_ref.jpg
+2026-02-08 
+17:34:28,537 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:28,537 - ERROR 
+- Error in hybrid AI 
+processing for media 
+ca3e04b3-c58b-490a-96
+e6-8864049f36b2: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:28,559 - INFO 
+- Processing 79/100: 
+id_0079_ref.jpg
+2026-02-08 
+17:34:29,079 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:29,079 - ERROR 
+- Error in hybrid AI 
+processing for media 
+cac78166-22df-4a53-8d
+dc-f3c9f2c5394f: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:29,092 - INFO 
+- Processing 80/100: 
+id_0080_ref.jpg
+2026-02-08 
+17:34:29,543 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:29,543 - ERROR 
+- Error in hybrid AI 
+processing for media 
+83556f02-21e7-4874-ae
+b3-12986db4f073: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:29,547 - INFO 
+- Processing 81/100: 
+id_0081_ref.jpg
+2026-02-08 
+17:34:30,027 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:30,027 - ERROR 
+- Error in hybrid AI 
+processing for media 
+d0b54c95-cf33-46da-85
+cd-1f3b0ab614b4: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:30,027 - INFO 
+- Processing 82/100: 
+id_0082_ref.jpg
+2026-02-08 
+17:34:30,452 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:30,452 - ERROR 
+- Error in hybrid AI 
+processing for media 
+794698b1-75ce-42d0-9f
+7c-37a5f53d28ae: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:30,455 - INFO 
+- Processing 83/100: 
+id_0083_ref.jpg
+2026-02-08 
+17:34:30,876 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:30,879 - ERROR 
+- Error in hybrid AI 
+processing for media 
+a28af75f-8482-4153-a5
+15-c1d8b0594d87: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:30,883 - INFO 
+- Processing 84/100: 
+id_0084_ref.jpg
+2026-02-08 
+17:34:31,377 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:31,377 - ERROR 
+- Error in hybrid AI 
+processing for media 
+1008edc5-b7f3-4510-b5
+d2-dca32cf18e50: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:31,377 - INFO 
+- Processing 85/100: 
+id_0085_ref.jpg
+2026-02-08 
+17:34:31,809 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:31,809 - ERROR 
+- Error in hybrid AI 
+processing for media 
+47c19834-64d6-476d-af
+91-94528ccd78ca: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:31,818 - INFO 
+- Processing 86/100: 
+id_0086_ref.jpg
+2026-02-08 
+17:34:32,369 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:32,369 - ERROR 
+- Error in hybrid AI 
+processing for media 
+e44a7db5-e179-4904-82
+f8-29fde92ad0e0: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:32,379 - INFO 
+- Processing 87/100: 
+id_0087_ref.jpg
+2026-02-08 
+17:34:32,826 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:32,828 - ERROR 
+- Error in hybrid AI 
+processing for media 
+36590a3e-41b2-4dd5-bf
+c0-03b3c1fa2a15: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:32,828 - INFO 
+- Processing 88/100: 
+id_0088_ref.jpg
+2026-02-08 
+17:34:33,326 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:33,326 - ERROR 
+- Error in hybrid AI 
+processing for media 
+3c55170f-dd96-4fef-a7
+52-87299a07af79: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:33,335 - INFO 
+- Processing 89/100: 
+id_0089_ref.jpg
+2026-02-08 
+17:34:33,749 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:33,749 - ERROR 
+- Error in hybrid AI 
+processing for media 
+773c2210-63f2-4de8-8e
+3e-f1027028c816: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:33,754 - INFO 
+- Processing 90/100: 
+id_0090_ref.jpg
+2026-02-08 
+17:34:34,204 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:34,204 - ERROR 
+- Error in hybrid AI 
+processing for media 
+6bdee74f-0376-4063-8a
+c6-3d6bde9c3a45: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:34,206 - INFO 
+- Processing 91/100: 
+id_0091_ref.jpg
+2026-02-08 
+17:34:34,637 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:34,637 - ERROR 
+- Error in hybrid AI 
+processing for media 
+f78773b5-6e62-4f1c-b7
+30-46e1a25fa9ce: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:34,637 - INFO 
+- Processing 92/100: 
+id_0092_ref.jpg
+2026-02-08 
+17:34:35,237 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:35,237 - ERROR 
+- Error in hybrid AI 
+processing for media 
+71edf717-4c6e-4ae6-8b
+07-eaee16a7c8e1: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:35,246 - INFO 
+- Processing 93/100: 
+id_0093_ref.jpg
+2026-02-08 
+17:34:35,988 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:35,988 - ERROR 
+- Error in hybrid AI 
+processing for media 
+b0543bb3-5221-4c1d-94
+69-4a712fabeb82: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:35,995 - INFO 
+- Processing 94/100: 
+id_0094_ref.jpg
+2026-02-08 
+17:34:37,170 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:37,170 - ERROR 
+- Error in hybrid AI 
+processing for media 
+8952e707-3eea-484d-bf
+bb-9534d393e4c7: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:37,170 - INFO 
+- Processing 95/100: 
+id_0095_ref.jpg
+2026-02-08 
+17:34:37,872 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:37,872 - ERROR 
+- Error in hybrid AI 
+processing for media 
+81110e50-5dca-44d6-89
+5f-e926c033eb66: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:37,876 - INFO 
+- Processing 96/100: 
+id_0096_ref.jpg
+2026-02-08 
+17:34:38,806 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:38,807 - ERROR 
+- Error in hybrid AI 
+processing for media 
+8480fc1e-e00e-4b39-95
+43-d3a0975bb09b: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:38,812 - INFO 
+- Processing 97/100: 
+id_0097_ref.jpg
+2026-02-08 
+17:34:39,576 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:39,576 - ERROR 
+- Error in hybrid AI 
+processing for media 
+950769da-e51d-4679-b4
+7f-9fe19996c555: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:39,587 - INFO 
+- Processing 98/100: 
+id_0098_ref.jpg
+2026-02-08 
+17:34:40,390 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:40,390 - ERROR 
+- Error in hybrid AI 
+processing for media 
+95ddd59b-d751-4eaf-9b
+cc-b0c888fc20cb: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:40,398 - INFO 
+- Processing 99/100: 
+id_0099_ref.jpg
+2026-02-08 
+17:34:41,207 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:41,207 - ERROR 
+- Error in hybrid AI 
+processing for media 
+2bfe3309-baf4-407f-ae
+47-2c91d19f4975: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:41,217 - INFO 
+- Processing 
+100/100: 
+id_0100_ref.jpg
+2026-02-08 
+17:34:41,875 - ERROR 
+- InsightFace not 
+installed. Run: pip 
+install insightface 
+onnxruntime
+2026-02-08 
+17:34:41,875 - ERROR 
+- Error in hybrid AI 
+processing for media 
+99b7d012-4664-4003-8f
+47-e72dd7244d5f: No 
+module named 
+'insightface'
+2026-02-08 
+17:34:41,891 - INFO 
+- Benchmark 
+complete. Results 
+saved to results/mult
+iid_hybrid_results.js
+on

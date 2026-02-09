@@ -77,6 +77,7 @@ class MediaResponse(BaseModel):
     folder_id: UUID
     student_id: Optional[UUID]
     uploaded_by: UUID
+    presigned_url: Optional[str] = None
     
     # AI Analysis & Status
     status: MediaStatus
@@ -133,7 +134,7 @@ class MediaFolderListParams(BaseModel):
     page: int = Field(1, ge=1)
     page_size: int = Field(20, ge=1, le=100)
     search: Optional[str] = Field(None, max_length=255)
-    branch_id: Optional[UUID] = None
+    branch_id: Optional[UUID] = Field(None)
 
 
 class MediaDownloadResponse(BaseModel):

@@ -22,6 +22,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
+from app.core.debug_logger import log_to_file
+
 from app.core.settings import settings
 from app.models.media import Media, MediaStatus
 from app.models.student import StudentFace
@@ -142,6 +144,8 @@ class HybridAIService:
             # Note: We could still do local detection, but matching requires AWS
             return False
         
+        log_to_file(f"AI: Processing media {media_id} ...")
+        
         # Get folder to construct S3 key
         folder_service = MediaFolderService(self.session)
         folder = await folder_service.get_folder_by_id(media.folder_id)
@@ -162,12 +166,17 @@ class HybridAIService:
                 aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY
             )
             
+            from PIL import Image, ImageOps
+            
             image_obj = s3_client.get_object(Bucket=self.bucket_name, Key=s3_key)
             image_bytes = image_obj['Body'].read()
             
-            # Decode image for local processing
-            nparr = np.frombuffer(image_bytes, np.uint8)
-            original_image = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+            # P0 FIX: Handle EXIF orientation using PIL
+            pil_image = Image.open(io.BytesIO(image_bytes))
+            pil_image = ImageOps.exif_transpose(pil_image)
+            
+            # Convert to OpenCV format (BGR)
+            original_image = cv2.cvtColor(np.array(pil_image), cv2.COLOR_RGB2BGR)
             img_height, img_width = original_image.shape[:2]
             
             # ============================================================
@@ -175,6 +184,7 @@ class HybridAIService:
             # ============================================================
             face_details = self._face_detector.detect_faces(original_image)
             faces_detected = len(face_details)
+            log_to_file(f"AI: Face Detection - Found {faces_detected} faces")
             
             logger.info(f"Media {media_id}: LOCAL detected {faces_detected} faces")
             
@@ -202,39 +212,56 @@ class HybridAIService:
                 sharpness = quality['Sharpness']
                 blur_scores.append(sharpness)
                 
-                # Check for blur using the configured threshold from settings
-                # LOCAL_BLUR_THRESHOLD=100 -> normalized threshold=20 on 0-100 scale
-                # Lower LOCAL_BLUR_THRESHOLD = more tolerant of blur
+                # Check for blur
                 normalized_threshold = (settings.LOCAL_BLUR_THRESHOLD / 500.0) * 100.0
                 if sharpness < normalized_threshold:
                     is_blurred = True
+                    logger.info(f"Face {i} blurred: score {sharpness:.2f} < {normalized_threshold:.2f}")
                 
                 # ----- LOCAL: Emotion Detection -----
                 emotions = self._emotion_detector.detect_emotions(face_crop)
                 all_emotions.append(emotions)
                 
+                top_emotion = emotions[0] if emotions else {'Type': 'None', 'Confidence': 0}
+                
                 # Check for crying (SAD or FEAR > threshold)
                 emotions_dict = {e['Type']: e['Confidence'] for e in emotions}
                 if emotions_dict.get('SAD', 0) > 80 or emotions_dict.get('FEAR', 0) > 80:
                     crying_detected = True
+                    logger.info(f"Face {i} crying detected: {emotions_dict}")
                 
-                # ----- AWS: Face Matching -----
+                # ============================================================
+                # STEP 4: AWS Face Matching
+                # ============================================================
                 try:
                     # Convert cropped face to bytes for Rekognition
                     _, crop_buffer = cv2.imencode('.jpg', face_crop)
                     crop_bytes = crop_buffer.tobytes()
                     
                     # Search this face against student collection
+                    # DEBUG: Set threshold very low (5%) to see ALL potential matches in logs
                     search_response = self.rekognition.search_faces_by_image(
                         CollectionId=self.collection_id,
                         Image={'Bytes': crop_bytes},
-                        FaceMatchThreshold=90.0,
-                        MaxFaces=1
+                        FaceMatchThreshold=5.0,
+                        MaxFaces=5
                     )
                     search_responses.append(search_response)
                     
                     face_matches = search_response.get('FaceMatches', [])
-                    matched_face_ids = [match['Face']['FaceId'] for match in face_matches]
+                    
+                    # Log ALL matches for debugging
+                    logger.info(f"--- Face {i} Match Candidates ---")
+                    for match in face_matches:
+                        similarity = match['Similarity']
+                        face_id = match['Face']['FaceId']
+                        logger.info(f"Candidate: FaceID={face_id}, Similarity={similarity:.2f}%")
+                    
+                    # Filter for actual logic (Threshold 70%)
+                    valid_matches = [m for m in face_matches if m['Similarity'] >= 90.0]
+                    matched_face_ids = [match['Face']['FaceId'] for match in valid_matches]
+                    
+                    logger.info(f"Face {i} Valid Matches (>70%): {len(matched_face_ids)}")
                     
                     if matched_face_ids:
                         stmt = select(StudentFace).where(
@@ -245,6 +272,10 @@ class HybridAIService:
                         known_faces = result.scalars().all()
                         for f in known_faces:
                             all_matched_student_ids.add(f.student_id)
+                            logger.info(f"-> Matched Student {f.student_id} (FaceID: {f.face_id})")
+                        
+                        if not known_faces:
+                            logger.warning(f"Face {i} matched Rekognition IDs {matched_face_ids} but no StudentFace records found in DB.")
                             
                 except ClientError as e:
                     logger.warning(f"AWS face search failed for face {i} in {media_id}: {e}")
@@ -274,11 +305,18 @@ class HybridAIService:
             
             if is_blurred:
                 status = MediaStatus.AI_REJECTED
+                log_to_file(f"AI: REJECTING due to Blur (Score {avg_blur_score:.2f} < Threshold)")
             elif crying_detected:
                 status = MediaStatus.REVIEW_REQUIRED
+                log_to_file(f"AI: FLAGGED due to Crying Detection")
             elif faces_detected > 0 and len(all_matched_student_ids) == 0:
                 status = MediaStatus.REVIEW_REQUIRED
-                logger.info(f"Media {media_id}: {faces_detected} faces detected, none matched - flagging for review")
+                log_to_file(f"AI: FLAGGED - {faces_detected} faces found but NONE matched.")
+            elif faces_detected == 0:
+                 # Optional: Reject if no faces? Current logic approves scenery.
+                 log_to_file("AI: No faces detected. Approving as scenery/object.")
+
+            log_to_file(f"AI: Final Status determined: {status}")
             
             # ============================================================
             # STEP 6: Update Media Record

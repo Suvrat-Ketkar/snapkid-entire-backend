@@ -1,0 +1,17 @@
+﻿=== HYBRID_LOCAL Results (90% Threshold) ===
+Total Images: 60
+Total Student Matches: 316
+Average Matches per Image: 5.27
+
+Match Distribution:
+  1 matches: 2 images
+  2 matches: 9 images
+  3 matches: 12 images
+  4 matches: 6 images
+  5 matches: 5 images
+  6 matches: 8 images
+  7 matches: 3 images
+  8 matches: 4 images
+  10 matches: 11 images
+
+CSV exported to results/benchmark_comparison_90pct.csv

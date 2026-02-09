@@ -1,0 +1,43 @@
+﻿python : Traceback 
+(most recent call 
+last):
+At line:1 char:1
++ python scripts\regi
+ster_multiid_students
+.py 2>&1 | Out-File 
+-FilePath ...
++ ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~
+    + CategoryInfo   
+           : NotSpe  
+  cified: (Traceba   
+ ck (most recent     
+call last)::Stri    
+ng) [], RemoteEx    
+ception
+    + FullyQualified 
+   ErrorId : Native  
+  CommandError
+ 
+  File 
+"C:\Users\ARYAN 
+JOSHI\Desktop\X44 App
+s\snapkid-backend\scr
+ipts\register_multiid
+_students.py", line 
+9, in <module>
+    from app.services
+.student_service 
+import register_stude
+nt_with_face
+ImportError: cannot 
+import name 'register
+_student_with_face' 
+from 'app.services.st
+udent_service' 
+(C:\Users\ARYAN 
+JOSHI\Desktop\X44 App
+s\snapkid-backend\app
+\services\student_ser
+vice.py)

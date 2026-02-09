@@ -1,0 +1,1984 @@
+﻿python : 2026-02-07 
+17:56:38,387 - INFO 
+- Starting Benchmark 
+using Mode: 
+FULL_REKOGNITION
+At line:1 char:45
++ ... KOGNITION'; 
+python scripts\benchm
+ark_ai_pipeline.py 
+--output results/ ...
++                 ~~~
+~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~
+    + CategoryInfo   
+           : NotSpe  
+  cified: (2026-02   
+ -07 17:5...ULL_R    
+EKOGNITION:Strin    
+g) [], RemoteExc    
+eption
+    + FullyQualified 
+   ErrorId : Native  
+  CommandError
+ 
+2026-02-07 
+17:56:38,560 - INFO 
+- Found 100 images 
+to process from 
+ref_new.
+2026-02-07 
+17:56:38,560 - INFO 
+- Processing 1/100: 
+id_0001_ref.jpg
+2026-02-07 
+17:56:40,536 - INFO 
+- Media 49a14cb6-659b
+-4469-894b-dcb8bc89d7
+63: Detected 3 faces
+2026-02-07 
+17:56:40,818 - INFO 
+- Matched media 49a14
+cb6-659b-4469-894b-dc
+b8bc89d763 to 3 
+students: ['5c163e00-
+e0dc-4116-884f-9b958e
+11736e', '8671e8a8-28
+d1-46c9-aced-ea318ef3
+b713', '91ba2690-4079
+-4f6e-8603-b2206486e3
+a8']
+2026-02-07 
+17:56:40,852 - INFO 
+- Processing 2/100: 
+id_0002_ref.jpg
+2026-02-07 
+17:56:42,128 - INFO 
+- Media 831f88c5-b8b4
+-4eb3-8419-5fbf3e6122
+43: Detected 2 faces
+2026-02-07 
+17:56:42,424 - INFO 
+- Matched media 831f8
+8c5-b8b4-4eb3-8419-5f
+bf3e612243 to 2 
+students: ['54ef0c9b-
+feca-41d7-82f0-4afdfc
+f55731', '640a5afe-d0
+45-4c39-aeab-2850f914
+ef37']
+2026-02-07 
+17:56:42,439 - INFO 
+- Processing 3/100: 
+id_0003_ref.jpg
+2026-02-07 
+17:56:43,969 - INFO 
+- Media dfbcb163-b7fa
+-4e0a-9217-3b88cd0954
+a1: Detected 2 faces
+2026-02-07 
+17:56:44,290 - INFO 
+- Matched media dfbcb
+163-b7fa-4e0a-9217-3b
+88cd0954a1 to 2 
+students: ['3bef6480-
+05e0-4491-9f0f-9625d1
+40636d', '93e96967-a9
+75-4245-9e6a-f9e936e7
+1ced']
+2026-02-07 
+17:56:44,304 - INFO 
+- Processing 4/100: 
+id_0004_ref.jpg
+2026-02-07 
+17:56:45,912 - INFO 
+- Media 356a3c40-485c
+-445b-9fcb-6c9a0d243b
+e8: Detected 2 faces
+2026-02-07 
+17:56:46,083 - INFO 
+- Matched media 356a3
+c40-485c-445b-9fcb-6c
+9a0d243be8 to 2 
+students: ['7cf58881-
+8cf7-47c0-8874-f1ee2d
+a2046b', '93055505-c3
+f8-4e4a-959f-44f84065
+e730']
+2026-02-07 
+17:56:46,096 - INFO 
+- Processing 5/100: 
+id_0005_ref.jpg
+2026-02-07 
+17:56:47,477 - INFO 
+- Media a7414672-ce32
+-4c71-8b6f-05794cc035
+ca: Detected 2 faces
+2026-02-07 
+17:56:47,664 - INFO 
+- Matched media a7414
+672-ce32-4c71-8b6f-05
+794cc035ca to 2 
+students: ['09053e17-
+7e11-4d77-8157-ae45e0
+c93d64', '5246f3aa-3e
+34-425a-a07b-42547d46
+474b']
+2026-02-07 
+17:56:47,679 - INFO 
+- Processing 6/100: 
+id_0006_ref.jpg
+2026-02-07 
+17:56:48,821 - INFO 
+- Media a35f8093-efbd
+-4452-9837-31474dae49
+df: Detected 2 faces
+2026-02-07 
+17:56:49,134 - INFO 
+- Matched media a35f8
+093-efbd-4452-9837-31
+474dae49df to 2 
+students: ['4f4cf441-
+ec23-4a08-af1f-1d2f14
+84de04', '8f81f118-91
+b9-4061-b220-f88e9c10
+7217']
+2026-02-07 
+17:56:49,150 - INFO 
+- Processing 7/100: 
+id_0007_ref.jpg
+2026-02-07 
+17:56:50,244 - INFO 
+- Media cbfca2a9-77e5
+-4f0d-9784-eb2832df8b
+0a: Detected 2 faces
+2026-02-07 
+17:56:50,402 - INFO 
+- Matched media cbfca
+2a9-77e5-4f0d-9784-eb
+2832df8b0a to 2 
+students: ['bb80637c-
+072b-4e49-9165-22c179
+eb3262', 'd3b3a6a8-ad
+65-4f6c-9641-59aae821
+c735']
+2026-02-07 
+17:56:50,410 - INFO 
+- Processing 8/100: 
+id_0008_ref.jpg
+2026-02-07 
+17:56:51,471 - INFO 
+- Media afe03b08-4bd0
+-4904-8323-77b8bafb21
+6f: Detected 2 faces
+2026-02-07 
+17:56:51,806 - INFO 
+- Matched media afe03
+b08-4bd0-4904-8323-77
+b8bafb216f to 2 
+students: ['267cfd2b-
+5911-4ac6-9a07-79aacf
+de15d2', 'e5403c8d-10
+5c-4f3c-8d7e-53a1b2ce
+8405']
+2026-02-07 
+17:56:51,809 - INFO 
+- Processing 9/100: 
+id_0009_ref.jpg
+2026-02-07 
+17:56:53,019 - INFO 
+- Media 01911160-52da
+-4475-8d97-300df8394f
+9e: Detected 2 faces
+2026-02-07 
+17:56:53,241 - INFO 
+- Matched media 01911
+160-52da-4475-8d97-30
+0df8394f9e to 2 
+students: ['2fabfbea-
+d0c0-4523-acb0-8260e2
+1a7df6', 'fb4fc3a1-c5
+e7-4746-859f-0c2c15f7
+4926']
+2026-02-07 
+17:56:53,252 - INFO 
+- Processing 10/100: 
+id_0010_ref.jpg
+2026-02-07 
+17:56:54,707 - INFO 
+- Media 55460b29-5063
+-41ce-a51e-2379cde536
+95: Detected 2 faces
+2026-02-07 
+17:56:54,890 - INFO 
+- Matched media 55460
+b29-5063-41ce-a51e-23
+79cde53695 to 2 
+students: ['38e089de-
+ecd4-4453-b557-604f90
+97b3cf', '9b6c5f39-93
+84-4a2a-bf02-2a2ddd11
+f650']
+2026-02-07 
+17:56:54,907 - INFO 
+- Processing 11/100: 
+id_0011_ref.jpg
+2026-02-07 
+17:56:56,002 - INFO 
+- Media 5d0ed7bb-61cb
+-49a9-88c2-6ddf9377e9
+c2: Detected 3 faces
+2026-02-07 
+17:56:56,311 - INFO 
+- Matched media 5d0ed
+7bb-61cb-49a9-88c2-6d
+df9377e9c2 to 2 
+students: ['5c163e00-
+e0dc-4116-884f-9b958e
+11736e', '8671e8a8-28
+d1-46c9-aced-ea318ef3
+b713']
+2026-02-07 
+17:56:56,323 - INFO 
+- Processing 12/100: 
+id_0012_ref.jpg
+2026-02-07 
+17:56:57,406 - INFO 
+- Media b57de369-d5e0
+-4c7c-8487-b93bdd1a84
+2f: Detected 4 faces
+2026-02-07 
+17:56:57,706 - INFO 
+- Matched media b57de
+369-d5e0-4c7c-8487-b9
+3bdd1a842f to 2 
+students: ['78c02fc8-
+a646-4e93-91cb-9aa5fe
+4e485e', 'bab3836c-47
+da-4c5e-87b0-72bb1d52
+5b9c']
+2026-02-07 
+17:56:57,723 - INFO 
+- Processing 13/100: 
+id_0013_ref.jpg
+2026-02-07 
+17:56:58,823 - INFO 
+- Media 5a114c56-03c5
+-430c-b15d-2fc36f80f1
+44: Detected 2 faces
+2026-02-07 
+17:56:59,107 - INFO 
+- Matched media 5a114
+c56-03c5-430c-b15d-2f
+c36f80f144 to 2 
+students: ['aad75282-
+a056-4cd1-ae0f-1dfeca
+181882', 'd461a654-52
+eb-4086-989f-f7b49dd8
+63ca']
+2026-02-07 
+17:56:59,123 - INFO 
+- Processing 14/100: 
+id_0014_ref.jpg
+2026-02-07 
+17:57:00,485 - INFO 
+- Media be5f197d-d6f6
+-48c8-8b6b-ac7910d798
+b6: Detected 2 faces
+2026-02-07 
+17:57:00,663 - INFO 
+- Matched media be5f1
+97d-d6f6-48c8-8b6b-ac
+7910d798b6 to 2 
+students: ['7cf58881-
+8cf7-47c0-8874-f1ee2d
+a2046b', 'aedb2206-e9
+c5-4f51-bcae-9e9338f4
+44b7']
+2026-02-07 
+17:57:00,670 - INFO 
+- Processing 15/100: 
+id_0015_ref.jpg
+2026-02-07 
+17:57:01,697 - INFO 
+- Media 0bd34df9-5421
+-4394-ab49-2f6d98f17f
+a4: Detected 2 faces
+2026-02-07 
+17:57:01,870 - INFO 
+- Matched media 0bd34
+df9-5421-4394-ab49-2f
+6d98f17fa4 to 2 
+students: ['89547eac-
+5d07-45eb-96e4-57acd5
+9a296b', 'd3997ef5-22
+b6-4768-ab8a-f7a9daa2
+bfc8']
+2026-02-07 
+17:57:01,889 - INFO 
+- Processing 16/100: 
+id_0016_ref.jpg
+2026-02-07 
+17:57:03,013 - INFO 
+- Media 0b695c7e-2dd3
+-44fa-8ac3-1ea12149ff
+3c: Detected 2 faces
+2026-02-07 
+17:57:03,208 - INFO 
+- Matched media 0b695
+c7e-2dd3-44fa-8ac3-1e
+a12149ff3c to 2 
+students: ['655cdc6e-
+7113-4951-97da-223149
+be766f', '67325de6-ee
+a9-4cba-89db-20cc3330
+fac5']
+2026-02-07 
+17:57:03,221 - INFO 
+- Processing 17/100: 
+id_0017_ref.jpg
+2026-02-07 
+17:57:04,253 - INFO 
+- Media f97f5ef9-7a18
+-4ea7-9b26-173e0330ec
+51: Detected 2 faces
+2026-02-07 
+17:57:04,601 - INFO 
+- Matched media f97f5
+ef9-7a18-4ea7-9b26-17
+3e0330ec51 to 2 
+students: ['4935b737-
+4cf4-41ca-b23f-689089
+21dd5b', 'f701423a-68
+64-4abe-8d76-087b7159
+140b']
+2026-02-07 
+17:57:04,607 - INFO 
+- Processing 18/100: 
+id_0018_ref.jpg
+2026-02-07 
+17:57:05,660 - INFO 
+- Media abb4efe4-dbe3
+-459b-a174-4308161134
+f0: Detected 2 faces
+2026-02-07 
+17:57:05,819 - INFO 
+- Matched media abb4e
+fe4-dbe3-459b-a174-43
+08161134f0 to 2 
+students: ['89547eac-
+5d07-45eb-96e4-57acd5
+9a296b', 'aad75282-a0
+56-4cd1-ae0f-1dfeca18
+1882']
+2026-02-07 
+17:57:05,838 - INFO 
+- Processing 19/100: 
+id_0019_ref.jpg
+2026-02-07 
+17:57:07,154 - INFO 
+- Media 78d00259-6668
+-4663-8e43-97711a9ba3
+7d: Detected 4 faces
+2026-02-07 
+17:57:07,552 - INFO 
+- Matched media 78d00
+259-6668-4663-8e43-97
+711a9ba37d to 3 
+students: ['13143b30-
+a6b0-41af-846d-06729b
+72c2b8', '724ecad7-5e
+eb-45c3-b8bb-e05adeac
+14a6', 'a8301c30-5d46
+-4d96-98a0-2e722f6be0
+d6']
+2026-02-07 
+17:57:07,564 - INFO 
+- Processing 20/100: 
+id_0020_ref.jpg
+2026-02-07 
+17:57:08,602 - INFO 
+- Media f37669ba-79cb
+-4c5e-bdd2-79b246800b
+69: Detected 2 faces
+2026-02-07 
+17:57:08,787 - INFO 
+- Matched media f3766
+9ba-79cb-4c5e-bdd2-79
+b246800b69 to 2 
+students: ['3c411f86-
+e42c-44ae-a44d-c4a0ca
+45bf38', '91e31c2a-bf
+51-46f6-b56a-62543f07
+13ac']
+2026-02-07 
+17:57:08,802 - INFO 
+- Processing 21/100: 
+id_0021_ref.jpg
+2026-02-07 
+17:57:10,248 - INFO 
+- Media ccdaf053-632d
+-419f-8c17-d0295bbaee
+eb: Detected 2 faces
+2026-02-07 
+17:57:10,431 - INFO 
+- Matched media ccdaf
+053-632d-419f-8c17-d0
+295bbaeeeb to 2 
+students: ['7cf58881-
+8cf7-47c0-8874-f1ee2d
+a2046b', 'ac83b91e-5c
+55-4644-8aaf-7816e9d8
+f664']
+2026-02-07 
+17:57:10,440 - INFO 
+- Processing 22/100: 
+id_0022_ref.jpg
+2026-02-07 
+17:57:11,781 - INFO 
+- Media b79c6117-5429
+-43f1-95c4-4aab8bd228
+6d: Detected 3 faces
+2026-02-07 
+17:57:12,014 - 
+WARNING - Search 
+failed for a face 
+crop in b79c6117-5429
+-43f1-95c4-4aab8bd228
+6d: An error 
+occurred (InvalidPara
+meterException) when 
+calling the 
+SearchFacesByImage 
+operation: There are 
+no faces in the 
+image. Should be at 
+least 1.
+2026-02-07 
+17:57:12,014 - INFO 
+- Matched media b79c6
+117-5429-43f1-95c4-4a
+ab8bd2286d to 2 
+students: ['89f5cb07-
+ea96-4322-a9b0-a12566
+550286', 'f9dfb8d7-ff
+3d-4b37-b3d6-9c4c05bc
+c241']
+2026-02-07 
+17:57:12,019 - INFO 
+- Processing 23/100: 
+id_0023_ref.jpg
+2026-02-07 
+17:57:13,281 - INFO 
+- Media 3258446b-2503
+-4866-b123-482d3b4181
+6e: Detected 4 faces
+2026-02-07 
+17:57:13,753 - INFO 
+- Matched media 32584
+46b-2503-4866-b123-48
+2d3b41816e to 2 
+students: ['1870fc17-
+9ff2-4328-b817-d44fd8
+e1f785', 'e103d45f-73
+ab-45f6-b0fe-c55d826c
+013b']
+2026-02-07 
+17:57:13,769 - INFO 
+- Processing 24/100: 
+id_0024_ref.jpg
+2026-02-07 
+17:57:14,996 - INFO 
+- Media b15a393a-4878
+-48cd-a3d1-fc72af7e1b
+4a: Detected 2 faces
+2026-02-07 
+17:57:15,219 - INFO 
+- Matched media b15a3
+93a-4878-48cd-a3d1-fc
+72af7e1b4a to 2 
+students: ['c1bab456-
+dd4d-401a-9d66-bdaf68
+8b278e', 'c4a71c26-11
+84-4531-b877-c69e6ce9
+0d57']
+2026-02-07 
+17:57:15,237 - INFO 
+- Processing 25/100: 
+id_0025_ref.jpg
+2026-02-07 
+17:57:16,715 - INFO 
+- Media 5caff56a-5f97
+-489a-af24-723dee2756
+f7: Detected 2 faces
+2026-02-07 
+17:57:16,903 - INFO 
+- Matched media 5caff
+56a-5f97-489a-af24-72
+3dee2756f7 to 2 
+students: ['c59de6b9-
+048e-432e-9780-4ce642
+3a019c', 'd4576438-81
+50-485d-ae0b-3583c6ef
+3483']
+2026-02-07 
+17:57:16,913 - INFO 
+- Processing 26/100: 
+id_0026_ref.jpg
+2026-02-07 
+17:57:18,696 - INFO 
+- Media a6c7eb4b-3d7b
+-4b75-b492-30bb35fc2b
+f1: Detected 2 faces
+2026-02-07 
+17:57:19,019 - INFO 
+- Matched media a6c7e
+b4b-3d7b-4b75-b492-30
+bb35fc2bf1 to 2 
+students: ['431805b2-
+587b-442a-9848-16001c
+f8efb7', 'c84753aa-32
+dd-42c9-b240-64293d4c
+91db']
+2026-02-07 
+17:57:19,030 - INFO 
+- Processing 27/100: 
+id_0027_ref.jpg
+2026-02-07 
+17:57:20,078 - INFO 
+- Media 790fe962-0728
+-4b6e-bcd0-18b3294c0a
+d4: Detected 2 faces
+2026-02-07 
+17:57:20,319 - INFO 
+- Matched media 790fe
+962-0728-4b6e-bcd0-18
+b3294c0ad4 to 2 
+students: ['3526f563-
+5ddf-4194-b33f-46a076
+c7b993', '93055505-c3
+f8-4e4a-959f-44f84065
+e730']
+2026-02-07 
+17:57:20,337 - INFO 
+- Processing 28/100: 
+id_0028_ref.jpg
+2026-02-07 
+17:57:21,496 - INFO 
+- Media 08f59eaf-c99b
+-464d-826a-2b3fad3a28
+59: Detected 3 faces
+2026-02-07 
+17:57:21,769 - INFO 
+- Matched media 08f59
+eaf-c99b-464d-826a-2b
+3fad3a2859 to 2 
+students: ['370a986f-
+3609-48c2-96c2-2acc53
+0da320', 'a4a9a10b-d8
+08-4bd8-86bf-b5f4abdb
+a225']
+2026-02-07 
+17:57:21,787 - INFO 
+- Processing 29/100: 
+id_0029_ref.jpg
+2026-02-07 
+17:57:22,887 - INFO 
+- Media daa159c3-0970
+-4095-9eea-4500e91113
+4d: Detected 3 faces
+2026-02-07 
+17:57:23,269 - INFO 
+- Matched media daa15
+9c3-0970-4095-9eea-45
+00e911134d to 3 
+students: ['13143b30-
+a6b0-41af-846d-06729b
+72c2b8', '724ecad7-5e
+eb-45c3-b8bb-e05adeac
+14a6', 'a8301c30-5d46
+-4d96-98a0-2e722f6be0
+d6']
+2026-02-07 
+17:57:23,278 - INFO 
+- Processing 30/100: 
+id_0030_ref.jpg
+2026-02-07 
+17:57:24,514 - INFO 
+- Media 41d0f012-d2f4
+-4e53-a5df-4c888686bc
+0b: Detected 4 faces
+2026-02-07 
+17:57:25,005 - INFO 
+- Matched media 41d0f
+012-d2f4-4e53-a5df-4c
+888686bc0b to 3 
+students: ['13143b30-
+a6b0-41af-846d-06729b
+72c2b8', '1a41c5cd-77
+08-48de-8743-deb48628
+4be0', '6dbe2768-9f6c
+-436a-a309-4b1c5fee93
+7c']
+2026-02-07 
+17:57:25,019 - INFO 
+- Processing 31/100: 
+id_0031_ref.jpg
+2026-02-07 
+17:57:26,228 - INFO 
+- Media f4a178b6-8023
+-4063-ba75-0d5dabb172
+ac: Detected 2 faces
+2026-02-07 
+17:57:26,398 - INFO 
+- Matched media f4a17
+8b6-8023-4063-ba75-0d
+5dabb172ac to 2 
+students: ['14c3ecce-
+963f-41b1-8a79-a6317a
+4b424b', '92ee8cb7-00
+65-45fa-8b29-d6bcfc66
+af5b']
+2026-02-07 
+17:57:26,414 - INFO 
+- Processing 32/100: 
+id_0032_ref.jpg
+2026-02-07 
+17:57:27,402 - INFO 
+- Media 4d42351d-1b95
+-4858-ac10-74e53af758
+14: Detected 2 faces
+2026-02-07 
+17:57:27,560 - INFO 
+- Matched media 4d423
+51d-1b95-4858-ac10-74
+e53af75814 to 2 
+students: ['639309cb-
+300f-44c0-be41-f585c6
+1b9a2a', 'ecf09938-db
+28-4794-bd14-ef0b411d
+429b']
+2026-02-07 
+17:57:27,569 - INFO 
+- Processing 33/100: 
+id_0033_ref.jpg
+2026-02-07 
+17:57:28,710 - INFO 
+- Media bb38ad92-c553
+-480a-9cc4-0fecc82a0a
+e6: Detected 2 faces
+2026-02-07 
+17:57:28,976 - INFO 
+- Matched media bb38a
+d92-c553-480a-9cc4-0f
+ecc82a0ae6 to 2 
+students: ['2d605967-
+f595-44f4-afd7-7701fe
+c85a63', 'ea8c3651-15
+33-4398-a1df-97e75ebd
+b983']
+2026-02-07 
+17:57:28,994 - INFO 
+- Processing 34/100: 
+id_0034_ref.jpg
+2026-02-07 
+17:57:30,152 - INFO 
+- Media 14c68fda-3dc3
+-48aa-b7d0-13b20aed14
+7e: Detected 2 faces
+2026-02-07 
+17:57:30,319 - INFO 
+- Matched media 14c68
+fda-3dc3-48aa-b7d0-13
+b20aed147e to 2 
+students: ['64ad2f79-
+b210-408a-a129-af276c
+debae3', 'd461a654-52
+eb-4086-989f-f7b49dd8
+63ca']
+2026-02-07 
+17:57:30,337 - INFO 
+- Processing 35/100: 
+id_0035_ref.jpg
+2026-02-07 
+17:57:31,635 - INFO 
+- Media 5e36389d-e92a
+-46b4-a9f2-f702401835
+ca: Detected 2 faces
+2026-02-07 
+17:57:31,819 - INFO 
+- Matched media 5e363
+89d-e92a-46b4-a9f2-f7
+02401835ca to 2 
+students: ['4edf4d89-
+30de-43fe-87ea-abee5b
+9b659e', 'c88ddfd0-e7
+74-4e66-8c24-bde5ea9c
+1061']
+2026-02-07 
+17:57:31,826 - INFO 
+- Processing 36/100: 
+id_0036_ref.jpg
+2026-02-07 
+17:57:32,980 - INFO 
+- Media c2d2d60f-5153
+-4e98-943f-4ad60d9e7c
+27: Detected 2 faces
+2026-02-07 
+17:57:33,166 - INFO 
+- Matched media c2d2d
+60f-5153-4e98-943f-4a
+d60d9e7c27 to 2 
+students: ['7cf58881-
+8cf7-47c0-8874-f1ee2d
+a2046b', 'e51ca4c5-4f
+ee-467d-8626-2ff10cf2
+b757']
+2026-02-07 
+17:57:33,182 - INFO 
+- Processing 37/100: 
+id_0037_ref.jpg
+2026-02-07 
+17:57:34,218 - INFO 
+- Media 5337fc35-277c
+-483b-8878-1f1c7601b3
+a8: Detected 2 faces
+2026-02-07 
+17:57:34,379 - INFO 
+- Matched media 5337f
+c35-277c-483b-8878-1f
+1c7601b3a8 to 2 
+students: ['89f5cb07-
+ea96-4322-a9b0-a12566
+550286', 'f9dfb8d7-ff
+3d-4b37-b3d6-9c4c05bc
+c241']
+2026-02-07 
+17:57:34,392 - INFO 
+- Processing 38/100: 
+id_0038_ref.jpg
+2026-02-07 
+17:57:35,442 - INFO 
+- Media c736f73f-2094
+-4978-b241-7490431bde
+0e: Detected 2 faces
+2026-02-07 
+17:57:35,607 - INFO 
+- Matched media c736f
+73f-2094-4978-b241-74
+90431bde0e to 2 
+students: ['d6f24ab8-
+bdda-4d72-b117-63450b
+390fd9', 'e33e9d24-3d
+2d-4e02-8440-ad5b1de3
+8dc2']
+2026-02-07 
+17:57:35,619 - INFO 
+- Processing 39/100: 
+id_0039_ref.jpg
+2026-02-07 
+17:57:36,899 - INFO 
+- Media d44c07a7-6bf3
+-4dfe-8aca-808f52325a
+43: Detected 2 faces
+2026-02-07 
+17:57:37,119 - INFO 
+- Matched media d44c0
+7a7-6bf3-4dfe-8aca-80
+8f52325a43 to 2 
+students: ['89547eac-
+5d07-45eb-96e4-57acd5
+9a296b', 'd3997ef5-22
+b6-4768-ab8a-f7a9daa2
+bfc8']
+2026-02-07 
+17:57:37,137 - INFO 
+- Processing 40/100: 
+id_0040_ref.jpg
+2026-02-07 
+17:57:38,296 - INFO 
+- Media e2906789-94ed
+-48df-b2f7-871bf9ce40
+65: Detected 2 faces
+2026-02-07 
+17:57:38,515 - INFO 
+- Matched media e2906
+789-94ed-48df-b2f7-87
+1bf9ce4065 to 2 
+students: ['c6f3b34a-
+b417-4629-9b47-4b65c5
+53f8f5', 'd6e5f3c1-8a
+d6-4b87-bb1e-edd72552
+1ca6']
+2026-02-07 
+17:57:38,531 - INFO 
+- Processing 41/100: 
+id_0041_ref.jpg
+2026-02-07 
+17:57:39,702 - INFO 
+- Media 7ae11418-95b5
+-4eb3-b338-4eb03b91c6
+8f: Detected 2 faces
+2026-02-07 
+17:57:39,891 - INFO 
+- Matched media 7ae11
+418-95b5-4eb3-b338-4e
+b03b91c68f to 2 
+students: ['2b989523-
+7512-4d5f-bf9b-e78f0a
+c48f73', 'bb783287-5d
+2d-4209-bec6-71a4015e
+5ada']
+2026-02-07 
+17:57:39,908 - INFO 
+- Processing 42/100: 
+id_0042_ref.jpg
+2026-02-07 
+17:57:40,974 - INFO 
+- Media 55e78617-2161
+-4df7-8f72-86080ada4f
+5d: Detected 3 faces
+2026-02-07 
+17:57:41,225 - INFO 
+- Matched media 55e78
+617-2161-4df7-8f72-86
+080ada4f5d to 2 
+students: ['689545ef-
+0af3-496c-b769-a6b16a
+6a7047', '739a8557-7b
+16-4f09-9e41-933f0de7
+d7a8']
+2026-02-07 
+17:57:41,241 - INFO 
+- Processing 43/100: 
+id_0043_ref.jpg
+2026-02-07 
+17:57:42,352 - INFO 
+- Media c4f1f25f-ba50
+-4bee-9017-84110141d7
+5a: Detected 2 faces
+2026-02-07 
+17:57:42,974 - INFO 
+- Matched media c4f1f
+25f-ba50-4bee-9017-84
+110141d75a to 2 
+students: ['c59de6b9-
+048e-432e-9780-4ce642
+3a019c', 'd4576438-81
+50-485d-ae0b-3583c6ef
+3483']
+2026-02-07 
+17:57:42,990 - INFO 
+- Processing 44/100: 
+id_0044_ref.jpg
+2026-02-07 
+17:57:44,241 - INFO 
+- Media 9b801a3f-db9d
+-469b-951f-1abb598c2c
+48: Detected 2 faces
+2026-02-07 
+17:57:44,409 - INFO 
+- Matched media 9b801
+a3f-db9d-469b-951f-1a
+bb598c2c48 to 2 
+students: ['89547eac-
+5d07-45eb-96e4-57acd5
+9a296b', 'd3997ef5-22
+b6-4768-ab8a-f7a9daa2
+bfc8']
+2026-02-07 
+17:57:44,423 - INFO 
+- Processing 45/100: 
+id_0045_ref.jpg
+2026-02-07 
+17:57:46,866 - INFO 
+- Media 7d233016-9dd8
+-4e91-a481-191930df4c
+92: Detected 2 faces
+2026-02-07 
+17:57:47,423 - INFO 
+- Matched media 7d233
+016-9dd8-4e91-a481-19
+1930df4c92 to 1 
+students: ['f3e46d5e-
+3c0f-44e3-9061-84a148
+9ed55f']
+2026-02-07 
+17:57:47,455 - INFO 
+- Processing 46/100: 
+id_0046_ref.jpg
+2026-02-07 
+17:57:49,073 - INFO 
+- Media 3018ef21-b305
+-488b-8244-59855c8540
+66: Detected 2 faces
+2026-02-07 
+17:57:49,273 - INFO 
+- Matched media 3018e
+f21-b305-488b-8244-59
+855c854066 to 2 
+students: ['8bdd9b3f-
+314f-44e9-838f-4fca18
+736a2c', 'cb71301a-67
+22-46cc-a972-257f2479
+d786']
+2026-02-07 
+17:57:49,290 - INFO 
+- Processing 47/100: 
+id_0047_ref.jpg
+2026-02-07 
+17:57:50,615 - INFO 
+- Media 86403075-eb1d
+-456e-a1fe-67523e84f9
+a4: Detected 3 faces
+2026-02-07 
+17:57:50,856 - INFO 
+- Matched media 86403
+075-eb1d-456e-a1fe-67
+523e84f9a4 to 3 
+students: ['189103e8-
+fdf3-45d8-8f95-b3bede
+e4875e', '370a986f-36
+09-48c2-96c2-2acc530d
+a320', 'a4a9a10b-d808
+-4bd8-86bf-b5f4abdba2
+25']
+2026-02-07 
+17:57:50,872 - INFO 
+- Processing 48/100: 
+id_0048_ref.jpg
+2026-02-07 
+17:57:52,888 - INFO 
+- Media e251f0c1-d07c
+-4a0c-a54a-0839ef8b45
+a4: Detected 2 faces
+2026-02-07 
+17:57:53,040 - INFO 
+- Matched media e251f
+0c1-d07c-4a0c-a54a-08
+39ef8b45a4 to 2 
+students: ['09053e17-
+7e11-4d77-8157-ae45e0
+c93d64', '5246f3aa-3e
+34-425a-a07b-42547d46
+474b']
+2026-02-07 
+17:57:53,073 - INFO 
+- Processing 49/100: 
+id_0049_ref.jpg
+2026-02-07 
+17:57:54,009 - INFO 
+- Media 6892a9ac-2200
+-4658-85a8-6c51196b9f
+50: Detected 2 faces
+2026-02-07 
+17:57:54,273 - INFO 
+- Matched media 6892a
+9ac-2200-4658-85a8-6c
+51196b9f50 to 2 
+students: ['138febca-
+e653-4469-8bb8-b2e602
+75fbf8', 'd3997ef5-22
+b6-4768-ab8a-f7a9daa2
+bfc8']
+2026-02-07 
+17:57:54,288 - INFO 
+- Processing 50/100: 
+id_0050_ref.jpg
+2026-02-07 
+17:57:55,854 - INFO 
+- Media 2c751b5a-5413
+-48df-909e-6fb75e2305
+2c: Detected 3 faces
+2026-02-07 
+17:57:56,131 - INFO 
+- Matched media 2c751
+b5a-5413-48df-909e-6f
+b75e23052c to 3 
+students: ['1a41c5cd-
+7708-48de-8743-deb486
+284be0', '6dbe2768-9f
+6c-436a-a309-4b1c5fee
+937c', '78c02fc8-a646
+-4e93-91cb-9aa5fe4e48
+5e']
+2026-02-07 
+17:57:56,146 - INFO 
+- Processing 51/100: 
+id_0051_ref.jpg
+2026-02-07 
+17:57:58,615 - INFO 
+- Media 4bc18ef5-45da
+-4afc-9fd3-df998ad329
+40: Detected 2 faces
+2026-02-07 
+17:57:58,806 - INFO 
+- Matched media 4bc18
+ef5-45da-4afc-9fd3-df
+998ad32940 to 2 
+students: ['431805b2-
+587b-442a-9848-16001c
+f8efb7', 'c84753aa-32
+dd-42c9-b240-64293d4c
+91db']
+2026-02-07 
+17:57:58,821 - INFO 
+- Processing 52/100: 
+id_0052_ref.jpg
+2026-02-07 
+17:58:00,985 - INFO 
+- Media 0dc73373-ec9f
+-4313-827c-bad4f3d84e
+d1: Detected 2 faces
+2026-02-07 
+17:58:01,215 - INFO 
+- Matched media 0dc73
+373-ec9f-4313-827c-ba
+d4f3d84ed1 to 2 
+students: ['597ff4f4-
+bfdf-47df-a68d-7dbb27
+89bc3a', 'ebcce788-e0
+f3-4d79-a477-1ab9be4e
+7edb']
+2026-02-07 
+17:58:01,231 - INFO 
+- Processing 53/100: 
+id_0053_ref.jpg
+2026-02-07 
+17:58:03,486 - INFO 
+- Media d0586e2e-dd91
+-4811-b80b-ebafed1e5d
+64: Detected 2 faces
+2026-02-07 
+17:58:03,655 - INFO 
+- Matched media d0586
+e2e-dd91-4811-b80b-eb
+afed1e5d64 to 2 
+students: ['498454e4-
+e4a0-4626-8c58-41c125
+4139c3', 'f701423a-68
+64-4abe-8d76-087b7159
+140b']
+2026-02-07 
+17:58:03,673 - INFO 
+- Processing 54/100: 
+id_0054_ref.jpg
+2026-02-07 
+17:58:06,003 - INFO 
+- Media c4f769a3-a28d
+-4780-933d-a7fde22dcb
+79: Detected 2 faces
+2026-02-07 
+17:58:06,195 - INFO 
+- Matched media c4f76
+9a3-a28d-4780-933d-a7
+fde22dcb79 to 2 
+students: ['5af057a2-
+1221-42ee-8df6-e3a7cf
+71c4a0', '67325de6-ee
+a9-4cba-89db-20cc3330
+fac5']
+2026-02-07 
+17:58:06,209 - INFO 
+- Processing 55/100: 
+id_0055_ref.jpg
+2026-02-07 
+17:58:08,320 - INFO 
+- Media 68eb8519-700d
+-42df-b61d-3c5e0d1329
+8e: Detected 2 faces
+2026-02-07 
+17:58:09,119 - INFO 
+- Matched media 68eb8
+519-700d-42df-b61d-3c
+5e0d13298e to 2 
+students: ['7b4ee045-
+53ca-4637-8bb4-cf4427
+7be11f', 'b5f7bad6-0e
+2f-42fd-bd70-e8482d3b
+9cfa']
+2026-02-07 
+17:58:09,151 - INFO 
+- Processing 56/100: 
+id_0056_ref.jpg
+2026-02-07 
+17:58:11,707 - INFO 
+- Media 1e6e08d9-1ab2
+-4f83-83f3-52f10fe954
+a3: Detected 2 faces
+2026-02-07 
+17:58:12,170 - INFO 
+- Matched media 1e6e0
+8d9-1ab2-4f83-83f3-52
+f10fe954a3 to 2 
+students: ['35189d75-
+3654-4edc-a7da-7df5f6
+da5ca7', 'a0132836-0f
+f1-45e9-a14d-5ed8d450
+6deb']
+2026-02-07 
+17:58:12,192 - INFO 
+- Processing 57/100: 
+id_0057_ref.jpg
+2026-02-07 
+17:58:14,652 - INFO 
+- Media 2eba9028-6465
+-486b-8fbd-ff47a3b8ff
+8f: Detected 2 faces
+2026-02-07 
+17:58:14,867 - INFO 
+- Matched media 2eba9
+028-6465-486b-8fbd-ff
+47a3b8ff8f to 2 
+students: ['597ff4f4-
+bfdf-47df-a68d-7dbb27
+89bc3a', 'ebcce788-e0
+f3-4d79-a477-1ab9be4e
+7edb']
+2026-02-07 
+17:58:14,883 - INFO 
+- Processing 58/100: 
+id_0058_ref.jpg
+2026-02-07 
+17:58:17,149 - INFO 
+- Media 67f7b27f-17e2
+-4682-9282-d42a2a68ee
+83: Detected 2 faces
+2026-02-07 
+17:58:17,320 - INFO 
+- Matched media 67f7b
+27f-17e2-4682-9282-d4
+2a2a68ee83 to 2 
+students: ['3b11cd99-
+4d60-4cc2-accb-0f5a02
+e8d707', '852f393d-0e
+ff-4519-a3c5-87f748d9
+3d5a']
+2026-02-07 
+17:58:17,341 - INFO 
+- Processing 59/100: 
+id_0059_ref.jpg
+2026-02-07 
+17:58:21,875 - INFO 
+- Media d3e8bdc9-5fce
+-4171-8b4c-3ba5d510e0
+50: Detected 2 faces
+2026-02-07 
+17:58:22,109 - INFO 
+- Matched media d3e8b
+dc9-5fce-4171-8b4c-3b
+a5d510e050 to 2 
+students: ['0d257bc1-
+c414-4f6d-9af3-c9d8c8
+602c6b', '4c8c803b-f0
+ff-49d7-bc31-93151f73
+6d3a']
+2026-02-07 
+17:58:22,126 - INFO 
+- Processing 60/100: 
+id_0060_ref.jpg
+2026-02-07 
+17:58:24,650 - INFO 
+- Media 2e7cc003-4da8
+-4d64-8072-ef862f27f8
+bd: Detected 2 faces
+2026-02-07 
+17:58:24,837 - INFO 
+- Matched media 2e7cc
+003-4da8-4d64-8072-ef
+862f27f8bd to 2 
+students: ['783b65bc-
+7865-4636-a9f5-0a609b
+f90e17', '89547eac-5d
+07-45eb-96e4-57acd59a
+296b']
+2026-02-07 
+17:58:24,853 - INFO 
+- Processing 61/100: 
+id_0061_ref.jpg
+2026-02-07 
+17:58:27,358 - INFO 
+- Media 32179995-5aed
+-4045-82b6-93f625d680
+39: Detected 4 faces
+2026-02-07 
+17:58:27,687 - INFO 
+- Matched media 32179
+995-5aed-4045-82b6-93
+f625d68039 to 4 
+students: ['1870fc17-
+9ff2-4328-b817-d44fd8
+e1f785', '2ea72bec-c8
+dc-4e77-9389-be152c7c
+133a', '370a986f-3609
+-48c2-96c2-2acc530da3
+20', 'e103d45f-73ab-4
+5f6-b0fe-c55d826c013b
+']
+2026-02-07 
+17:58:27,710 - INFO 
+- Processing 62/100: 
+id_0062_ref.jpg
+2026-02-07 
+17:58:29,888 - INFO 
+- Media c02a33f0-7ae7
+-424e-90bd-3d4e1926a3
+ff: Detected 2 faces
+2026-02-07 
+17:58:30,075 - INFO 
+- Matched media c02a3
+3f0-7ae7-424e-90bd-3d
+4e1926a3ff to 2 
+students: ['2ccd2b3a-
+ebbf-4b52-9174-a64b4c
+bff5a3', '4b16097f-5d
+ec-4cfe-8143-8efbf508
+6695']
+2026-02-07 
+17:58:30,087 - INFO 
+- Processing 63/100: 
+id_0063_ref.jpg
+2026-02-07 
+17:58:32,437 - INFO 
+- Media 527ba1b0-70b0
+-4783-810f-e6f43e6ac2
+80: Detected 2 faces
+2026-02-07 
+17:58:32,584 - INFO 
+- Matched media 527ba
+1b0-70b0-4783-810f-e6
+f43e6ac280 to 2 
+students: ['3fd8325e-
+e605-48d0-8dab-86dae8
+6e5170', '9ea83aa2-be
+bd-4a55-99b2-ee618527
+7fe1']
+2026-02-07 
+17:58:32,604 - INFO 
+- Processing 64/100: 
+id_0064_ref.jpg
+2026-02-07 
+17:58:34,819 - INFO 
+- Media ae696a1d-3b94
+-443e-997e-65be9c0cbd
+76: Detected 2 faces
+2026-02-07 
+17:58:34,988 - INFO 
+- Matched media ae696
+a1d-3b94-443e-997e-65
+be9c0cbd76 to 2 
+students: ['267cfd2b-
+5911-4ac6-9a07-79aacf
+de15d2', 'e5403c8d-10
+5c-4f3c-8d7e-53a1b2ce
+8405']
+2026-02-07 
+17:58:35,003 - INFO 
+- Processing 65/100: 
+id_0065_ref.jpg
+2026-02-07 
+17:58:37,494 - INFO 
+- Media f01a03ee-7a82
+-4559-b849-51b6cc7b08
+94: Detected 2 faces
+2026-02-07 
+17:58:37,687 - INFO 
+- Matched media f01a0
+3ee-7a82-4559-b849-51
+b6cc7b0894 to 2 
+students: ['04cdac59-
+2bdc-4663-b056-9f9024
+f7c8ba', '7e03c991-fc
+8d-420e-8579-c736bde8
+78e6']
+2026-02-07 
+17:58:37,705 - INFO 
+- Processing 66/100: 
+id_0066_ref.jpg
+2026-02-07 
+17:58:40,252 - INFO 
+- Media be6592b7-4b6a
+-4471-b9dd-3e8af45711
+71: Detected 2 faces
+2026-02-07 
+17:58:40,661 - INFO 
+- Matched media be659
+2b7-4b6a-4471-b9dd-3e
+8af4571171 to 2 
+students: ['2a4cf940-
+6015-42de-9177-af415b
+7395cb', '3fd8325e-e6
+05-48d0-8dab-86dae86e
+5170']
+2026-02-07 
+17:58:40,677 - INFO 
+- Processing 67/100: 
+id_0067_ref.jpg
+2026-02-07 
+17:58:42,889 - INFO 
+- Media f5322e04-2ee0
+-498c-a00d-12ad25649a
+13: Detected 2 faces
+2026-02-07 
+17:58:43,084 - INFO 
+- Matched media f5322
+e04-2ee0-498c-a00d-12
+ad25649a13 to 2 
+students: ['02892dd1-
+bb94-4044-a9d4-00e80b
+86632c', 'a53a14dc-40
+86-471d-af25-6c33a4cf
+fed7']
+2026-02-07 
+17:58:43,102 - INFO 
+- Processing 68/100: 
+id_0068_ref.jpg
+2026-02-07 
+17:58:45,318 - INFO 
+- Media 83927eb2-2e64
+-45c0-ae9a-38d42941ae
+dd: Detected 2 faces
+2026-02-07 
+17:58:45,559 - INFO 
+- Matched media 83927
+eb2-2e64-45c0-ae9a-38
+d42941aedd to 2 
+students: ['44965a41-
+47c6-4d88-9578-7b4dd9
+ea9b80', '7de089dd-b3
+f8-4228-a2e5-abd6ca1a
+f183']
+2026-02-07 
+17:58:45,581 - INFO 
+- Processing 69/100: 
+id_0069_ref.jpg
+2026-02-07 
+17:58:48,033 - INFO 
+- Media 28a10b8e-0082
+-46fd-a4b6-4bdbdad1a4
+94: Detected 2 faces
+2026-02-07 
+17:58:48,208 - INFO 
+- Matched media 28a10
+b8e-0082-46fd-a4b6-4b
+dbdad1a494 to 2 
+students: ['d6f24ab8-
+bdda-4d72-b117-63450b
+390fd9', 'fb4fc3a1-c5
+e7-4746-859f-0c2c15f7
+4926']
+2026-02-07 
+17:58:48,224 - INFO 
+- Processing 70/100: 
+id_0070_ref.jpg
+2026-02-07 
+17:58:50,516 - INFO 
+- Media 643120b4-bbd0
+-441e-a121-126a3328d5
+8b: Detected 3 faces
+2026-02-07 
+17:58:50,771 - INFO 
+- Matched media 64312
+0b4-bbd0-441e-a121-12
+6a3328d58b to 3 
+students: ['5c163e00-
+e0dc-4116-884f-9b958e
+11736e', '8671e8a8-28
+d1-46c9-aced-ea318ef3
+b713', '91ba2690-4079
+-4f6e-8603-b2206486e3
+a8']
+2026-02-07 
+17:58:50,791 - INFO 
+- Processing 71/100: 
+id_0071_ref.jpg
+2026-02-07 
+17:58:52,819 - INFO 
+- Media 62b06512-bef7
+-433d-9010-07d5ed5b0e
+38: Detected 2 faces
+2026-02-07 
+17:58:53,019 - INFO 
+- Matched media 62b06
+512-bef7-433d-9010-07
+d5ed5b0e38 to 2 
+students: ['2b989523-
+7512-4d5f-bf9b-e78f0a
+c48f73', '465b3a00-f5
+02-45f7-b217-21ba648b
+70ed']
+2026-02-07 
+17:58:53,039 - INFO 
+- Processing 72/100: 
+id_0072_ref.jpg
+2026-02-07 
+17:58:55,252 - INFO 
+- Media aadb313c-e18f
+-43a2-a081-92fb8a5d6a
+d0: Detected 2 faces
+2026-02-07 
+17:58:55,455 - INFO 
+- Matched media aadb3
+13c-e18f-43a2-a081-92
+fb8a5d6ad0 to 2 
+students: ['31acf768-
+eeae-4801-84fd-4bff8a
+363d4f', 'd6b400e5-4d
+01-4608-b0d5-c633c02e
+9c20']
+2026-02-07 
+17:58:55,478 - INFO 
+- Processing 73/100: 
+id_0073_ref.jpg
+2026-02-07 
+17:58:57,793 - INFO 
+- Media 38d5d7dc-6847
+-44f7-8fd0-6ae82aa6db
+c8: Detected 2 faces
+2026-02-07 
+17:58:57,975 - INFO 
+- Matched media 38d5d
+7dc-6847-44f7-8fd0-6a
+e82aa6dbc8 to 2 
+students: ['3b11cd99-
+4d60-4cc2-accb-0f5a02
+e8d707', '439a877d-61
+69-4c62-a21a-fa24ef6e
+5397']
+2026-02-07 
+17:58:57,987 - INFO 
+- Processing 74/100: 
+id_0074_ref.jpg
+2026-02-07 
+17:59:00,123 - INFO 
+- Media 7e33bbc7-3106
+-46eb-955d-46025d9663
+ea: Detected 2 faces
+2026-02-07 
+17:59:00,287 - INFO 
+- Matched media 7e33b
+bc7-3106-46eb-955d-46
+025d9663ea to 2 
+students: ['ca3ef36b-
+9a42-48ee-8244-2af996
+c301de', 'e93e1d3a-b1
+27-4621-a9f9-8c355967
+4d41']
+2026-02-07 
+17:59:00,309 - INFO 
+- Processing 75/100: 
+id_0075_ref.jpg
+2026-02-07 
+17:59:02,719 - INFO 
+- Media 7c206dec-825a
+-47eb-8444-15135f3680
+95: Detected 3 faces
+2026-02-07 
+17:59:02,990 - 
+WARNING - Search 
+failed for a face 
+crop in 7c206dec-825a
+-47eb-8444-15135f3680
+95: An error 
+occurred (InvalidPara
+meterException) when 
+calling the 
+SearchFacesByImage 
+operation: There are 
+no faces in the 
+image. Should be at 
+least 1.
+2026-02-07 
+17:59:02,990 - INFO 
+- Matched media 7c206
+dec-825a-47eb-8444-15
+135f368095 to 2 
+students: ['89f5cb07-
+ea96-4322-a9b0-a12566
+550286', 'f9dfb8d7-ff
+3d-4b37-b3d6-9c4c05bc
+c241']
+2026-02-07 
+17:59:03,002 - INFO 
+- Processing 76/100: 
+id_0076_ref.jpg
+2026-02-07 
+17:59:05,179 - INFO 
+- Media 4e62a850-1f24
+-4673-ab32-fb51852d1a
+eb: Detected 2 faces
+2026-02-07 
+17:59:05,419 - INFO 
+- Matched media 4e62a
+850-1f24-4673-ab32-fb
+51852d1aeb to 2 
+students: ['5405ef2c-
+ccc7-47d3-93ed-ffe08e
+8cf7c2', 'ba37dfb7-5e
+e8-4a53-a94b-95c805c9
+356d']
+2026-02-07 
+17:59:05,449 - INFO 
+- Processing 77/100: 
+id_0077_ref.jpg
+2026-02-07 
+17:59:07,644 - INFO 
+- Media acfe56b3-a4b3
+-4688-8fb4-e57a7f4ba9
+63: Detected 2 faces
+2026-02-07 
+17:59:07,837 - INFO 
+- Matched media acfe5
+6b3-a4b3-4688-8fb4-e5
+7a7f4ba963 to 2 
+students: ['0b074eb0-
+0b75-4364-9dd7-1c02bf
+6ff9c9', 'd6f24ab8-bd
+da-4d72-b117-63450b39
+0fd9']
+2026-02-07 
+17:59:07,853 - INFO 
+- Processing 78/100: 
+id_0078_ref.jpg
+2026-02-07 
+17:59:10,148 - INFO 
+- Media 19a44115-ca39
+-4c55-8feb-1957a937ff
+74: Detected 2 faces
+2026-02-07 
+17:59:10,353 - INFO 
+- Matched media 19a44
+115-ca39-4c55-8feb-19
+57a937ff74 to 2 
+students: ['ebcce788-
+e0f3-4d79-a477-1ab9be
+4e7edb', 'ff179738-c2
+10-4bb6-9023-2421d475
+d7c1']
+2026-02-07 
+17:59:10,374 - INFO 
+- Processing 79/100: 
+id_0079_ref.jpg
+2026-02-07 
+17:59:12,772 - INFO 
+- Media b43668d5-bfc8
+-4499-808a-ced3ade378
+92: Detected 2 faces
+2026-02-07 
+17:59:13,134 - INFO 
+- Matched media b4366
+8d5-bfc8-4499-808a-ce
+d3ade37892 to 2 
+students: ['7c976172-
+719e-40b3-8890-d625ad
+1528f4', 'd33a6b40-68
+46-454e-b5c2-d670b6d7
+7ff8']
+2026-02-07 
+17:59:13,152 - INFO 
+- Processing 80/100: 
+id_0080_ref.jpg
+2026-02-07 
+17:59:15,393 - INFO 
+- Media 6b0d7c6d-2325
+-4997-bf03-fe297a88c9
+f7: Detected 2 faces
+2026-02-07 
+17:59:15,572 - INFO 
+- Matched media 6b0d7
+c6d-2325-4997-bf03-fe
+297a88c9f7 to 2 
+students: ['4f4cf441-
+ec23-4a08-af1f-1d2f14
+84de04', '8f81f118-91
+b9-4061-b220-f88e9c10
+7217']
+2026-02-07 
+17:59:15,593 - INFO 
+- Processing 81/100: 
+id_0081_ref.jpg
+2026-02-07 
+17:59:17,619 - INFO 
+- Media d194feb7-8b28
+-4039-b2b4-3126a1d5a1
+d4: Detected 2 faces
+2026-02-07 
+17:59:17,779 - INFO 
+- Matched media d194f
+eb7-8b28-4039-b2b4-31
+26a1d5a1d4 to 2 
+students: ['2d40dd0d-
+a755-422c-97c4-271fa1
+6e6301', 'fe2bcb93-39
+4c-4950-8574-927a80b3
+43e1']
+2026-02-07 
+17:59:17,802 - INFO 
+- Processing 82/100: 
+id_0082_ref.jpg
+2026-02-07 
+17:59:19,976 - INFO 
+- Media 5f2f3bd3-573d
+-4cdc-95ca-95390c77d6
+92: Detected 2 faces
+2026-02-07 
+17:59:20,162 - INFO 
+- Matched media 5f2f3
+bd3-573d-4cdc-95ca-95
+390c77d692 to 2 
+students: ['58919b93-
+0ac7-4160-b099-1a0931
+0412da', 'b499d212-63
+dc-43f3-b87e-281b71f6
+bd26']
+2026-02-07 
+17:59:20,169 - INFO 
+- Processing 83/100: 
+id_0083_ref.jpg
+2026-02-07 
+17:59:22,169 - INFO 
+- Media 55f3091a-ca50
+-4204-abf6-fd47d94976
+6a: Detected 2 faces
+2026-02-07 
+17:59:22,519 - INFO 
+- Matched media 55f30
+91a-ca50-4204-abf6-fd
+47d949766a to 2 
+students: ['c59de6b9-
+048e-432e-9780-4ce642
+3a019c', 'd4576438-81
+50-485d-ae0b-3583c6ef
+3483']
+2026-02-07 
+17:59:22,549 - INFO 
+- Processing 84/100: 
+id_0084_ref.jpg
+2026-02-07 
+17:59:25,226 - INFO 
+- Media c457b021-2334
+-499e-a2bf-a35aa16642
+b6: Detected 2 faces
+2026-02-07 
+17:59:25,502 - INFO 
+- Matched media c457b
+021-2334-499e-a2bf-a3
+5aa16642b6 to 2 
+students: ['1ac7d58e-
+366c-4d48-ab97-ddc132
+5b30da', '5e63832f-e3
+79-4a71-ac95-fe7bbb31
+414d']
+2026-02-07 
+17:59:25,518 - INFO 
+- Processing 85/100: 
+id_0085_ref.jpg
+2026-02-07 
+17:59:27,859 - INFO 
+- Media 268ccd27-0d5e
+-40e2-8891-3ce17b902a
+ac: Detected 2 faces
+2026-02-07 
+17:59:28,037 - INFO 
+- Matched media 268cc
+d27-0d5e-40e2-8891-3c
+e17b902aac to 2 
+students: ['5c163e00-
+e0dc-4116-884f-9b958e
+11736e', '5d40e4d1-9f
+13-4e71-8baf-9f8f3f77
+d9c6']
+2026-02-07 
+17:59:28,058 - INFO 
+- Processing 86/100: 
+id_0086_ref.jpg
+2026-02-07 
+17:59:30,654 - INFO 
+- Media d1933748-159e
+-4c3e-a99e-176dd0eb93
+8e: Detected 2 faces
+2026-02-07 
+17:59:30,829 - INFO 
+- Matched media d1933
+748-159e-4c3e-a99e-17
+6dd0eb938e to 2 
+students: ['088743f7-
+5bf5-428a-900f-8556cf
+26c601', '35189d75-36
+54-4edc-a7da-7df5f6da
+5ca7']
+2026-02-07 
+17:59:30,851 - INFO 
+- Processing 87/100: 
+id_0087_ref.jpg
+2026-02-07 
+17:59:33,168 - INFO 
+- Media 59879434-4395
+-48d4-bb43-1be27fb4ee
+c7: Detected 2 faces
+2026-02-07 
+17:59:33,351 - INFO 
+- Matched media 59879
+434-4395-48d4-bb43-1b
+e27fb4eec7 to 2 
+students: ['1cff03a6-
+c3e6-4523-9d49-d17d99
+6ae9a5', 'c50fd4ac-2e
+71-48f0-b317-6832ee73
+d9e6']
+2026-02-07 
+17:59:33,369 - INFO 
+- Processing 88/100: 
+id_0088_ref.jpg
+2026-02-07 
+17:59:35,867 - INFO 
+- Media 11e7cb51-915f
+-4c8b-8d3c-1387be3fb3
+8d: Detected 2 faces
+2026-02-07 
+17:59:36,043 - INFO 
+- Matched media 11e7c
+b51-915f-4c8b-8d3c-13
+87be3fb38d to 2 
+students: ['b53e6f56-
+53b0-4f15-9d61-25f7fc
+062ae3', 'ecae282c-59
+b4-4add-890c-6eb0bc9e
+9b30']
+2026-02-07 
+17:59:36,062 - INFO 
+- Processing 89/100: 
+id_0089_ref.jpg
+2026-02-07 
+17:59:38,181 - INFO 
+- Media 60fb6f46-00b1
+-4b5f-8ce6-aec973e304
+de: Detected 2 faces
+2026-02-07 
+17:59:38,402 - INFO 
+- Matched media 60fb6
+f46-00b1-4b5f-8ce6-ae
+c973e304de to 2 
+students: ['2ccd2b3a-
+ebbf-4b52-9174-a64b4c
+bff5a3', '4b16097f-5d
+ec-4cfe-8143-8efbf508
+6695']
+2026-02-07 
+17:59:38,421 - INFO 
+- Processing 90/100: 
+id_0090_ref.jpg
+2026-02-07 
+17:59:40,748 - INFO 
+- Media 654936ee-3d48
+-4c1d-8295-ad58127774
+ea: Detected 2 faces
+2026-02-07 
+17:59:40,959 - INFO 
+- Matched media 65493
+6ee-3d48-4c1d-8295-ad
+58127774ea to 2 
+students: ['8a413017-
+43bc-4c37-9172-e02733
+a1687d', 'e33e9d24-3d
+2d-4e02-8440-ad5b1de3
+8dc2']
+2026-02-07 
+17:59:40,986 - INFO 
+- Processing 91/100: 
+id_0091_ref.jpg
+2026-02-07 
+17:59:43,188 - INFO 
+- Media 83c9914a-2044
+-47ad-a630-c40a8aebc4
+53: Detected 2 faces
+2026-02-07 
+17:59:43,461 - INFO 
+- Matched media 83c99
+14a-2044-47ad-a630-c4
+0a8aebc453 to 2 
+students: ['c59de6b9-
+048e-432e-9780-4ce642
+3a019c', 'd4576438-81
+50-485d-ae0b-3583c6ef
+3483']
+2026-02-07 
+17:59:43,475 - INFO 
+- Processing 92/100: 
+id_0092_ref.jpg
+2026-02-07 
+17:59:45,768 - INFO 
+- Media a7230fce-ab31
+-4432-b5d7-ffe6ae1fb0
+bd: Detected 2 faces
+2026-02-07 
+17:59:45,951 - INFO 
+- Matched media a7230
+fce-ab31-4432-b5d7-ff
+e6ae1fb0bd to 2 
+students: ['8907e2fe-
+e28b-435f-8051-fc43d4
+90ff7c', 'd4c8dc20-1f
+a0-4b28-8b97-7a666866
+df5d']
+2026-02-07 
+17:59:45,973 - INFO 
+- Processing 93/100: 
+id_0093_ref.jpg
+2026-02-07 
+17:59:47,902 - INFO 
+- Media e1c8e58a-0eb0
+-423d-ad70-023eda3b2b
+f4: Detected 3 faces
+2026-02-07 
+17:59:48,244 - INFO 
+- Matched media e1c8e
+58a-0eb0-423d-ad70-02
+3eda3b2bf4 to 2 
+students: ['6dbe2768-
+9f6c-436a-a309-4b1c5f
+ee937c', '724ecad7-5e
+eb-45c3-b8bb-e05adeac
+14a6']
+2026-02-07 
+17:59:48,265 - INFO 
+- Processing 94/100: 
+id_0094_ref.jpg
+2026-02-07 
+17:59:51,719 - INFO 
+- Media b64a1cee-b21f
+-4691-8adc-5dc58265af
+b1: Detected 2 faces
+2026-02-07 
+17:59:52,002 - INFO 
+- Matched media b64a1
+cee-b21f-4691-8adc-5d
+c58265afb1 to 2 
+students: ['bb80637c-
+072b-4e49-9165-22c179
+eb3262', 'd3b3a6a8-ad
+65-4f6c-9641-59aae821
+c735']
+2026-02-07 
+17:59:52,030 - INFO 
+- Processing 95/100: 
+id_0095_ref.jpg
+2026-02-07 
+17:59:54,175 - INFO 
+- Media eb2ee9a6-9e31
+-4263-9a48-59df865b80
+04: Detected 2 faces
+2026-02-07 
+17:59:54,431 - INFO 
+- Matched media eb2ee
+9a6-9e31-4263-9a48-59
+df865b8004 to 2 
+students: ['c1bab456-
+dd4d-401a-9d66-bdaf68
+8b278e', 'c4a71c26-11
+84-4531-b877-c69e6ce9
+0d57']
+2026-02-07 
+17:59:54,452 - INFO 
+- Processing 96/100: 
+id_0096_ref.jpg
+2026-02-07 
+17:59:56,680 - INFO 
+- Media 2a71e314-dd3f
+-4f1c-98a8-2b0c699eb0
+e6: Detected 2 faces
+2026-02-07 
+17:59:56,969 - INFO 
+- Matched media 2a71e
+314-dd3f-4f1c-98a8-2b
+0c699eb0e6 to 2 
+students: ['45a27ede-
+689a-404a-b70b-5e6aca
+1c86e6', '7c08dc55-57
+22-47b7-ac57-56524cc7
+b1c8']
+2026-02-07 
+17:59:56,987 - INFO 
+- Processing 97/100: 
+id_0097_ref.jpg
+2026-02-07 
+17:59:59,488 - INFO 
+- Media 502556be-25f7
+-467a-a9e0-7295ffbd3d
+4a: Detected 2 faces
+2026-02-07 
+17:59:59,719 - INFO 
+- Matched media 50255
+6be-25f7-467a-a9e0-72
+95ffbd3d4a to 2 
+students: ['95bb9c19-
+8860-49b4-b0ff-b66b36
+bb916b', 'f701423a-68
+64-4abe-8d76-087b7159
+140b']
+2026-02-07 
+17:59:59,737 - INFO 
+- Processing 98/100: 
+id_0098_ref.jpg
+2026-02-07 
+18:00:03,032 - INFO 
+- Media b84874cb-9292
+-4a08-bdad-dab1cefe11
+1c: Detected 2 faces
+2026-02-07 
+18:00:03,242 - INFO 
+- Matched media b8487
+4cb-9292-4a08-bdad-da
+b1cefe111c to 2 
+students: ['54ef0c9b-
+feca-41d7-82f0-4afdfc
+f55731', '640a5afe-d0
+45-4c39-aeab-2850f914
+ef37']
+2026-02-07 
+18:00:03,261 - INFO 
+- Processing 99/100: 
+id_0099_ref.jpg
+2026-02-07 
+18:00:06,300 - INFO 
+- Media ec7dd65d-9237
+-476c-ad35-ffbfa402e3
+bd: Detected 2 faces
+2026-02-07 
+18:00:06,514 - INFO 
+- Matched media ec7dd
+65d-9237-476c-ad35-ff
+bfa402e3bd to 2 
+students: ['1eb124bf-
+59bf-4f03-bd33-25fce7
+d47d85', '284c43af-74
+0e-47cd-8e8e-def03d23
+7abe']
+2026-02-07 
+18:00:06,530 - INFO 
+- Processing 
+100/100: 
+id_0100_ref.jpg
+2026-02-07 
+18:00:08,877 - INFO 
+- Media 61082369-c6b5
+-4bdf-9af7-12aa888505
+66: Detected 2 faces
+2026-02-07 
+18:00:09,075 - INFO 
+- Matched media 61082
+369-c6b5-4bdf-9af7-12
+aa88850566 to 2 
+students: ['4b16097f-
+5dec-4cfe-8143-8efbf5
+086695', 'd37b97f4-20
+b6-4ba7-b35e-38650b37
+96ef']
+2026-02-07 
+18:00:09,352 - INFO 
+- Benchmark 
+complete. Results 
+saved to results/mult
+iid_rekognition_resul
+ts.json

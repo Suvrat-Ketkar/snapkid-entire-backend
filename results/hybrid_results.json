@@ -1,0 +1,5708 @@
+[
+  {
+    "image": "blur_1.png",
+    "media_id": "299e0179-3dec-4e83-93b4-d39ea473d3f7",
+    "status": "ai_rejected",
+    "processing_time_seconds": 9.594959,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        2.05,
+        2.25
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 62.67
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 10.4
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 8.63
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 7.63
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 4.78
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 3.38
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 1.31
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.2
+          }
+        ],
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 63.91
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 14.24
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 5.42
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 4.83
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 4.31
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 4.11
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 2.44
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.74
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "8cd7ac4c-f546-486d-a667-6c2d0e260d10",
+        "a7e3d5ce-c9b8-44d6-9805-d3b2c3e5a723",
+        "02767e64-4aa7-4c26-8609-42c500bfbcd1",
+        "18452f9e-fe19-41cd-9c17-580e35555eb3",
+        "9900b61a-08a2-47ae-9503-93f3be3d68ad",
+        "384c9547-95d2-4d81-bc97-83d2518587ca",
+        "a057e9ae-a0b1-46e4-aa5c-51c5bfcca99e",
+        "f72839ba-84e5-4120-abd8-e9dc6d03abcf",
+        "9d33bc43-b3e4-4126-a961-4d6513d562b6",
+        "80c09f40-48da-45b4-b6a6-f5e03d7a168f"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": true,
+    "crying_detected": false
+  },
+  {
+    "image": "blur_2.png",
+    "media_id": "3c53097a-5084-43b4-8372-99db99e3e11e",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.612714,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        1.35,
+        1.36
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "ANGRY",
+            "Confidence": 39.56
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 18.89
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 16.35
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 15.23
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 3.72
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 2.65
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 1.84
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 1.75
+          }
+        ],
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 76.84
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 12.32
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 4.64
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 3.96
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.85
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.6
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.51
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.27
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "bac60355-c29c-4a9d-bafb-58a29189dcc5",
+        "69f11425-53d8-47f9-8064-d0010ded0d64",
+        "1a965d6e-d94f-47bf-9e8c-7c21a1d59868",
+        "b97589d0-9be0-44e0-bd22-d5275cac9d78",
+        "48989c69-2784-4029-b8de-1536b9ea9bb2",
+        "bd466a13-dccf-4a1b-a808-e255e234a749",
+        "010f32f6-bab0-4254-8411-527cafa258f6",
+        "d4285c30-1ee7-4299-abe1-be39d3cb657b"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": true,
+    "crying_detected": false
+  },
+  {
+    "image": "blur_3.png",
+    "media_id": "11773e19-fd15-47ee-9bd5-84f5ed34dcc9",
+    "status": "ai_rejected",
+    "processing_time_seconds": 2.500331,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        3.27,
+        2.79
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 53.09
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 32.78
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 5.83
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 4.02
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.39
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 1.14
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 1.01
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.72
+          }
+        ],
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 67.03
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 17.26
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 6.46
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 4.29
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 2.41
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.09
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.81
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.64
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "3f53dae4-6a3d-4da6-8ec0-a50922276a1f",
+        "2f05e123-d6be-45fc-b74f-5a6cabcca88c",
+        "6654f082-b2cf-4aa9-8e40-c8f5cc081a75"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": true,
+    "crying_detected": false
+  },
+  {
+    "image": "blur_4.png",
+    "media_id": "8451b4bd-d2e1-4b0e-a5a8-c3e971a6ceb6",
+    "status": "ai_rejected",
+    "processing_time_seconds": 2.142153,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        1.14,
+        1.39
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 29.55
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 25.88
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 18.93
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 10.7
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 7.15
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 6.18
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 1.24
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.38
+          }
+        ],
+        [
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 32.63
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 21.14
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 19.79
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 11.78
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 8.68
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 2.64
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.92
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 1.42
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "2f1643ff-1aa2-49ad-9b72-d0f8b8bf5cee",
+        "f7539149-8875-444f-bc40-1608e0fc4afb",
+        "be232a25-64f3-47a4-8db3-dda2a27682e4"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": true,
+    "crying_detected": false
+  },
+  {
+    "image": "blur_5.png",
+    "media_id": "f0528430-c874-4604-8d7b-575a5c310e16",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.808425,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 1,
+      "local_blur_scores": [
+        1.75
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 37.19
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 16.66
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 11.72
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 11.68
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 11.47
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 4.23
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 3.55
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 3.5
+          }
+        ]
+      ],
+      "rekognition_search_count": 1,
+      "matched_students": [
+        "48989c69-2784-4029-b8de-1536b9ea9bb2",
+        "69f11425-53d8-47f9-8064-d0010ded0d64"
+      ]
+    },
+    "faces_detected": 1,
+    "is_blurred": true,
+    "crying_detected": false
+  },
+  {
+    "image": "crying_1.png",
+    "media_id": "3edc2f9e-5526-4eb7-bb15-a7c9c573750f",
+    "status": "ai_approved",
+    "processing_time_seconds": 2.155086,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        25.02,
+        45.58
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "SAD",
+            "Confidence": 60.83
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 18.58
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 14.14
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 4.81
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 1.12
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.21
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.21
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.1
+          }
+        ],
+        [
+          {
+            "Type": "SAD",
+            "Confidence": 66.14
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 17.93
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 11.09
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 2.51
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 1.25
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.86
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.13
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.08
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "029237e6-5f95-45d8-b2ec-598f43aa85e8",
+        "a4968d7d-7a2c-4e71-ad0e-8812e4113886",
+        "7e58b6e7-14b3-4161-aa2a-c019538db1da"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "crying_2.png",
+    "media_id": "b7cfbd37-2c88-417b-8dd3-f9ce89894d56",
+    "status": "review_required",
+    "processing_time_seconds": 2.995799,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        6.78,
+        6.9
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "SAD",
+            "Confidence": 77.04
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 10.12
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 6.15
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 3.03
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 1.95
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.73
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.62
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.35
+          }
+        ],
+        [
+          {
+            "Type": "SAD",
+            "Confidence": 93.65
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 5.4
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.52
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.19
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.11
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.05
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.05
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.03
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "ab07c4d9-dfe4-48b5-86ea-03b15418138d",
+        "0a4cdfe9-393f-4afb-892f-7495349690ce",
+        "d2679334-ae3e-4d7f-9c70-5f859c02675c",
+        "01035380-22d7-4643-aa0d-f566d5de0e36",
+        "6658084c-468e-41de-a057-11cdc0cee62d"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": true
+  },
+  {
+    "image": "crying_3.png",
+    "media_id": "317e22b5-f60d-4be8-9d03-bc77d61f5c52",
+    "status": "ai_rejected",
+    "processing_time_seconds": 22.143797,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        1.72,
+        2.35
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "SAD",
+            "Confidence": 35.36
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 25.21
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 22.61
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 10.7
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 2.67
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 1.73
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.97
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.76
+          }
+        ],
+        [
+          {
+            "Type": "SAD",
+            "Confidence": 40.69
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 29.93
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 9.25
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 7.16
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 5.47
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 3.09
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 2.9
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.52
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "a117aba1-ba09-431e-bff5-66596dac983a",
+        "43413b75-33b5-486e-b314-53a24b4551ac",
+        "6658084c-468e-41de-a057-11cdc0cee62d",
+        "ab07c4d9-dfe4-48b5-86ea-03b15418138d"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": true,
+    "crying_detected": false
+  },
+  {
+    "image": "crying_4.png",
+    "media_id": "ebff97d4-4188-4d13-9e70-7859f3f427e8",
+    "status": "ai_rejected",
+    "processing_time_seconds": 7.86095,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        1.93,
+        1.91
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "SAD",
+            "Confidence": 57.39
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 13.99
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 9.68
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 9.21
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 5.69
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.58
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 1.48
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.98
+          }
+        ],
+        [
+          {
+            "Type": "SAD",
+            "Confidence": 88.73
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 4.36
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 4.35
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.74
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.66
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.55
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.54
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.08
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "7bc45bea-48c8-457f-a92d-cb96b1adf1b6",
+        "b7c3ed08-4dce-4ca9-8465-49ef65a44248"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": true,
+    "crying_detected": true
+  },
+  {
+    "image": "crying_5.png",
+    "media_id": "0752968f-e2b9-4115-b1c5-713841abda0d",
+    "status": "review_required",
+    "processing_time_seconds": 1.899611,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        6.58,
+        9.08
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "SAD",
+            "Confidence": 99.54
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.25
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.12
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.06
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.03
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.0
+          }
+        ],
+        [
+          {
+            "Type": "SAD",
+            "Confidence": 99.27
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.62
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.06
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.02
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.02
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.0
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "6658084c-468e-41de-a057-11cdc0cee62d",
+        "01035380-22d7-4643-aa0d-f566d5de0e36",
+        "0a4cdfe9-393f-4afb-892f-7495349690ce"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": true
+  },
+  {
+    "image": "id_0000_ref.jpg",
+    "media_id": "5f90528c-7b55-4839-bad5-2325589c6e97",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.695703,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 60.99
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 22.19
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 8.81
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 6.9
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.73
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.23
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.13
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.02
+          }
+        ],
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 85.61
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 5.18
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 2.23
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 2.18
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 1.88
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 1.82
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.79
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.3
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "58df86cf-019e-4596-86aa-ccf11ab54b71",
+        "e9389a69-efcc-471b-b7c4-78b7629ecaaa",
+        "0d8b0a50-08fa-4e56-8dcb-7bd13727a994"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0001_ref.jpg",
+    "media_id": "8a961c9a-bcbd-4fd2-b60e-5254fa4b8092",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.507669,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 61.27
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 21.65
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 10.11
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 3.88
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.94
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.93
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.62
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.61
+          }
+        ],
+        [
+          {
+            "Type": "ANGRY",
+            "Confidence": 41.4
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 31.96
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 11.65
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 7.63
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 4.08
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.22
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 1.12
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.93
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "e918bee7-b78d-4686-bdbb-46ece00209a7"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0002_ref.jpg",
+    "media_id": "534a6205-a002-4218-934d-827b431af023",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.605039,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 85.53
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 8.81
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 4.78
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.4
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.29
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.14
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.03
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.01
+          }
+        ],
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 100.0
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.0
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "a2318dd4-0ffb-4da7-9111-ed14120236bf",
+        "f836632a-de27-430f-8c00-b6fb10ab9150",
+        "40b593c5-ba01-4df4-a613-491d43557a1c",
+        "f74950a3-fd07-403b-bab9-c3e992cfb4b9",
+        "c1c27587-8e1e-4656-b0f9-4491b193e2d0",
+        "06e2dd9f-cbd0-4ea9-b7b2-a05c9c84baee"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0003_ref.jpg",
+    "media_id": "55d42556-ce10-4f49-a121-bb5e5fd16259",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.554488,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        9.01,
+        8.65
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 56.74
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 41.89
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 1.12
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.2
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.04
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.01
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.0
+          }
+        ],
+        [
+          {
+            "Type": "ANGRY",
+            "Confidence": 46.97
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 31.12
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 12.43
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 4.83
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 2.21
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 2.04
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.28
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.13
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "12283a47-2b90-4ebd-a01b-d37dc8f9bd16",
+        "e6cc9446-da2b-4e2d-941a-8aecd8636e24",
+        "b4fc11db-3527-40f3-b992-5524e1e92943",
+        "ba04327b-0643-49d5-a0dd-33fb284d7f75",
+        "f9692b9e-1408-4c50-9882-45f6802f17cd",
+        "8e448797-a241-4358-bea0-c8aaa79be774",
+        "1ef85836-222a-4d3d-adfe-39c1f6ead60a"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0004_ref.jpg",
+    "media_id": "3ec2b025-03c6-4ac4-bb45-613cda4f5561",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.516525,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 66.02
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 14.26
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 12.49
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 3.15
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 1.7
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 1.37
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.71
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.31
+          }
+        ],
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 42.88
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 26.03
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 14.39
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 6.17
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 5.67
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 2.9
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.39
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.58
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "8ffd7955-42e8-4f76-8640-10bef80e3a4a",
+        "12283a47-2b90-4ebd-a01b-d37dc8f9bd16",
+        "530b2b33-1827-466b-8aab-e35f487fdd97",
+        "05398e51-27bf-4065-b9d2-a2185f05e1fa",
+        "e6cc9446-da2b-4e2d-941a-8aecd8636e24",
+        "f9692b9e-1408-4c50-9882-45f6802f17cd",
+        "3b5889ad-e163-4100-9f9e-35668637ab40",
+        "0812a129-d37b-41f3-a11a-3a4013bd293a",
+        "8e448797-a241-4358-bea0-c8aaa79be774",
+        "1ef85836-222a-4d3d-adfe-39c1f6ead60a"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0005_ref.jpg",
+    "media_id": "c0092e0f-f6e6-44a0-9873-e696bcd6c0af",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.644516,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        12.63,
+        34.71
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 54.93
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 15.95
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 8.87
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 7.18
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 4.34
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 3.6
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 3.31
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 1.82
+          }
+        ],
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 83.74
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 12.87
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 2.67
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.38
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.16
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.14
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.05
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.01
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "8ffd7955-42e8-4f76-8640-10bef80e3a4a",
+        "12283a47-2b90-4ebd-a01b-d37dc8f9bd16",
+        "530b2b33-1827-466b-8aab-e35f487fdd97",
+        "05398e51-27bf-4065-b9d2-a2185f05e1fa",
+        "e6cc9446-da2b-4e2d-941a-8aecd8636e24",
+        "f9692b9e-1408-4c50-9882-45f6802f17cd",
+        "3b5889ad-e163-4100-9f9e-35668637ab40",
+        "0812a129-d37b-41f3-a11a-3a4013bd293a",
+        "8e448797-a241-4358-bea0-c8aaa79be774",
+        "1ef85836-222a-4d3d-adfe-39c1f6ead60a"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0006_ref.jpg",
+    "media_id": "b0d202b6-67c4-4bde-baaf-8f68ec642b51",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.43579,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 64.43
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 13.39
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 6.49
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 5.36
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 4.95
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 2.8
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 1.76
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.82
+          }
+        ],
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 35.18
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 31.51
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 17.83
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 6.68
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 2.92
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 2.44
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 2.17
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 1.28
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "8ffd7955-42e8-4f76-8640-10bef80e3a4a",
+        "530b2b33-1827-466b-8aab-e35f487fdd97",
+        "05398e51-27bf-4065-b9d2-a2185f05e1fa",
+        "e6cc9446-da2b-4e2d-941a-8aecd8636e24",
+        "0a425d95-1330-48b8-b007-55662b42d044",
+        "f9692b9e-1408-4c50-9882-45f6802f17cd",
+        "3b5889ad-e163-4100-9f9e-35668637ab40",
+        "0812a129-d37b-41f3-a11a-3a4013bd293a",
+        "8e448797-a241-4358-bea0-c8aaa79be774",
+        "1ef85836-222a-4d3d-adfe-39c1f6ead60a"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0007_ref.jpg",
+    "media_id": "e8af6b18-ff51-478d-ae21-65905eb4df92",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.735253,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        56.52,
+        66.38
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 98.72
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.78
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.36
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.09
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.01
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.01
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.01
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.01
+          }
+        ],
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 99.95
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.04
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.01
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.0
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "fd78a65a-c2cb-410f-a8bb-df5d2f3b4a45",
+        "a1639eb2-bebd-42a2-b268-38a18f5ea8fe"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0008_ref.jpg",
+    "media_id": "af4d403f-ef1a-4fff-a8d8-c4b41badaa87",
+    "status": "ai_rejected",
+    "processing_time_seconds": 2.161067,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 1,
+      "local_blur_scores": [
+        1.54
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 30.09
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 22.3
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 20.54
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 8.63
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 6.89
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 6.37
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 3.83
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 1.35
+          }
+        ]
+      ],
+      "rekognition_search_count": 1,
+      "matched_students": [
+        "f836632a-de27-430f-8c00-b6fb10ab9150",
+        "a2318dd4-0ffb-4da7-9111-ed14120236bf",
+        "06e2dd9f-cbd0-4ea9-b7b2-a05c9c84baee"
+      ]
+    },
+    "faces_detected": 1,
+    "is_blurred": true,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0009_ref.jpg",
+    "media_id": "d368ea8b-b273-4c57-aaa6-00b8ae72e4ad",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.662008,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 66.32
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 15.54
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 6.16
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 4.9
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 2.02
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 1.9
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 1.66
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 1.51
+          }
+        ],
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 80.53
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 14.14
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 1.71
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 1.36
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 1.04
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.95
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.18
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.09
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "8ffd7955-42e8-4f76-8640-10bef80e3a4a",
+        "530b2b33-1827-466b-8aab-e35f487fdd97",
+        "05398e51-27bf-4065-b9d2-a2185f05e1fa",
+        "e6cc9446-da2b-4e2d-941a-8aecd8636e24",
+        "0a425d95-1330-48b8-b007-55662b42d044",
+        "f9692b9e-1408-4c50-9882-45f6802f17cd",
+        "3b5889ad-e163-4100-9f9e-35668637ab40",
+        "0812a129-d37b-41f3-a11a-3a4013bd293a",
+        "8e448797-a241-4358-bea0-c8aaa79be774",
+        "1ef85836-222a-4d3d-adfe-39c1f6ead60a"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0010_ref.jpg",
+    "media_id": "24c30297-1642-4bbb-9690-203e60a9a019",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.404183,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 99.96
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.03
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.0
+          }
+        ],
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 88.43
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 11.31
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.17
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.04
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.03
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.01
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.0
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "5b72b9d0-2ea7-4132-9123-4e2f9da73c5d",
+        "b87ec3f9-9987-466d-8768-4c29cf0f9630"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0011_ref.jpg",
+    "media_id": "97044574-22bc-4709-9cae-b4b674765bf2",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.518439,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "ANGRY",
+            "Confidence": 81.07
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 9.31
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 4.06
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 2.18
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 1.34
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.89
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.88
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.28
+          }
+        ],
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 33.75
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 28.5
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 13.85
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 7.81
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 7.56
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 6.69
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.93
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.92
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "2f1643ff-1aa2-49ad-9b72-d0f8b8bf5cee",
+        "69f11425-53d8-47f9-8064-d0010ded0d64",
+        "b97589d0-9be0-44e0-bd22-d5275cac9d78",
+        "48989c69-2784-4029-b8de-1536b9ea9bb2",
+        "f7539149-8875-444f-bc40-1608e0fc4afb",
+        "010f32f6-bab0-4254-8411-527cafa258f6",
+        "d4285c30-1ee7-4299-abe1-be39d3cb657b"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0012_ref.jpg",
+    "media_id": "4e15c8d4-1844-4751-8790-16c103cb4265",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.896894,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        3.23,
+        46.2
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 41.21
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 21.94
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 17.18
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 10.77
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 4.44
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 2.05
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 1.33
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 1.08
+          }
+        ],
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 32.86
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 30.67
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 22.02
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 7.55
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 5.5
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.78
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.39
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.23
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "2f1643ff-1aa2-49ad-9b72-d0f8b8bf5cee",
+        "f7539149-8875-444f-bc40-1608e0fc4afb",
+        "be232a25-64f3-47a4-8db3-dda2a27682e4"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0013_ref.jpg",
+    "media_id": "a0645929-8268-4e4b-a03d-09b5035b2a4c",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.320255,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 67.44
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 11.79
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 11.22
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 3.73
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 2.24
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.57
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 1.31
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.69
+          }
+        ],
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 38.88
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 36.96
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 12.39
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 7.53
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.65
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 1.55
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.7
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.34
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "3f53dae4-6a3d-4da6-8ec0-a50922276a1f",
+        "6654f082-b2cf-4aa9-8e40-c8f5cc081a75",
+        "2f05e123-d6be-45fc-b74f-5a6cabcca88c"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0014_ref.jpg",
+    "media_id": "2e6d15dd-eb57-4abf-943f-9fedb811aa98",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.37678,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "SAD",
+            "Confidence": 31.78
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 29.89
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 18.34
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 9.55
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 5.65
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 3.57
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.87
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.36
+          }
+        ],
+        [
+          {
+            "Type": "FEAR",
+            "Confidence": 43.91
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 15.68
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 14.98
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 12.49
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 4.8
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 4.43
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 2.33
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 1.38
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "8cd7ac4c-f546-486d-a667-6c2d0e260d10",
+        "a7e3d5ce-c9b8-44d6-9805-d3b2c3e5a723",
+        "02767e64-4aa7-4c26-8609-42c500bfbcd1",
+        "18452f9e-fe19-41cd-9c17-580e35555eb3",
+        "9900b61a-08a2-47ae-9503-93f3be3d68ad",
+        "384c9547-95d2-4d81-bc97-83d2518587ca",
+        "a057e9ae-a0b1-46e4-aa5c-51c5bfcca99e",
+        "f72839ba-84e5-4120-abd8-e9dc6d03abcf",
+        "9d33bc43-b3e4-4126-a961-4d6513d562b6",
+        "80c09f40-48da-45b4-b6a6-f5e03d7a168f"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0015_ref.jpg",
+    "media_id": "61aceca1-29df-4738-aace-c96397bfe879",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.999211,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        12.08,
+        25.11
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "ANGRY",
+            "Confidence": 44.51
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 15.9
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 14.15
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 13.99
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 4.81
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 2.96
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 2.81
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.86
+          }
+        ],
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 87.18
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 7.7
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 2.42
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 2.19
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.26
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.14
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.1
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.02
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "bac60355-c29c-4a9d-bafb-58a29189dcc5",
+        "69f11425-53d8-47f9-8064-d0010ded0d64",
+        "1a965d6e-d94f-47bf-9e8c-7c21a1d59868",
+        "b97589d0-9be0-44e0-bd22-d5275cac9d78",
+        "48989c69-2784-4029-b8de-1536b9ea9bb2",
+        "bd466a13-dccf-4a1b-a808-e255e234a749",
+        "010f32f6-bab0-4254-8411-527cafa258f6",
+        "d4285c30-1ee7-4299-abe1-be39d3cb657b"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0016_ref.jpg",
+    "media_id": "73b2e2b4-92d2-4b5e-9ac7-357930b74bd6",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.606316,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        4.72,
+        4.57
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 36.43
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 19.09
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 16.99
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 9.24
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 8.31
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 5.66
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 3.89
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.4
+          }
+        ],
+        [
+          {
+            "Type": "ANGRY",
+            "Confidence": 55.76
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 25.29
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 9.22
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 8.41
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.65
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.37
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.24
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.06
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "073cb6ac-7170-4b94-a912-a588aff64bbb",
+        "de4872f6-e019-491f-8833-ff428ea3a533",
+        "c6c4a3c0-ee55-432c-bc36-b30aeb2f89cf",
+        "17160297-2c77-4d70-95cc-1dd6f753b1ca",
+        "17e78582-e8b3-4e29-bd18-5bcd05e2ffab",
+        "047b868d-b73e-45ba-bb4a-d93e3898b489"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0017_ref.jpg",
+    "media_id": "0eab9753-c069-4abc-a245-2108313c451e",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.235102,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "ANGRY",
+            "Confidence": 47.98
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 27.36
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 8.52
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 5.83
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 4.69
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 3.1
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 2.27
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.25
+          }
+        ],
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 45.95
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 31.96
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 14.26
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 3.35
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 2.44
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.09
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.6
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.35
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "50f7feb0-66dd-4d20-b8d0-b8cdb22e0e1f",
+        "d6a4541c-15d7-4024-9a2c-b0005d37484f",
+        "4900dcb1-b7c6-4da8-aa3b-721226fac8b2",
+        "5c6b57f5-43f6-42d0-9319-c120636c0133"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0018_ref.jpg",
+    "media_id": "d8800a49-3e0d-4305-9d2e-2b640622e650",
+    "status": "ai_approved",
+    "processing_time_seconds": 2.429447,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 47.41
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 27.79
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 14.37
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 5.55
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 2.95
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 1.15
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.45
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.33
+          }
+        ],
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 99.9
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.09
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.02
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.0
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "8cd7ac4c-f546-486d-a667-6c2d0e260d10",
+        "a7e3d5ce-c9b8-44d6-9805-d3b2c3e5a723",
+        "18452f9e-fe19-41cd-9c17-580e35555eb3",
+        "02767e64-4aa7-4c26-8609-42c500bfbcd1",
+        "384c9547-95d2-4d81-bc97-83d2518587ca",
+        "a057e9ae-a0b1-46e4-aa5c-51c5bfcca99e",
+        "f72839ba-84e5-4120-abd8-e9dc6d03abcf",
+        "9d33bc43-b3e4-4126-a961-4d6513d562b6",
+        "80c09f40-48da-45b4-b6a6-f5e03d7a168f",
+        "b8142f26-e094-44f3-83f5-676c2612482e"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0019_ref.jpg",
+    "media_id": "3bef8b5e-91e5-4622-a2b8-14565fbe3455",
+    "status": "ai_rejected",
+    "processing_time_seconds": 2.413978,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        2.97,
+        6.41
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 90.02
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 5.19
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 3.09
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.71
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.66
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.15
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.12
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.07
+          }
+        ],
+        [
+          {
+            "Type": "ANGRY",
+            "Confidence": 48.57
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 26.69
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 13.42
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 3.25
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 2.98
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 2.22
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 2.2
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.66
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "eafb0171-f390-437e-a528-12bc1d127c35",
+        "89eb2873-e906-458d-8b5b-b2ec14068706",
+        "9d390560-bccb-42e5-a4f6-077801049b78"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": true,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0020_ref.jpg",
+    "media_id": "a0893186-6f05-4646-8ca2-f584a91c5698",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.660815,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        68.9,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 54.89
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 20.08
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 17.15
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 5.42
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.11
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.89
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.27
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.19
+          }
+        ],
+        [
+          {
+            "Type": "SURPRISED",
+            "Confidence": 25.09
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 23.45
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 18.67
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 13.93
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 13.84
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 2.43
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 1.56
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 1.04
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "4440e573-43ee-45e5-bb4f-d475564dc243",
+        "69f11425-53d8-47f9-8064-d0010ded0d64",
+        "b97589d0-9be0-44e0-bd22-d5275cac9d78",
+        "48989c69-2784-4029-b8de-1536b9ea9bb2",
+        "010f32f6-bab0-4254-8411-527cafa258f6",
+        "d4285c30-1ee7-4299-abe1-be39d3cb657b"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0021_ref.jpg",
+    "media_id": "4b495b12-f0a2-4438-9d52-de6585b2ea63",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.430664,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        65.33,
+        54.18
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "ANGRY",
+            "Confidence": 51.23
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 21.09
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 12.82
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 4.93
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 3.96
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 3.76
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.38
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.83
+          }
+        ],
+        [
+          {
+            "Type": "ANGRY",
+            "Confidence": 63.98
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 23.44
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 6.54
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 4.33
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.87
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.61
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.12
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.12
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "073cb6ac-7170-4b94-a912-a588aff64bbb",
+        "de4872f6-e019-491f-8833-ff428ea3a533",
+        "c6c4a3c0-ee55-432c-bc36-b30aeb2f89cf",
+        "17160297-2c77-4d70-95cc-1dd6f753b1ca",
+        "17e78582-e8b3-4e29-bd18-5bcd05e2ffab",
+        "047b868d-b73e-45ba-bb4a-d93e3898b489"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0022_ref.jpg",
+    "media_id": "d341e2e3-6306-4bf3-b942-2c119be61022",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.896459,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        33.51,
+        31.96
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "ANGRY",
+            "Confidence": 54.52
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 23.76
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 10.22
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 9.06
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 1.04
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.88
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.34
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.19
+          }
+        ],
+        [
+          {
+            "Type": "ANGRY",
+            "Confidence": 45.61
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 20.8
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 18.2
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 5.32
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 4.52
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 2.66
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.94
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.94
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "073cb6ac-7170-4b94-a912-a588aff64bbb",
+        "c6c4a3c0-ee55-432c-bc36-b30aeb2f89cf",
+        "de4872f6-e019-491f-8833-ff428ea3a533",
+        "17160297-2c77-4d70-95cc-1dd6f753b1ca",
+        "17e78582-e8b3-4e29-bd18-5bcd05e2ffab",
+        "047b868d-b73e-45ba-bb4a-d93e3898b489"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0023_ref.jpg",
+    "media_id": "535c6bbc-7e84-4622-b722-bdfe8b1efcd4",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.528769,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 57.37
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 35.85
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 4.35
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 1.69
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.25
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.24
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.23
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.02
+          }
+        ],
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 52.88
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 42.17
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 2.73
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 1.92
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.12
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.09
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.07
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.01
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "02767e64-4aa7-4c26-8609-42c500bfbcd1",
+        "18452f9e-fe19-41cd-9c17-580e35555eb3",
+        "9900b61a-08a2-47ae-9503-93f3be3d68ad",
+        "a057e9ae-a0b1-46e4-aa5c-51c5bfcca99e",
+        "b4fc11db-3527-40f3-b992-5524e1e92943",
+        "ba04327b-0643-49d5-a0dd-33fb284d7f75",
+        "f72839ba-84e5-4120-abd8-e9dc6d03abcf"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0024_ref.jpg",
+    "media_id": "02bc7361-58a7-44c1-a8b9-cb2d596313f4",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.424821,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "CONFUSED",
+            "Confidence": 38.75
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 34.29
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 20.92
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 3.93
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 1.39
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.48
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.23
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.01
+          }
+        ],
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 99.75
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.13
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.1
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.01
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.0
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "a2318dd4-0ffb-4da7-9111-ed14120236bf",
+        "f836632a-de27-430f-8c00-b6fb10ab9150",
+        "40b593c5-ba01-4df4-a613-491d43557a1c",
+        "f74950a3-fd07-403b-bab9-c3e992cfb4b9",
+        "c1c27587-8e1e-4656-b0f9-4491b193e2d0",
+        "06e2dd9f-cbd0-4ea9-b7b2-a05c9c84baee"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0025_ref.jpg",
+    "media_id": "e3dda2ee-1966-4aa9-a4f7-840b4c1083bd",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.619389,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        66.52,
+        7.83
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 93.31
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 6.14
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.42
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.09
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.03
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.01
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.01
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.0
+          }
+        ],
+        [
+          {
+            "Type": "SAD",
+            "Confidence": 57.44
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 14.16
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 11.13
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 5.02
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 4.18
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 4.01
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 3.11
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.95
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "eafb0171-f390-437e-a528-12bc1d127c35",
+        "9d390560-bccb-42e5-a4f6-077801049b78",
+        "ec050f97-f7f5-4670-9ddf-e16c09f01c3e"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0026_ref.jpg",
+    "media_id": "6ea5dd2f-ca92-4b6c-9909-27ab00386f0c",
+    "status": "ai_approved",
+    "processing_time_seconds": 2.153493,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 35.01
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 19.51
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 17.88
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 10.8
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 7.92
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 6.9
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 1.21
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.77
+          }
+        ],
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 73.07
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 20.88
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 2.29
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 1.67
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.02
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.83
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.14
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.1
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "8ffd7955-42e8-4f76-8640-10bef80e3a4a",
+        "530b2b33-1827-466b-8aab-e35f487fdd97",
+        "05398e51-27bf-4065-b9d2-a2185f05e1fa",
+        "e6cc9446-da2b-4e2d-941a-8aecd8636e24",
+        "0a425d95-1330-48b8-b007-55662b42d044",
+        "f9692b9e-1408-4c50-9882-45f6802f17cd",
+        "3b5889ad-e163-4100-9f9e-35668637ab40",
+        "0812a129-d37b-41f3-a11a-3a4013bd293a",
+        "8e448797-a241-4358-bea0-c8aaa79be774",
+        "1ef85836-222a-4d3d-adfe-39c1f6ead60a"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0027_ref.jpg",
+    "media_id": "d0e0aa7d-59c8-4e8b-b6ad-b4bcf16a38cc",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.660239,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        31.9,
+        10.72
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "ANGRY",
+            "Confidence": 35.94
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 29.6
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 18.19
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 5.11
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 4.17
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 3.08
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 2.31
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.58
+          }
+        ],
+        [
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 33.02
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 27.27
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 21.77
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 5.82
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 5.42
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 2.88
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 2.79
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 1.04
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "24ea3f2b-1031-4ad1-a18c-fffd3427775a",
+        "6ff57edb-93f4-40ed-9cd5-b5dbe2b17cb9"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0028_ref.jpg",
+    "media_id": "6fc4f7e1-a940-4bb3-ace4-384fdf1deb29",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.734448,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 82.61
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 12.75
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 1.37
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 1.15
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.93
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.5
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.43
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.27
+          }
+        ],
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 77.96
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 9.34
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 9.26
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 2.2
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.74
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.38
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.08
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.04
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "a35d4451-6ba8-4799-969f-20509f4a74ad",
+        "f1b8a7c2-2282-4b01-896d-6647cceae19e"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0029_ref.jpg",
+    "media_id": "b42bbcc9-e285-4864-9ce5-da4b78436918",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.601082,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 42.44
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 29.94
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 11.95
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 7.11
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 3.84
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 2.06
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 1.57
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.09
+          }
+        ],
+        [
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 32.32
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 27.12
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 24.55
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 4.64
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 4.32
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 3.62
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 2.07
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.37
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "7557fce2-6e4d-4fd5-bd2a-1a75eb8fcfce",
+        "e01e80ab-cb7a-4b1d-9a82-3c007c907e78"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0030_ref.jpg",
+    "media_id": "c32c49be-5ad9-473f-a2a6-a62718386175",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.481612,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 1,
+      "local_blur_scores": [
+        6.31
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 99.99
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.0
+          }
+        ]
+      ],
+      "rekognition_search_count": 1,
+      "matched_students": [
+        "6809db3d-fc60-4f33-8534-1b3b222ae32d"
+      ]
+    },
+    "faces_detected": 1,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0031_ref.jpg",
+    "media_id": "1918435e-f24d-4e4e-a0d6-d07b356f7c72",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.749611,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 99.73
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.23
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.02
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.01
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.01
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.0
+          }
+        ],
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 99.93
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.06
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.0
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "8cd7ac4c-f546-486d-a667-6c2d0e260d10",
+        "a7e3d5ce-c9b8-44d6-9805-d3b2c3e5a723",
+        "384c9547-95d2-4d81-bc97-83d2518587ca",
+        "18452f9e-fe19-41cd-9c17-580e35555eb3",
+        "9900b61a-08a2-47ae-9503-93f3be3d68ad",
+        "02767e64-4aa7-4c26-8609-42c500bfbcd1",
+        "a057e9ae-a0b1-46e4-aa5c-51c5bfcca99e",
+        "9d33bc43-b3e4-4126-a961-4d6513d562b6",
+        "f72839ba-84e5-4120-abd8-e9dc6d03abcf",
+        "80c09f40-48da-45b4-b6a6-f5e03d7a168f"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0032_ref.jpg",
+    "media_id": "1b1fb2e3-ce55-475b-b26f-a233f6247f8f",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.736398,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 99.95
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.03
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.01
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.0
+          }
+        ],
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 86.66
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 6.3
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 3.33
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 2.14
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.99
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.57
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.01
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.0
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "bac60355-c29c-4a9d-bafb-58a29189dcc5",
+        "69f11425-53d8-47f9-8064-d0010ded0d64",
+        "1a965d6e-d94f-47bf-9e8c-7c21a1d59868",
+        "b97589d0-9be0-44e0-bd22-d5275cac9d78",
+        "48989c69-2784-4029-b8de-1536b9ea9bb2",
+        "bd466a13-dccf-4a1b-a808-e255e234a749",
+        "010f32f6-bab0-4254-8411-527cafa258f6",
+        "d4285c30-1ee7-4299-abe1-be39d3cb657b"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0033_ref.jpg",
+    "media_id": "4a314368-8b43-471d-af2d-b3aa5b0b92ba",
+    "status": "ai_approved",
+    "processing_time_seconds": 2.407499,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        24.39,
+        15.04
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "ANGRY",
+            "Confidence": 31.37
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 25.97
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 19.39
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 8.34
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 6.85
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 4.6
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 2.34
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 1.13
+          }
+        ],
+        [
+          {
+            "Type": "ANGRY",
+            "Confidence": 73.48
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 14.42
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 4.76
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 2.94
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 2.07
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 1.37
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.48
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.48
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "1be9e2fd-3183-43b0-a43a-957eb909ba84",
+        "e9389a69-efcc-471b-b7c4-78b7629ecaaa",
+        "0d8b0a50-08fa-4e56-8dcb-7bd13727a994"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0034_ref.jpg",
+    "media_id": "fbb9134c-ac9b-43e5-be75-d8240dc5f608",
+    "status": "ai_approved",
+    "processing_time_seconds": 2.86009,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 3,
+      "local_blur_scores": [
+        100.0,
+        100.0,
+        15.04
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "ANGRY",
+            "Confidence": 36.64
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 27.91
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 15.22
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 8.91
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 5.58
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 3.13
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 2.26
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.36
+          }
+        ],
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 88.47
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 8.65
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 1.85
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.42
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.39
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.2
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.02
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.01
+          }
+        ],
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 32.53
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 14.97
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 13.15
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 11.38
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 10.2
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 7.99
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 7.36
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 2.41
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "8cd7ac4c-f546-486d-a667-6c2d0e260d10",
+        "a7e3d5ce-c9b8-44d6-9805-d3b2c3e5a723",
+        "02767e64-4aa7-4c26-8609-42c500bfbcd1",
+        "18452f9e-fe19-41cd-9c17-580e35555eb3",
+        "9900b61a-08a2-47ae-9503-93f3be3d68ad",
+        "384c9547-95d2-4d81-bc97-83d2518587ca",
+        "a057e9ae-a0b1-46e4-aa5c-51c5bfcca99e",
+        "f72839ba-84e5-4120-abd8-e9dc6d03abcf",
+        "9d33bc43-b3e4-4126-a961-4d6513d562b6",
+        "80c09f40-48da-45b4-b6a6-f5e03d7a168f"
+      ]
+    },
+    "faces_detected": 3,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0035_ref.jpg",
+    "media_id": "f0d8e727-8850-4c6a-b443-86d74123400a",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.944096,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        4.0,
+        6.03
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 43.33
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 26.13
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 12.23
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 7.26
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 4.58
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 3.51
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 1.56
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 1.4
+          }
+        ],
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 30.08
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 28.19
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 13.85
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 7.9
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 6.86
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 5.47
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 4.53
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 3.12
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "50f7feb0-66dd-4d20-b8d0-b8cdb22e0e1f",
+        "d6a4541c-15d7-4024-9a2c-b0005d37484f",
+        "4900dcb1-b7c6-4da8-aa3b-721226fac8b2",
+        "5c6b57f5-43f6-42d0-9319-c120636c0133"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0036_ref.jpg",
+    "media_id": "a8888c57-fff4-4440-84ef-c3210032f2b8",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.653804,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 99.24
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.56
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.09
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.06
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.03
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.01
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.0
+          }
+        ],
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 91.43
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 6.53
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.66
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.56
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.26
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.24
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.2
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.12
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "6654f082-b2cf-4aa9-8e40-c8f5cc081a75",
+        "2f05e123-d6be-45fc-b74f-5a6cabcca88c",
+        "c1f38958-1f04-40c1-aa24-f54bb08027da"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0037_ref.jpg",
+    "media_id": "6cb3da77-f551-4fbc-89ac-373b89b082c7",
+    "status": "ai_approved",
+    "processing_time_seconds": 2.307572,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        15.91,
+        12.77
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "FEAR",
+            "Confidence": 59.35
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 14.64
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 13.75
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 5.41
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 5.36
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.62
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.62
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.25
+          }
+        ],
+        [
+          {
+            "Type": "FEAR",
+            "Confidence": 58.43
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 39.88
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.61
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.45
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.27
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.19
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.09
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.08
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "c058512d-ef39-4658-b879-da8cee869e34",
+        "61696dc0-127d-41c4-ad55-a523836164d8"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0038_ref.jpg",
+    "media_id": "ee60c712-28fb-4978-b44b-da66c0b3516a",
+    "status": "ai_approved",
+    "processing_time_seconds": 2.100061,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 100.0
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.0
+          }
+        ],
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 89.34
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 4.73
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 2.15
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 1.82
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.16
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.55
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.21
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.04
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "bac60355-c29c-4a9d-bafb-58a29189dcc5",
+        "69f11425-53d8-47f9-8064-d0010ded0d64",
+        "1a965d6e-d94f-47bf-9e8c-7c21a1d59868",
+        "b97589d0-9be0-44e0-bd22-d5275cac9d78",
+        "48989c69-2784-4029-b8de-1536b9ea9bb2",
+        "bd466a13-dccf-4a1b-a808-e255e234a749",
+        "010f32f6-bab0-4254-8411-527cafa258f6",
+        "d4285c30-1ee7-4299-abe1-be39d3cb657b"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0039_ref.jpg",
+    "media_id": "1d18b056-0ddd-438b-b0df-597c9e6e76e1",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.82241,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "SAD",
+            "Confidence": 30.4
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 28.44
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 23.59
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 7.3
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 4.86
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 2.04
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 1.85
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.52
+          }
+        ],
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 38.46
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 36.68
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 9.27
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 8.67
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 3.23
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 2.22
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 1.1
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.35
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "8cd7ac4c-f546-486d-a667-6c2d0e260d10",
+        "a7e3d5ce-c9b8-44d6-9805-d3b2c3e5a723",
+        "02767e64-4aa7-4c26-8609-42c500bfbcd1",
+        "18452f9e-fe19-41cd-9c17-580e35555eb3",
+        "9900b61a-08a2-47ae-9503-93f3be3d68ad",
+        "384c9547-95d2-4d81-bc97-83d2518587ca",
+        "a057e9ae-a0b1-46e4-aa5c-51c5bfcca99e",
+        "f72839ba-84e5-4120-abd8-e9dc6d03abcf",
+        "9d33bc43-b3e4-4126-a961-4d6513d562b6",
+        "80c09f40-48da-45b4-b6a6-f5e03d7a168f"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0040_ref.jpg",
+    "media_id": "68e1d0ef-f8f7-4f02-9015-a49b82cef0e1",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.801833,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "ANGRY",
+            "Confidence": 66.02
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 11.98
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 9.12
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 8.19
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 2.51
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 1.0
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.73
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.45
+          }
+        ],
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 99.93
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.05
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.01
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.01
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.0
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.0
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "f309f73c-e1ed-472e-831a-a755b6249499",
+        "cb20c9ce-7c49-41dd-913d-e0ec1500a1cf"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0041_ref.jpg",
+    "media_id": "2d4bfb57-d822-4389-9ab0-ec61f3128ff9",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.564484,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        1.91,
+        2.19
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 51.08
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 27.34
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 12.18
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 2.61
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 2.4
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 1.87
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 1.58
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.95
+          }
+        ],
+        [
+          {
+            "Type": "FEAR",
+            "Confidence": 24.09
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 22.07
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 20.6
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 8.95
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 8.52
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 7.46
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 6.32
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 2.0
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "b7c3ed08-4dce-4ca9-8465-49ef65a44248",
+        "7e58b6e7-14b3-4161-aa2a-c019538db1da",
+        "029237e6-5f95-45d8-b2ec-598f43aa85e8",
+        "7bc45bea-48c8-457f-a92d-cb96b1adf1b6",
+        "a4968d7d-7a2c-4e71-ad0e-8812e4113886"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": true,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0042_ref.jpg",
+    "media_id": "301236df-7f2d-4fbc-829c-fdcf024c0d0f",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.607937,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        3.45,
+        45.22
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 47.37
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 29.13
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 8.16
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 7.96
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 4.86
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 1.53
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.69
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.3
+          }
+        ],
+        [
+          {
+            "Type": "ANGRY",
+            "Confidence": 35.17
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 26.29
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 12.01
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 10.32
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 7.89
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 4.28
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 2.95
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.08
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "029237e6-5f95-45d8-b2ec-598f43aa85e8",
+        "482196b2-b63a-412e-8910-4b8e3d6a493e",
+        "a4968d7d-7a2c-4e71-ad0e-8812e4113886",
+        "7e58b6e7-14b3-4161-aa2a-c019538db1da"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0043_ref.jpg",
+    "media_id": "41d153a6-e347-4e76-9878-11a8811b8d2e",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.732465,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        1.41,
+        1.75
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 45.78
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 35.86
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 10.76
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.92
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 1.89
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 1.58
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 1.45
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.75
+          }
+        ],
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 22.19
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 21.11
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 20.15
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 9.59
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 9.14
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 8.4
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 7.98
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 1.44
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "b7c3ed08-4dce-4ca9-8465-49ef65a44248",
+        "7e58b6e7-14b3-4161-aa2a-c019538db1da",
+        "029237e6-5f95-45d8-b2ec-598f43aa85e8",
+        "7bc45bea-48c8-457f-a92d-cb96b1adf1b6",
+        "a4968d7d-7a2c-4e71-ad0e-8812e4113886"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": true,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0044_ref.jpg",
+    "media_id": "c41239c4-3cc1-4f4b-9ea0-a778fce1d634",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.787996,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        11.28,
+        1.67
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 94.93
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 3.46
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.94
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.47
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.09
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.09
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.02
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.01
+          }
+        ],
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 69.46
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 14.96
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 7.03
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 3.75
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 3.12
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 1.16
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.34
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.18
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "ab07c4d9-dfe4-48b5-86ea-03b15418138d",
+        "0a4cdfe9-393f-4afb-892f-7495349690ce",
+        "01035380-22d7-4643-aa0d-f566d5de0e36",
+        "6fbd1d8b-95dd-431b-adbc-78e15e392e7a",
+        "6658084c-468e-41de-a057-11cdc0cee62d"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": true,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0045_ref.jpg",
+    "media_id": "6d39812f-b450-4692-8005-9de147f38837",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.872101,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        46.73,
+        64.3
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "CALM",
+            "Confidence": 33.95
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 32.13
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 9.22
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 7.25
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 6.44
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 5.07
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 4.94
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 1.0
+          }
+        ],
+        [
+          {
+            "Type": "SAD",
+            "Confidence": 73.19
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 15.06
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 4.67
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 4.3
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 1.84
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.47
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.27
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.2
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "ab07c4d9-dfe4-48b5-86ea-03b15418138d",
+        "0a4cdfe9-393f-4afb-892f-7495349690ce",
+        "d2679334-ae3e-4d7f-9c70-5f859c02675c",
+        "01035380-22d7-4643-aa0d-f566d5de0e36",
+        "6658084c-468e-41de-a057-11cdc0cee62d"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0046_ref.jpg",
+    "media_id": "d832b707-b75e-485b-b2a8-9a819d762b4e",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.72008,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        66.55,
+        35.75
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 28.43
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 24.91
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 19.08
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 13.78
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 5.11
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 3.62
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 2.71
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 2.37
+          }
+        ],
+        [
+          {
+            "Type": "ANGRY",
+            "Confidence": 29.69
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 18.21
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 17.24
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 11.86
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 11.68
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 5.78
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 3.1
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 2.43
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "ab07c4d9-dfe4-48b5-86ea-03b15418138d",
+        "0a4cdfe9-393f-4afb-892f-7495349690ce",
+        "43413b75-33b5-486e-b314-53a24b4551ac",
+        "01035380-22d7-4643-aa0d-f566d5de0e36",
+        "a117aba1-ba09-431e-bff5-66596dac983a",
+        "6658084c-468e-41de-a057-11cdc0cee62d"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0047_ref.jpg",
+    "media_id": "cfb9da8a-612f-465a-9d53-fc12b5a36fcb",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.597096,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        35.38,
+        71.68
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "ANGRY",
+            "Confidence": 29.16
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 16.7
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 16.61
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 12.52
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 11.88
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 7.43
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 3.35
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 2.34
+          }
+        ],
+        [
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 26.29
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 24.9
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 17.63
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 14.75
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 5.85
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 4.45
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 3.45
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 2.68
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "ab07c4d9-dfe4-48b5-86ea-03b15418138d",
+        "0a4cdfe9-393f-4afb-892f-7495349690ce",
+        "43413b75-33b5-486e-b314-53a24b4551ac",
+        "01035380-22d7-4643-aa0d-f566d5de0e36",
+        "a117aba1-ba09-431e-bff5-66596dac983a",
+        "6658084c-468e-41de-a057-11cdc0cee62d"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0048_ref.jpg",
+    "media_id": "265bc069-464f-47e3-bd6b-b12f998be1de",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.765687,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "ANGRY",
+            "Confidence": 71.11
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 8.14
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 7.07
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 6.66
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 4.55
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.91
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.87
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.69
+          }
+        ],
+        [
+          {
+            "Type": "ANGRY",
+            "Confidence": 57.4
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 20.25
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 10.98
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 5.92
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 2.18
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 2.17
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.9
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.2
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "669ed69b-df13-41aa-bb8c-e2d9bd2c7549",
+        "5fc1579c-56b3-4ee9-b84f-07883573d2cb",
+        "7ef3c1e9-0caa-419c-8833-3a5d860b1c88",
+        "9aeaf917-6ea0-4945-9cb9-d40f3280ed9b"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0049_ref.jpg",
+    "media_id": "a2f37868-d07c-4b63-8aa5-270a4439dbb3",
+    "status": "ai_approved",
+    "processing_time_seconds": 1.44167,
+    "success": true,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "local_face_count": 2,
+      "local_blur_scores": [
+        100.0,
+        100.0
+      ],
+      "local_emotions": [
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 99.39
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.44
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.09
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.03
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.02
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.01
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.01
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.0
+          }
+        ],
+        [
+          {
+            "Type": "HAPPY",
+            "Confidence": 73.14
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 17.36
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 5.52
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 1.35
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 1.21
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.78
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.33
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.32
+          }
+        ]
+      ],
+      "rekognition_search_count": 2,
+      "matched_students": [
+        "669ed69b-df13-41aa-bb8c-e2d9bd2c7549",
+        "5fc1579c-56b3-4ee9-b84f-07883573d2cb",
+        "7ef3c1e9-0caa-419c-8833-3a5d860b1c88",
+        "9aeaf917-6ea0-4945-9cb9-d40f3280ed9b"
+      ]
+    },
+    "faces_detected": 2,
+    "is_blurred": false,
+    "crying_detected": false
+  }
+]

@@ -38,7 +38,15 @@ class Settings(BaseSettings):
     AWS_ACCESS_KEY_ID: Optional[str] = Field(None, env="AWS_ACCESS_KEY_ID")
     AWS_SECRET_ACCESS_KEY: Optional[str] = Field(None, env="AWS_SECRET_ACCESS_KEY")
     AWS_REGION: str = Field("ap-south-1", env="AWS_REGION")
+    AWS_S3_BUCKET: Optional[str] = Field(None, env="AWS_S3_BUCKET")
     S3_BUCKET_NAME: Optional[str] = Field(None, env="S3_BUCKET_NAME")
+
+    @validator("S3_BUCKET_NAME", pre=True, always=True)
+    def set_s3_bucket(cls, v, values):
+        """Fallback to AWS_S3_BUCKET if S3_BUCKET_NAME is not set."""
+        if v:
+            return v
+        return values.get("AWS_S3_BUCKET")
     AWS_REKOGNITION_COLLECTION_ID: Optional[str] = Field(None, env="AWS_REKOGNITION_COLLECTION_ID")
     
     # AI Processing Mode
@@ -68,6 +76,7 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         case_sensitive = True
+        extra = "ignore"
 
 
 # Global settings instance

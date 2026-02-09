@@ -76,7 +76,7 @@ class AIService:
         5. Update status.
         """
         import io
-        from PIL import Image
+        from PIL import Image, ImageOps
 
         media = await self.media_service.get_media_by_id(media_id)
         if not media:
@@ -115,6 +115,11 @@ class AIService:
             image_obj = s3_client.get_object(Bucket=self.bucket_name, Key=s3_key)
             image_bytes = image_obj['Body'].read()
             original_image = Image.open(io.BytesIO(image_bytes))
+            
+            # P0 FIX: Handle EXIF orientation
+            # Rekognition auto-rotates, so we must too otherwise cropping coordinates are wrong
+            original_image = ImageOps.exif_transpose(original_image)
+            
             img_width, img_height = original_image.size
 
             # ============================================================
@@ -186,7 +191,7 @@ class AIService:
                         search_response = self.rekognition.search_faces_by_image(
                             CollectionId=self.collection_id,
                             Image={'Bytes': crop_bytes},
-                            FaceMatchThreshold=90.0,
+                            FaceMatchThreshold=70.0, # Lowered from 90.0 for better recall
                             MaxFaces=1  # We only expect 1 face in this crop
                         )
                         search_responses.append(search_response)
@@ -299,13 +304,17 @@ def get_ai_service(session: AsyncSession):
     """
     mode = settings.AI_PROCESSING_MODE
     
+    print(f"DEBUG: get_ai_service called. Mode={mode}") # FORCE PRINT
+    
     if mode == "HYBRID_LOCAL":
         logger.info("Using HYBRID_LOCAL AI processing mode")
+        print("DEBUG: Initializing HybridAIService...")
         from app.services.hybrid_ai_service import HybridAIService
         return HybridAIService(session)
     else:
         # Default: FULL_REKOGNITION
         logger.debug("Using FULL_REKOGNITION AI processing mode")
+        print("DEBUG: Initializing Default AIService (Full Rekognition)...")
         return AIService(session)
 
 
@@ -316,11 +325,34 @@ async def run_media_processing_background(media_id: UUID):
     Uses the factory pattern to select the appropriate AI service
     based on the AI_PROCESSING_MODE environment variable.
     """
+    print(f"DEBUG: run_media_processing_background started for {media_id}") # FORCE PRINT
     from app.core.database import AsyncSessionLocal
     
     async with AsyncSessionLocal() as session:
-        service = get_ai_service(session)
-        await service.process_media(media_id)
+        try:
+            service = get_ai_service(session)
+            print(f"DEBUG: Calling process_media on service {service}") # FORCE PRINT
+            await service.process_media(media_id)
+        except Exception as e:
+            print(f"DEBUG: Critical error in background task: {e}") # FORCE PRINT
+            logger.error(f"Critical error in background media processing for {media_id}: {e}")
+            
+            # Attempt to update status to AI_REJECTED so it doesn't stay PENDING
+            try:
+                from app.models.media import Media, MediaStatus
+                stmt = select(Media).where(Media.id == media_id)
+                result = await session.execute(stmt)
+                media = result.scalars().first()
+                if media:
+                    media.status = MediaStatus.AI_REJECTED
+                    media.ai_metadata = {
+                        "error": f"Initialization Failed: {str(e)}", 
+                        "processing_failed": True
+                    }
+                    session.add(media)
+                    await session.commit()
+            except Exception as db_err:
+                logger.error(f"Failed to update error status for media {media_id}: {db_err}")
 
 
 async def retry_stuck_pending_media(max_age_minutes: int = 10, batch_size: int = 50) -> dict:

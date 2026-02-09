@@ -1,0 +1,872 @@
+﻿python : Traceback 
+(most recent call 
+last):
+At line:1 char:1
++ python scripts\clea
+nup_benchmarking_db.p
+y 2>&1 | Out-File 
+-FilePath c ...
++ ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+~~~~~~
+    + CategoryInfo   
+           : NotSpe  
+  cified: (Traceba   
+ ck (most recent     
+call last)::Stri    
+ng) [], RemoteEx    
+ception
+    + FullyQualified 
+   ErrorId : Native  
+  CommandError
+ 
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\dialects\postg
+resql\asyncpg.py", 
+line 534, in 
+_prepare_and_execute
+============================================================
+Benchmarking Data Cleanup
+============================================================
+
+[1/5] Finding benchmarking students...
+Found 100 benchmarking students
+
+[2/5] Deleting Media records for these students...
+    self._rows = 
+deque(await prepared_
+stmt.fetch(*parameter
+s))
+                     
+  ^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\asyn
+cpg\prepared_stmt.py"
+, line 176, in fetch
+    data = await self
+.__bind_execute(args,
+ 0, timeout)
+           ^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\asyn
+cpg\prepared_stmt.py"
+, line 267, in 
+__bind_execute
+    data, status, _ 
+= await 
+self.__do_execute(
+                     
+ ^^^^^^^^^^^^^^^^^^^^
+^^^^
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\asyn
+cpg\prepared_stmt.py"
+, line 256, in 
+__do_execute
+    return await 
+executor(protocol)
+           ^^^^^^^^^^
+^^^^^^^^^^^^^^
+  File "asyncpg\\prot
+ocol\\protocol.pyx", 
+line 206, in 
+bind_execute
+asyncpg.exceptions.Fo
+reignKeyViolationErro
+r: update or delete 
+on table "media" 
+violates foreign key 
+constraint "media_stu
+dent_link_media_id_fk
+ey" on table 
+"media_student_link"
+DETAIL:  Key (id)=(eb
+eb9727-f0fc-4bf7-b559
+-2033b95a70d8) is 
+still referenced 
+from table 
+"media_student_link".
+
+The above exception 
+was the direct cause 
+of the following 
+exception:
+
+Traceback (most 
+recent call last):
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\engine\base.py
+", line 1967, in 
+_exec_single_context
+    self.dialect.do_e
+xecute(
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\engine\default
+.py", line 941, in 
+do_execute
+    cursor.execute(st
+atement, parameters)
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\dialects\postg
+resql\asyncpg.py", 
+line 568, in execute
+    self._adapt_conne
+ction.await_(
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\util\_concurre
+ncy_py3k.py", line 
+132, in await_only
+    return current.pa
+rent.switch(awaitable
+)  # type: ignore[no-
+any-return,attr-defin
+ed] # noqa: E501
+           ^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\util\_concurre
+ncy_py3k.py", line 
+196, in 
+greenlet_spawn
+    value = await 
+result
+            
+^^^^^^^^^^^^
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\dialects\postg
+resql\asyncpg.py", 
+line 546, in 
+_prepare_and_execute
+    self._handle_exce
+ption(error)
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\dialects\postg
+resql\asyncpg.py", 
+line 497, in 
+_handle_exception
+    self._adapt_conne
+ction._handle_excepti
+on(error)
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\dialects\postg
+resql\asyncpg.py", 
+line 780, in 
+_handle_exception
+    raise 
+translated_error 
+from error
+sqlalchemy.dialects.p
+ostgresql.asyncpg.Asy
+ncAdapt_asyncpg_dbapi
+.IntegrityError: 
+<class 'asyncpg.excep
+tions.ForeignKeyViola
+tionError'>: update 
+or delete on table 
+"media" violates 
+foreign key 
+constraint "media_stu
+dent_link_media_id_fk
+ey" on table 
+"media_student_link"
+DETAIL:  Key (id)=(eb
+eb9727-f0fc-4bf7-b559
+-2033b95a70d8) is 
+still referenced 
+from table 
+"media_student_link".
+
+The above exception 
+was the direct cause 
+of the following 
+exception:
+
+Traceback (most 
+recent call last):
+  File 
+"C:\Users\ARYAN 
+JOSHI\Desktop\X44 App
+s\snapkid-backend\scr
+ipts\cleanup_benchmar
+king_db.py", line 
+124, in <module>
+    asyncio.run(clean
+up_benchmarking_data(
+))
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\asyncio\runners.py
+", line 194, in run
+    return 
+runner.run(main)
+           
+^^^^^^^^^^^^^^^^
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\asyncio\runners.py
+", line 118, in run
+    return self._loop
+.run_until_complete(t
+ask)
+           ^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^^^
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\asyncio\base_event
+s.py", line 687, in 
+run_until_complete
+    return 
+future.result()
+           
+^^^^^^^^^^^^^^^
+  File 
+"C:\Users\ARYAN 
+JOSHI\Desktop\X44 App
+s\snapkid-backend\scr
+ipts\cleanup_benchmar
+king_db.py", line 
+67, in cleanup_benchm
+arking_data
+    await 
+session.execute(
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\ext\asyncio\se
+ssion.py", line 461, 
+in execute
+    result = await 
+greenlet_spawn(
+             
+^^^^^^^^^^^^^^^^^^^^^
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\util\_concurre
+ncy_py3k.py", line 
+201, in 
+greenlet_spawn
+    result = context.
+throw(*sys.exc_info()
+)
+             ^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\orm\session.py
+", line 2362, in 
+execute
+    return self._exec
+ute_internal(
+           ^^^^^^^^^^
+^^^^^^^^^^^^^
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\orm\session.py
+", line 2247, in 
+_execute_internal
+    result: 
+Result[Any] = compile
+_state_cls.orm_execut
+e_statement(
+                     
+     ^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^^
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\orm\bulk_persi
+stence.py", line 
+2021, in 
+orm_execute_statement
+    return super().or
+m_execute_statement(
+           ^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\orm\context.py
+", line 305, in 
+orm_execute_statement
+    result = 
+conn.execute(
+             
+^^^^^^^^^^^^^
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\engine\base.py
+", line 1418, in 
+execute
+    return meth(
+           ^^^^^
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\sql\elements.p
+y", line 515, in _exe
+cute_on_connection
+    return connection
+._execute_clauseeleme
+nt(
+           ^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^^
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\engine\base.py
+", line 1640, in _exe
+cute_clauseelement
+    ret = self._execu
+te_context(
+          ^^^^^^^^^^^
+^^^^^^^^^^^
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\engine\base.py
+", line 1846, in 
+_execute_context
+    return self._exec
+_single_context(
+           ^^^^^^^^^^
+^^^^^^^^^^^^^^^^
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\engine\base.py
+", line 1986, in 
+_exec_single_context
+    self._handle_dbap
+i_exception(
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\engine\base.py
+", line 2355, in _han
+dle_dbapi_exception
+    raise sqlalchemy_
+exception.with_traceb
+ack(exc_info[2]) 
+from e
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\engine\base.py
+", line 1967, in 
+_exec_single_context
+    self.dialect.do_e
+xecute(
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\engine\default
+.py", line 941, in 
+do_execute
+    cursor.execute(st
+atement, parameters)
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\dialects\postg
+resql\asyncpg.py", 
+line 568, in execute
+    self._adapt_conne
+ction.await_(
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\util\_concurre
+ncy_py3k.py", line 
+132, in await_only
+    return current.pa
+rent.switch(awaitable
+)  # type: ignore[no-
+any-return,attr-defin
+ed] # noqa: E501
+           ^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\util\_concurre
+ncy_py3k.py", line 
+196, in 
+greenlet_spawn
+    value = await 
+result
+            
+^^^^^^^^^^^^
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\dialects\postg
+resql\asyncpg.py", 
+line 546, in 
+_prepare_and_execute
+    self._handle_exce
+ption(error)
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\dialects\postg
+resql\asyncpg.py", 
+line 497, in 
+_handle_exception
+    self._adapt_conne
+ction._handle_excepti
+on(error)
+  File 
+"C:\Users\ARYAN JOSHI
+\AppData\Local\Progra
+ms\Python\Python312\L
+ib\site-packages\sqla
+lchemy\dialects\postg
+resql\asyncpg.py", 
+line 780, in 
+_handle_exception
+    raise 
+translated_error 
+from error
+sqlalchemy.exc.Integr
+ityError: (sqlalchemy
+.dialects.postgresql.
+asyncpg.IntegrityErro
+r) <class 'asyncpg.ex
+ceptions.ForeignKeyVi
+olationError'>: 
+update or delete on 
+table "media" 
+violates foreign key 
+constraint "media_stu
+dent_link_media_id_fk
+ey" on table 
+"media_student_link"
+DETAIL:  Key (id)=(eb
+eb9727-f0fc-4bf7-b559
+-2033b95a70d8) is 
+still referenced 
+from table 
+"media_student_link".
+[SQL: DELETE FROM 
+media WHERE 
+media.student_id IN 
+($1::UUID, $2::UUID, 
+$3::UUID, $4::UUID, 
+$5::UUID, $6::UUID, 
+$7::UUID, $8::UUID, 
+$9::UUID, $10::UUID, 
+$11::UUID, 
+$12::UUID, 
+$13::UUID, 
+$14::UUID, 
+$15::UUID, 
+$16::UUID, 
+$17::UUID, 
+$18::UUID, 
+$19::UUID, 
+$20::UUID, 
+$21::UUID, 
+$22::UUID, 
+$23::UUID, 
+$24::UUID, 
+$25::UUID, 
+$26::UUID, 
+$27::UUID, 
+$28::UUID, 
+$29::UUID, 
+$30::UUID, 
+$31::UUID, 
+$32::UUID, 
+$33::UUID, 
+$34::UUID, 
+$35::UUID, 
+$36::UUID, 
+$37::UUID, 
+$38::UUID, 
+$39::UUID, 
+$40::UUID, 
+$41::UUID, 
+$42::UUID, 
+$43::UUID, 
+$44::UUID, 
+$45::UUID, 
+$46::UUID, 
+$47::UUID, 
+$48::UUID, 
+$49::UUID, 
+$50::UUID, 
+$51::UUID, 
+$52::UUID, 
+$53::UUID, 
+$54::UUID, 
+$55::UUID, 
+$56::UUID, 
+$57::UUID, 
+$58::UUID, 
+$59::UUID, 
+$60::UUID, 
+$61::UUID, 
+$62::UUID, 
+$63::UUID, 
+$64::UUID, 
+$65::UUID, 
+$66::UUID, 
+$67::UUID, 
+$68::UUID, 
+$69::UUID, 
+$70::UUID, 
+$71::UUID, 
+$72::UUID, 
+$73::UUID, 
+$74::UUID, 
+$75::UUID, 
+$76::UUID, 
+$77::UUID, 
+$78::UUID, 
+$79::UUID, 
+$80::UUID, 
+$81::UUID, 
+$82::UUID, 
+$83::UUID, 
+$84::UUID, 
+$85::UUID, 
+$86::UUID, 
+$87::UUID, 
+$88::UUID, 
+$89::UUID, 
+$90::UUID, 
+$91::UUID, 
+$92::UUID, 
+$93::UUID, 
+$94::UUID, 
+$95::UUID, 
+$96::UUID, 
+$97::UUID, 
+$98::UUID, 
+$99::UUID, 
+$100::UUID)]
+[parameters: (UUID('5
+8df86cf-019e-4596-86a
+a-ccf11ab54b71'), UUI
+D('e9389a69-efcc-471b
+-b7c4-78b7629ecaaa'),
+ UUID('e918bee7-b78d-
+4686-bdbb-46ece00209a
+7'), UUID('54f37f63-4
+cdf-4c6f-a087-6b37f4d
+8008c'), UUID('c1c275
+87-8e1e-4656-b0f9-449
+1b193e2d0'), UUID('a2
+318dd4-0ffb-4da7-9111
+-ed14120236bf'), UUID
+('ba04327b-0643-49d5-
+a0dd-33fb284d7f75'), 
+UUID('12283a47-2b90-4
+ebd-a01b-d37dc8f9bd16
+'), UUID('0812a129-d3
+7b-41f3-a11a-3a4013bd
+293a'), UUID('1ef8583
+6-222a-4d3d-adfe-39c1
+f6ead60a'), UUID('0a4
+25d95-1330-48b8-b007-
+55662b42d044'), UUID(
+'3b5889ad-e163-4100-9
+f9e-35668637ab40'), U
+UID('8e448797-a241-43
+58-bea0-c8aaa79be774'
+), UUID('530b2b33-182
+7-466b-8aab-e35f487fd
+d97'), UUID('fd78a65a
+-c2cb-410f-a8bb-df5d2
+f3b4a45'), UUID('a163
+9eb2-bebd-42a2-b268-3
+8a18f5ea8fe'), UUID('
+f836632a-de27-430f-8c
+00-b6fb10ab9150'), UU
+ID('40b593c5-ba01-4df
+4-a613-491d43557a1c')
+, UUID('e6cc9446-da2b
+-4e2d-941a-8aecd8636e
+24'), UUID('8ffd7955-
+42e8-4f76-8640-10bef8
+0e3a4a'), UUID('5b72b
+9d0-2ea7-4132-9123-4e
+2f9da73c5d'), UUID('b
+87ec3f9-9987-466d-876
+8-4c29cf0f9630'), UUI
+D('f7539149-8875-444f
+-bc40-1608e0fc4afb'),
+ UUID('48989c69-2784-
+4029-b8de-1536b9ea9bb
+2'), UUID('2f1643ff-1
+aa2-49ad-9b72-d0f8b8b
+f5cee'), UUID('be232a
+25-64f3-47a4-8db3-dda
+2a27682e4'), UUID('2f
+05e123-d6be-45fc-b74f
+-5a6cabcca88c'), UUID
+('3f53dae4-6a3d-4da6-
+8ec0-a50922276a1f'), 
+UUID('18452f9e-fe19-4
+1cd-9c17-580e35555eb3
+'), UUID('a7e3d5ce-c9
+b8-44d6-9805-d3b2c3e5
+a723'), UUID('d4285c3
+0-1ee7-4299-abe1-be39
+d3cb657b'), UUID('1a9
+65d6e-d94f-47bf-9e8c-
+7c21a1d59868'), UUID(
+'de4872f6-e019-491f-8
+833-ff428ea3a533'), U
+UID('17e78582-e8b3-4e
+29-bd18-5bcd05e2ffab'
+), UUID('50f7feb0-66d
+d-4d20-b8d0-b8cdb22e0
+e1f'), UUID('d6a4541c
+-15d7-4024-9a2c-b0005
+d37484f'), UUID('a057
+e9ae-a0b1-46e4-aa5c-5
+1c5bfcca99e'), UUID('
+8cd7ac4c-f546-486d-a6
+67-6c2d0e260d10'), UU
+ID('89eb2873-e906-458
+d-8b5b-b2ec14068706')
+, UUID('9d390560-bccb
+-42e5-a4f6-077801049b
+78'), UUID('4440e573-
+43ee-45e5-bb4f-d47556
+4dc243'), UUID('b9758
+9d0-9be0-44e0-bd22-d5
+275cac9d78'), UUID('c
+6c4a3c0-ee55-432c-bc3
+6-b30aeb2f89cf'), UUI
+D('073cb6ac-7170-4b94
+-a912-a588aff64bbb'),
+ UUID('17160297-2c77-
+4d70-95cc-1dd6f753b1c
+a'), UUID('047b868d-b
+73e-45ba-bb4a-d93e389
+8b489'), UUID('f72839
+ba-84e5-4120-abd8-e9d
+c6d03abcf'), UUID('b4
+fc11db-3527-40f3-b992
+-5524e1e92943'), UUID
+('06e2dd9f-cbd0-4ea9-
+b7b2-a05c9c84baee'), 
+UUID('f74950a3-fd07-4
+03b-bab9-c3e992cfb4b9
+'), UUID('eafb0171-f3
+90-437e-a528-12bc1d12
+7c35'), UUID('ec050f9
+7-f7f5-4670-9ddf-e16c
+09f01c3e'), UUID('f96
+92b9e-1408-4c50-9882-
+45f6802f17cd'), UUID(
+'05398e51-27bf-4065-b
+9d2-a2185f05e1fa'), U
+UID('6ff57edb-93f4-40
+ed-9cd5-b5dbe2b17cb9'
+), UUID('24ea3f2b-103
+1-4ad1-a18c-fffd34277
+75a'), UUID('f1b8a7c2
+-2282-4b01-896d-6647c
+ceae19e'), UUID('a35d
+4451-6ba8-4799-969f-2
+0509f4a74ad'), UUID('
+7557fce2-6e4d-4fd5-bd
+2a-1a75eb8fcfce'), UU
+ID('e01e80ab-cb7a-4b1
+d-9a82-3c007c907e78')
+, UUID('6809db3d-fc60
+-4f33-8534-1b3b222ae3
+2d'), UUID('1a401cd9-
+01bf-4fd8-80bf-55b180
+86274e'), UUID('384c9
+547-95d2-4d81-bc97-83
+d2518587ca'), UUID('9
+900b61a-08a2-47ae-950
+3-93f3be3d68ad'), UUI
+D('bac60355-c29c-4a9d
+-bafb-58a29189dcc5'),
+ UUID('69f11425-53d8-
+47f9-8064-d0010ded0d6
+4'), UUID('0d8b0a50-0
+8fa-4e56-8dcb-7bd1372
+7a994'), UUID('1be9e2
+fd-3183-43b0-a43a-957
+eb909ba84'), UUID('9d
+33bc43-b3e4-4126-a961
+-4d6513d562b6'), UUID
+('02767e64-4aa7-4c26-
+8609-42c500bfbcd1'), 
+UUID('5c6b57f5-43f6-4
+2d0-9319-c120636c0133
+'), UUID('4900dcb1-b7
+c6-4da8-aa3b-721226fa
+c8b2'), UUID('c1f3895
+8-1f04-40c1-aa24-f54b
+b08027da'), UUID('665
+4f082-b2cf-4aa9-8e40-
+c8f5cc081a75'), UUID(
+'c058512d-ef39-4658-b
+879-da8cee869e34'), U
+UID('61696dc0-127d-41
+c4-ad55-a523836164d8'
+), UUID('bd466a13-dcc
+f-4a1b-a808-e255e234a
+749'), UUID('010f32f6
+-bab0-4254-8411-527ca
+fa258f6'), UUID('b814
+2f26-e094-44f3-83f5-6
+76c2612482e'), UUID('
+80c09f40-48da-45b4-b6
+a6-f5e03d7a168f'), UU
+ID('cb20c9ce-7c49-41d
+d-913d-e0ec1500a1cf')
+, UUID('f309f73c-e1ed
+-472e-831a-a755b62494
+99'), UUID('a4968d7d-
+7a2c-4e71-ad0e-8812e4
+113886'), UUID('b7c3e
+d08-4dce-4ca9-8465-49
+ef65a44248'), UUID('7
+e58b6e7-14b3-4161-aa2
+a-c019538db1da'), UUI
+D('482196b2-b63a-412e
+-8910-4b8e3d6a493e'),
+ UUID('029237e6-5f95-
+45d8-b2ec-598f43aa85e
+8'), UUID('7bc45bea-4
+8c8-457f-a92d-cb96b1a
+df1b6'), UUID('0a4cdf
+e9-393f-4afb-892f-749
+5349690ce'), UUID('6f
+bd1d8b-95dd-431b-adbc
+-78e15e392e7a'), UUID
+('d2679334-ae3e-4d7f-
+9c70-5f859c02675c'), 
+UUID('01035380-22d7-4
+643-aa0d-f566d5de0e36
+'), UUID('6658084c-46
+8e-41de-a057-11cdc0ce
+e62d'), UUID('a117aba
+1-ba09-431e-bff5-6659
+6dac983a'), UUID('ab0
+7c4d9-dfe4-48b5-86ea-
+03b15418138d'), UUID(
+'43413b75-33b5-486e-b
+314-53a24b4551ac'), U
+UID('669ed69b-df13-41
+aa-bb8c-e2d9bd2c7549'
+), UUID('7ef3c1e9-0ca
+a-419c-8833-3a5d860b1
+c88'), UUID('5fc1579c
+-56b3-4ee9-b84f-07883
+573d2cb'), UUID('9aea
+f917-6ea0-4945-9cb9-d
+40f3280ed9b'))]
+(Background on this 
+error at: https://sql
+alche.me/e/20/gkpj)

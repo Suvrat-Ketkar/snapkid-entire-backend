@@ -1,0 +1,19 @@
+﻿Loading dataset to inspect structure...
+
+Dataset loaded: 433 samples
+
+First sample keys: ['ID', 'GT', 'input_images', 'prompt', 'task_type', 'bboxes', 'subset', 'num_persons']
+
+First sample:
+  ID: <class 'str'> - 41b720d2d880563f61c5aa63b451ca51153d62b6
+  GT: <class 'PIL.JpegImagePlugin.JpegImageFile'> - <PIL.JpegImagePlugin.JpegImageFile image mode=RGB size=1448x842 at 0x142CA6A3FE0>
+  input_images: <class 'list'> - [<PIL.JpegImagePlugin.JpegImageFile image mode=RGB size=1920x1080 at 0x1426298E930>, <PIL.JpegImageP
+  prompt: <class 'str'> - two men in formal wear, one in a classic black tuxedo and the other in a patterned blazer. Both are 
+  task_type: <class 'str'> - two_person
+  bboxes: <class 'str'> - [[758, 354, 887, 533], [535, 349, 671, 554]]
+  subset: <class 'str'> - p2
+  num_persons: <class 'int'> - 0
+
+Analyzing identities...
+Found 433 unique values in identity-related fields
+Sample identities: ['5e4e26de70ce445d9caa29f1af8961e5f0898fc5', 'd53b3be5bb84e6c38b5a59d12bcd88c7', '4412cfd2a10cdcd3e3e89e087b4d4fc98e83b0f2', '22b83705d489f77b51a348176d3aad0675e9363c', '00b4f0e7ebdd25657a53671fdddc7931e8063839', 'f112ec465295016daf55bd6c609a5420ccb9aaf4', '043bb52d6690013aab99c91a653c9f39c2f96d4d', '02c0b75b0ec877622bd6756cff36fcd9c70cfd61', '1ca878bbed638a5736be2c09d0b353151145f14f', '0047ecfcd5837a86bb3bc4080358c5f50912b9ff']

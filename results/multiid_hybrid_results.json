@@ -1,0 +1,1602 @@
+[
+  {
+    "image": "id_0001_ref.jpg",
+    "media_id": "fee3000e-d57d-4c06-8c49-1ded95c45acc",
+    "status": "ai_rejected",
+    "processing_time_seconds": 18.803966,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0002_ref.jpg",
+    "media_id": "52791315-697f-4f12-877e-0b1288fb6bc9",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.94384,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0003_ref.jpg",
+    "media_id": "f0d19903-040c-483e-a72d-fb510de6ae90",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.867903,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0004_ref.jpg",
+    "media_id": "4e602c62-ac6f-4a3d-ae59-0c53163158b2",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.873649,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0005_ref.jpg",
+    "media_id": "1bed5251-ca27-42bc-ae15-76e2e91e6309",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.738807,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0006_ref.jpg",
+    "media_id": "03117d38-c2fa-44e7-a8b8-5091ee52b3a6",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.861573,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0007_ref.jpg",
+    "media_id": "91dcfaef-3776-46c4-83ba-98a7861553bd",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.850181,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0008_ref.jpg",
+    "media_id": "1d719656-b285-4d71-8730-8a2709009234",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.934619,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0009_ref.jpg",
+    "media_id": "f8141e70-16e7-490c-8783-cd725bf1e807",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.06291,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0010_ref.jpg",
+    "media_id": "887c7105-03b8-4993-806a-505f4f352427",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.708301,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0011_ref.jpg",
+    "media_id": "8974908c-9b72-472c-b666-667812f323d1",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.812033,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0012_ref.jpg",
+    "media_id": "e0dbdf64-f581-4149-bc46-0ef29e87f008",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.078442,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0013_ref.jpg",
+    "media_id": "791a6488-18b3-4440-8ee5-5aaf6dee3ef6",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.934422,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0014_ref.jpg",
+    "media_id": "f4f93813-47e5-4f58-b383-2583a07638db",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.78547,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0015_ref.jpg",
+    "media_id": "21ebe089-a6c1-4748-bef4-ffbd4a0d0f0c",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.903808,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0016_ref.jpg",
+    "media_id": "c3115d20-a481-4e89-9962-2b06fa8af669",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.768011,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0017_ref.jpg",
+    "media_id": "0632ffb2-b4f5-4ac2-b408-5b5884c99113",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.833323,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0018_ref.jpg",
+    "media_id": "86fa54f6-61c8-4976-8cc2-96fbf759aa62",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.821043,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0019_ref.jpg",
+    "media_id": "53faf72f-809c-42a2-97eb-75d309e557d8",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.157632,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0020_ref.jpg",
+    "media_id": "5da52950-7991-4726-9398-d536c17805f9",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.93683,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0021_ref.jpg",
+    "media_id": "b2eb3665-1442-467c-b880-44d91b42e91f",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.174763,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0022_ref.jpg",
+    "media_id": "9455a1ca-7259-4fbf-8038-a9050febe18f",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.65944,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0023_ref.jpg",
+    "media_id": "e3494ff8-3c9a-4da5-92e9-fad6a5314ad8",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.934325,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0024_ref.jpg",
+    "media_id": "0d00cf55-2378-4295-93f9-7acb5db77c7a",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.936418,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0025_ref.jpg",
+    "media_id": "3d46f8f7-0df8-4dfa-9980-94580012d35f",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.851924,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0026_ref.jpg",
+    "media_id": "4029bec0-46d7-4217-a548-133c4aaca93c",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.044473,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0027_ref.jpg",
+    "media_id": "08e1f4c9-345d-4b6e-b23f-b1242183de04",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.836807,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0028_ref.jpg",
+    "media_id": "2507f57e-c23f-48c3-b9a3-6157bc0e8497",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.105423,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0029_ref.jpg",
+    "media_id": "6fe9dfe3-b332-4db8-ad00-29e5cc90bd8d",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.804072,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0030_ref.jpg",
+    "media_id": "b9fd7beb-73cb-4e56-bf5c-16dbbe7e779a",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.891836,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0031_ref.jpg",
+    "media_id": "10b2d6ef-9ef5-40ab-a70a-4bbb338dc1af",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.729311,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0032_ref.jpg",
+    "media_id": "afc3362d-f990-469f-a263-5a9410b20903",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.683897,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0033_ref.jpg",
+    "media_id": "b502e3a5-a2f6-4576-8b59-79d64b70d571",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.61574,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0034_ref.jpg",
+    "media_id": "34f44708-9abd-4744-bf76-4aea014d0a8c",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.687093,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0035_ref.jpg",
+    "media_id": "e1d9eeae-8199-4af0-aebd-1cb26ba98eed",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.94881,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0036_ref.jpg",
+    "media_id": "ac45198b-49dd-4153-aef7-36fe7df3c8dd",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.730341,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0037_ref.jpg",
+    "media_id": "becff2e1-829c-461a-89a9-12c32b792d52",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.876725,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0038_ref.jpg",
+    "media_id": "9babb6b4-380e-4850-bbfd-7c896104b86a",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.713537,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0039_ref.jpg",
+    "media_id": "b5619c5a-44bb-42d0-a6d0-1ccb87f45cb8",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.012646,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0040_ref.jpg",
+    "media_id": "97faa26c-6c88-496e-b584-345fe8b0c6be",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.798486,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0041_ref.jpg",
+    "media_id": "ca6b3e49-5e1b-4ce3-b67c-2ad246ae2ec1",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.683435,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0042_ref.jpg",
+    "media_id": "aa3c9f0a-d068-4361-aa49-88f65558514b",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.773489,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0043_ref.jpg",
+    "media_id": "0c2d1c3c-1bba-41d4-9049-a84155e0f618",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.73986,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0044_ref.jpg",
+    "media_id": "d0118d36-38c8-49cc-befe-ec5ef9792916",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.030341,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0045_ref.jpg",
+    "media_id": "39d25153-f0a2-430b-b60b-71707453c252",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.431397,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0046_ref.jpg",
+    "media_id": "a968744b-96c6-4324-9d9a-6d58c52b0ada",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.97581,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0047_ref.jpg",
+    "media_id": "eb31ffaa-deba-49bc-b6ea-1ed0454a5caa",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.71686,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0048_ref.jpg",
+    "media_id": "60e00627-0f57-4fa2-84a7-ced3968703f3",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.241263,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0049_ref.jpg",
+    "media_id": "e4782537-779b-4f17-978b-bddf47444621",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.73395,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0050_ref.jpg",
+    "media_id": "a7e958dd-63c7-4b21-b632-23344c3d7490",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.75138,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0051_ref.jpg",
+    "media_id": "70bb56eb-2434-4144-8f13-e36733ed4072",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.870349,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0052_ref.jpg",
+    "media_id": "8eaaf711-3e3e-40ab-8497-f6f54e29fedc",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.875027,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0053_ref.jpg",
+    "media_id": "045ecb70-6d8e-4ba6-a018-7626c773c419",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.1228,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0054_ref.jpg",
+    "media_id": "089aaf15-f74e-4eb7-86ec-b65b61535a46",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.814728,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0055_ref.jpg",
+    "media_id": "b1502155-c45d-4e25-9ff1-3eda2f492d99",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.678983,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0056_ref.jpg",
+    "media_id": "c61ac187-cdfa-4e63-84a7-bae271481005",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.074044,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0057_ref.jpg",
+    "media_id": "9fa0719e-f39f-426b-9aed-aa36d9652ff6",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.066786,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0058_ref.jpg",
+    "media_id": "b39e1e5f-2555-4aca-8930-686e2d233422",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.920739,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0059_ref.jpg",
+    "media_id": "8889bedc-4da4-4407-b353-fadf97b95dfa",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.750793,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0060_ref.jpg",
+    "media_id": "0ffd6c98-55b1-4aa2-8426-3d1523018660",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.018413,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0061_ref.jpg",
+    "media_id": "d754d201-6ba9-40ff-b0fe-a03e265390cc",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.919558,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0062_ref.jpg",
+    "media_id": "8dac5d0e-149e-415e-af57-e82f3a3c600f",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.78054,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0063_ref.jpg",
+    "media_id": "56450a88-9d38-4a1f-bda7-3c187bf4faf9",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.784605,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0064_ref.jpg",
+    "media_id": "490847e4-b013-413b-a8a9-a81c5201f930",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.921797,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0065_ref.jpg",
+    "media_id": "8be2ec66-7f7e-4bab-97d6-fa05ebfbd854",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.838829,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0066_ref.jpg",
+    "media_id": "38982d6e-4212-4bf3-ae08-57141a8f75ec",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.722176,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0067_ref.jpg",
+    "media_id": "5bc73ba1-d264-4239-992a-4b3cd8799a82",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.806208,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0068_ref.jpg",
+    "media_id": "b1011b5b-12d1-49d9-8681-d37c97f7fe40",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.895322,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0069_ref.jpg",
+    "media_id": "0c09cafc-ac60-4e66-b01e-0a0d6f6cf493",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.935835,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0070_ref.jpg",
+    "media_id": "c0591289-bd5e-46b2-98fe-c85bc4c35462",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.168762,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0071_ref.jpg",
+    "media_id": "2cc52856-1c8a-40ad-bc33-ae3fa4ce7e02",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.915051,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0072_ref.jpg",
+    "media_id": "4ee8ac98-102c-4a2b-a4d0-8649c56a4cf6",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.13431,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0073_ref.jpg",
+    "media_id": "f3d7b6eb-324b-4e27-9407-859160f72745",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.324314,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0074_ref.jpg",
+    "media_id": "907a9d78-09d8-487f-8176-db7d862147eb",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.736427,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0075_ref.jpg",
+    "media_id": "f4625f08-f92c-4959-8cda-d307a58444c2",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.990277,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0076_ref.jpg",
+    "media_id": "ca545167-65c8-4426-a98c-78692bf7995b",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.801007,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0077_ref.jpg",
+    "media_id": "93161314-61c4-4b23-88c7-b2f9a040144c",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.733372,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0078_ref.jpg",
+    "media_id": "42bff237-9b15-4690-93c0-be15099e069a",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.089922,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0079_ref.jpg",
+    "media_id": "b594f9df-2b89-4cdf-a8ee-bff9f9bcf962",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.832626,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0080_ref.jpg",
+    "media_id": "b235aa39-344d-4067-838c-a260795f7260",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.881777,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0081_ref.jpg",
+    "media_id": "9a411775-2a89-475b-bded-d31faefee162",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.885968,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0082_ref.jpg",
+    "media_id": "46940497-6b9c-40a6-93a5-bb04efa38a81",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.776031,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0083_ref.jpg",
+    "media_id": "fbf41a25-0ba1-48e6-8c70-aeaec6abd6b5",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.775293,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0084_ref.jpg",
+    "media_id": "41101467-be69-45b4-8853-829005d760b1",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.821714,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0085_ref.jpg",
+    "media_id": "5c12edbb-dad4-4ec4-aaa0-f7ad66abaa92",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.900015,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0086_ref.jpg",
+    "media_id": "b23db2a6-0319-4375-b877-0b9e09353b53",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.758087,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0087_ref.jpg",
+    "media_id": "8a280588-5eea-4768-bc8c-e7d05ccc47ae",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.91079,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0088_ref.jpg",
+    "media_id": "1a0667e4-77ee-4dce-bdee-4709130f0483",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.80051,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0089_ref.jpg",
+    "media_id": "c74d6a5c-f4f0-4b86-a00e-7e0528b7bfa1",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.957314,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0090_ref.jpg",
+    "media_id": "bfcc61ab-f751-40a2-8751-1a4596b1b1d4",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.883137,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0091_ref.jpg",
+    "media_id": "35326bef-32c7-4e08-9aaf-bcba62e6dc21",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.789315,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0092_ref.jpg",
+    "media_id": "4b9ee40e-eb47-47bc-98e4-8eaf8eca5fc7",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.187421,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0093_ref.jpg",
+    "media_id": "a697e1a1-f064-4af5-b97a-fb10d6b3810e",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.870926,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0094_ref.jpg",
+    "media_id": "d29ea4dc-78a2-4e62-9fa9-3fa165947d9f",
+    "status": "ai_rejected",
+    "processing_time_seconds": 1.053053,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0095_ref.jpg",
+    "media_id": "cafd2a31-61f4-486d-b612-5507f6c38388",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.778661,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0096_ref.jpg",
+    "media_id": "4f78b8d5-c5aa-440b-844e-5750be367c5a",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.869479,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0097_ref.jpg",
+    "media_id": "db940840-94c0-4cc2-aeeb-a2edd04ed73a",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.800655,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0098_ref.jpg",
+    "media_id": "87e42c4c-bff3-48a1-a002-aababb32f111",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.916012,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0099_ref.jpg",
+    "media_id": "07581fe0-4115-4787-b4d4-66f38e768104",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.876765,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  },
+  {
+    "image": "id_0100_ref.jpg",
+    "media_id": "907813d1-a89d-450e-b8de-241f96bbdfc1",
+    "status": "ai_rejected",
+    "processing_time_seconds": 0.888478,
+    "success": false,
+    "ai_metadata": {
+      "processing_mode": "HYBRID_LOCAL",
+      "error": "No module named 'hsemotion_onnx'",
+      "error_type": "ModuleNotFoundError",
+      "processing_failed": true
+    },
+    "faces_detected": 0,
+    "is_blurred": false,
+    "crying_detected": false
+  }
+]

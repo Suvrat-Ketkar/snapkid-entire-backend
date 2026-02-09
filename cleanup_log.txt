@@ -1,0 +1,8 @@
+============================================================
+Benchmarking Data Cleanup
+============================================================
+
+[1/5] Finding benchmarking students...
+Found 100 benchmarking students
+
+[2/5] Deleting Media records for these students...

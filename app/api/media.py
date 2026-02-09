@@ -117,14 +117,18 @@ async def list_media_folders(
     folders, total = await folder_service.get_all_folders(params, branch_ids)
     
     # Add media counts
+    # Add media counts and convert to response objects
+    folder_responses = []
     for folder in folders:
         media_count = await folder_service.get_folder_media_count(folder.id)
-        folder.media_count = media_count
+        response_item = MediaFolderResponse.from_orm(folder)
+        response_item.media_count = media_count
+        folder_responses.append(response_item)
     
     total_pages = math.ceil(total / params.page_size) if total > 0 else 0
     
     return MediaFolderListResponse(
-        folders=[MediaFolderResponse.from_orm(f) for f in folders],
+        folders=folder_responses,
         total=total,
         page=params.page,
         page_size=params.page_size,
@@ -282,6 +286,7 @@ async def upload_media(
     
     **Permissions:** Teachers and above can upload media to accessible folders.
     """
+    print(f"DEBUG: upload_media endpoint called. Files: {len(files)}") # FORCE PRINT
     if not files or len(files) == 0:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -423,10 +428,14 @@ async def upload_media(
                     continue
                 
                 uploaded_media.append(media)
+                uploaded_media.append(media)
                 # Trigger AI processing in background
                 if background_tasks:
+                   logger.info(f"Queuing AI background task for media {media.id}")
                    from app.services.ai_service import run_media_processing_background
                    background_tasks.add_task(run_media_processing_background, media.id)
+                else:
+                   logger.warning("No background_tasks object available!")
             else:
                 # DB creation failed - cleanup S3 file
                 if filename:
@@ -484,7 +493,7 @@ async def list_media(
         # Teachers and parents can only see media from their branch folders
         if user_branch_id:
             # Get all folders in user's branch
-            folder_params = MediaFolderListParams(page=1, page_size=1000, branch_id=UUID(user_branch_id))
+            folder_params = MediaFolderListParams(page=1, page_size=100, branch_id=UUID(user_branch_id))
             folders, _ = await folder_service.get_all_folders(folder_params)
             folder_ids = [f.id for f in folders]
         else:
@@ -504,14 +513,59 @@ async def list_media(
     media_list, total = await media_service.get_all_media(params, folder_ids, student_ids)
     
     total_pages = math.ceil(total / params.page_size) if total > 0 else 0
-    
-    return MediaListResponse(
-        media=[MediaResponse.from_orm(m) for m in media_list],
-        total=total,
-        page=params.page,
-        page_size=params.page_size,
-        total_pages=total_pages
-    )
+
+    # Generate presigned URLs for S3 media (Defensive Wrapper)
+    try:
+        # Since get_all_media doesn't eager load folder, we fetch unique folders first to avoid N+1
+        unique_folder_ids = list(set([m.folder_id for m in media_list if m.folder_id]))
+        folder_map = {}
+        
+        if unique_folder_ids and settings.S3_BUCKET_NAME:
+            # Fetch folders to get branch_ids
+            try:
+                from sqlalchemy import select
+                from app.models.media import MediaFolder
+                result = await session.execute(select(MediaFolder).where(MediaFolder.id.in_(unique_folder_ids)))
+                folders = result.scalars().all()
+                folder_map = {f.id: f for f in folders}
+            except Exception as import_db_err:
+                 logger.error(f"Failed to fetch folders for presigned URLs: {import_db_err}")
+
+        media_responses = []
+        for media in media_list:
+            response_item = MediaResponse.from_orm(media)
+            
+            # Check if S3 is configured and if the media URL is not a local path
+            if settings.S3_BUCKET_NAME and not media.url.startswith("/uploads"):
+                folder = folder_map.get(media.folder_id)
+                if folder:
+                    s3_folder_prefix = f"branch_{folder.branch_id}"
+                    try:
+                        presigned_url = await storage.get_download_url(media.filename, s3_folder_prefix)
+                        response_item.presigned_url = presigned_url
+                    except Exception as e:
+                        logger.warning(f"Error generating presigned URL for media {media.id}: {e}")
+            
+            media_responses.append(response_item)
+            
+        return MediaListResponse(
+            media=media_responses,
+            total=total,
+            page=params.page,
+            page_size=params.page_size,
+            total_pages=total_pages
+        )
+
+    except Exception as critical_err:
+        logger.error(f"CRITICAL ERROR in list_media presigned URL generation: {critical_err}", exc_info=True)
+        # Fallback to returning media without presigned URLs to avoid 500
+        return MediaListResponse(
+            media=[MediaResponse.from_orm(m) for m in media_list],
+            total=total,
+            page=params.page,
+            page_size=params.page_size,
+            total_pages=total_pages
+        )
 
 
 @router.get("/{media_id}", response_model=MediaResponse)
@@ -751,14 +805,52 @@ async def get_my_children_media(
     media_list, total = await media_service.get_all_media(params, student_ids=student_ids)
     
     total_pages = math.ceil(total / params.page_size) if total > 0 else 0
-    
-    return MediaListResponse(
-        media=[MediaResponse.from_orm(m) for m in media_list],
-        total=total,
-        page=params.page,
-        page_size=params.page_size,
-        total_pages=total_pages
-    )
+
+    # Generate presigned URLs for S3 media (Defensive Wrapper)
+    try:
+        unique_folder_ids = list(set([m.folder_id for m in media_list if m.folder_id]))
+        folder_map = {}
+        
+        if unique_folder_ids and settings.S3_BUCKET_NAME:
+            try:
+                from sqlalchemy import select
+                from app.models.media import MediaFolder
+                result = await session.execute(select(MediaFolder).where(MediaFolder.id.in_(unique_folder_ids)))
+                folders = result.scalars().all()
+                folder_map = {f.id: f for f in folders}
+            except Exception as e:
+                logger.error(f"Failed to fetch folders in get_my_children_media: {e}")
+
+        media_responses = []
+        for media in media_list:
+            response_item = MediaResponse.from_orm(media)
+            if settings.S3_BUCKET_NAME and not media.url.startswith("/uploads"):
+                folder = folder_map.get(media.folder_id)
+                if folder:
+                    s3_folder_prefix = f"branch_{folder.branch_id}"
+                    try:
+                        presigned_url = await storage.get_download_url(media.filename, s3_folder_prefix)
+                        response_item.presigned_url = presigned_url
+                    except Exception as e:
+                        logger.warning(f"Error generating presigned URL for media {media.id}: {e}")
+            media_responses.append(response_item)
+        
+        return MediaListResponse(
+            media=media_responses,
+            total=total,
+            page=params.page,
+            page_size=params.page_size,
+            total_pages=total_pages
+        )
+    except Exception as critical_err:
+        logger.error(f"CRITICAL ERROR in get_my_children_media: {critical_err}", exc_info=True)
+        return MediaListResponse(
+            media=[MediaResponse.from_orm(m) for m in media_list],
+            total=total,
+            page=params.page,
+            page_size=params.page_size,
+            total_pages=total_pages
+        )
 
 
 # ==================== ADMIN REVIEW ENDPOINTS ====================
@@ -767,7 +859,7 @@ async def get_my_children_media(
 async def get_media_for_review(
     branch_id: Optional[UUID] = Query(None, description="Filter by branch"),
     folder_id: Optional[UUID] = Query(None, description="Filter by folder"),
-    status: Optional[MediaStatus] = Query(None, description="Filter by specific status"),
+    status: Optional[List[MediaStatus]] = Query(None, description="Filter by specific statuses"),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     current_user: Dict[str, Any] = Depends(get_current_user),
@@ -776,7 +868,7 @@ async def get_media_for_review(
     """
     Get media items awaiting Admin review.
     
-    Returns media with status: AI_APPROVED, AI_REJECTED, REVIEW_REQUIRED.
+    Returns media with status: AI_APPROVED, AI_REJECTED, REVIEW_REQUIRED, PENDING.
     
     **Permissions:** Global Admin, Owner, Branch Admin (No Teachers/Parents).
     """
@@ -800,19 +892,23 @@ async def get_media_for_review(
     reviewable_statuses = [
         MediaStatus.AI_APPROVED,
         MediaStatus.AI_REJECTED,
-        MediaStatus.REVIEW_REQUIRED
+        MediaStatus.REVIEW_REQUIRED,
+        MediaStatus.PENDING
     ]
     
     # Build query
     from sqlalchemy import select
+    from sqlalchemy.orm import selectinload
     from app.models.media import Media, MediaFolder
     
-    query = select(Media).join(MediaFolder)
+    query = select(Media).join(MediaFolder).options(selectinload(Media.folder))
     
-    # Filter by reviewable statuses (or specific status if provided)
-    if status and status in reviewable_statuses:
-        query = query.where(Media.status == status)
+    # Filter by statuses
+    if status:
+        # Filter by provided statuses
+        query = query.where(Media.status.in_(status))
     else:
+        # Default reviewable set
         query = query.where(Media.status.in_(reviewable_statuses))
     
     # Filter by branch
@@ -838,10 +934,38 @@ async def get_media_for_review(
     result = await session.execute(query)
     media_list = result.scalars().all()
     
+    # Generate presigned URLs for S3 media
+    from app.core.storage import storage
+    from app.core.settings import settings
+    media_responses = []
+    
+    for media in media_list:
+        response_item = MediaResponse.from_orm(media)
+        
+        # Check if S3 is configured and if the media URL is not a local path
+        if settings.S3_BUCKET_NAME and not media.url.startswith("/uploads"):
+            # This is an S3 media item. Generate a presigned URL.
+            # We need the S3 folder prefix, which is derived from the branch_id.
+            # The folder relationship is eager-loaded, so media.folder should be available.
+            if media.folder:
+                s3_folder_prefix = f"branch_{media.folder.branch_id}"
+                try:
+                    presigned_url = await storage.get_download_url(media.filename, s3_folder_prefix)
+                    response_item.presigned_url = presigned_url
+                except Exception as e:
+                    # Log error but don't fail the request
+                    # In a real app we might want to log this properly
+                    print(f"Error generating presigned URL for media {media.id}: {e}")
+            else:
+                # Fallback if folder somehow wasn't loaded or is missing (shouldn't happen with selectinload)
+                print(f"Warning: Media {media.id} has no associated folder for S3 URL generation.")
+
+        media_responses.append(response_item)
+    
     total_pages = math.ceil(total / page_size) if total > 0 else 0
     
     return MediaListResponse(
-        media=[MediaResponse.from_orm(m) for m in media_list],
+        media=media_responses,
         total=total,
         page=page,
         page_size=page_size,
