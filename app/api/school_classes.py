@@ -215,7 +215,7 @@ async def archive_class(
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
-    """Archive (soft-delete) a class."""
+    """Archive (soft-delete) a class — sets archived=True, class remains in database."""
     _validator = create_consolidated_validator(EntityType.SCHOOL_CLASS, Action.DELETE)
     user_context = await _validator(current_user, session)
 
@@ -229,3 +229,34 @@ async def archive_class(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Class not found or archive failed")
 
     return {"message": "Class archived successfully"}
+
+
+@router.post("/{class_id}/unarchive")
+async def unarchive_class(
+    class_id: UUID,
+    current_user: Dict[str, Any] = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session)
+):
+    """Unarchive (restore) a class — sets archived=False, making it active again."""
+    _validator = create_consolidated_validator(EntityType.SCHOOL_CLASS, Action.UPDATE)
+    user_context = await _validator(current_user, session)
+
+    # Only OWNER or GLOBAL_ADMIN can unarchive classes
+    if user_context.get("user_role") not in [UserRole.OWNER, UserRole.GLOBAL_ADMIN]:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions to unarchive classes")
+
+    class_service = SchoolClassService(session)
+
+    # Confirm the class exists
+    school_class = await class_service.get_class_by_id(class_id)
+    if not school_class:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Class not found")
+
+    if not school_class.archived:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Class is not archived")
+
+    success = await class_service.unarchive_class(class_id)
+    if not success:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Failed to unarchive class")
+
+    return {"message": "Class unarchived successfully"}

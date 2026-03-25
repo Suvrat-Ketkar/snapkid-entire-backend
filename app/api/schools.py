@@ -1,24 +1,31 @@
 """School management API endpoints."""
 
 import math
+from datetime import datetime, timezone
 from typing import Dict, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status, Query
+from sqlalchemy import func, and_
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
 
 from app.core.database import get_session
 from app.core.dependencies import get_current_user
 from app.core.permissions import EntityType, Action
 from app.core.validation_helpers import ValidationHelper, create_consolidated_validator
 from app.services.school_service import SchoolService
-from app.models.user import UserRole
+from app.models.user import User, UserRole
+from app.models.student import Student
+from app.models.media import Media, MediaFolder, MediaType
+from app.models.branch import Branch
 from app.schemas.entities import (
     SchoolCreate,
     SchoolUpdate,
     SchoolResponse,
     SchoolListResponse,
-    EntityListParams
+    EntityListParams,
+    DashboardStatsResponse,
 )
 
 # Create router
@@ -357,3 +364,93 @@ async def get_school_branches(
         "branches": branches_with_counts,
         "total_branches": len(branches_with_counts)
     }
+
+
+@router.get("/{school_id}/dashboard-stats", response_model=DashboardStatsResponse)
+async def get_dashboard_stats(
+    school_id: UUID,
+    current_user: Dict[str, Any] = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session)
+):
+    """
+    Get dashboard statistics for a school.
+
+    Returns counts shown on the admin/teacher home page:
+    - **photos_this_month**: Photos captured in the current calendar month across all branches of the school.
+    - **total_active_students**: All active students enrolled in the school.
+    - **total_active_staff**: Active users with staff roles (OWNER, BRANCH_ADMIN, TEACHER) in the school.
+
+    **Permissions:**
+    - **GLOBAL_ADMIN**: Can view stats for any school.
+    - **OWNER / BRANCH_ADMIN / TEACHER**: Can only view stats for their own school.
+    - **PARENT**: Not allowed.
+    """
+    user_role_str = current_user.get("role")
+    user_school_id_str = current_user.get("school_id")
+
+    # Access control: PARENT role is not permitted
+    if user_role_str == UserRole.PARENT.value:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Parents are not allowed to access dashboard statistics."
+        )
+
+    # Non-global-admin users can only see their own school
+    if user_role_str != UserRole.GLOBAL_ADMIN.value:
+        if not user_school_id_str or UUID(user_school_id_str) != school_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have access to this school's statistics."
+            )
+
+    # Verify school exists
+    school_service = SchoolService(session)
+    school = await school_service.get_school_by_id(school_id)
+    if not school:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="School not found."
+        )
+
+    # --- 1. Photos captured this month ---
+    now = datetime.utcnow()
+    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+
+    photos_result = await session.execute(
+        select(func.count(Media.id))
+        .join(MediaFolder, Media.folder_id == MediaFolder.id)
+        .join(Branch, MediaFolder.branch_id == Branch.id)
+        .where(
+            and_(
+                Branch.school_id == school_id,
+                Media.media_type == MediaType.PHOTO,
+                Media.created_at >= month_start,
+            )
+        )
+    )
+    photos_this_month: int = photos_result.scalar() or 0
+
+    # --- 2. Total active students ---
+    students_result = await session.execute(
+        select(func.count(Student.id)).where(Student.school_id == school_id)
+    )
+    total_active_students: int = students_result.scalar() or 0
+
+    # --- 3. Total active staff (OWNER, BRANCH_ADMIN, TEACHER) ---
+    staff_roles = [UserRole.OWNER, UserRole.BRANCH_ADMIN, UserRole.TEACHER]
+    staff_result = await session.execute(
+        select(func.count(User.id)).where(
+            and_(
+                User.school_id == school_id,
+                User.is_active == True,
+                User.role.in_(staff_roles),
+            )
+        )
+    )
+    total_active_staff: int = staff_result.scalar() or 0
+
+    return DashboardStatsResponse(
+        photos_this_month=photos_this_month,
+        total_active_students=total_active_students,
+        total_active_staff=total_active_staff,
+    )

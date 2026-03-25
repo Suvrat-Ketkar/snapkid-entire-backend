@@ -680,3 +680,85 @@ async def update_user_role(
             )
 
     return updated_user
+
+
+@router.post("/{user_id}/archive")
+async def archive_user(
+    user_id: UUID,
+    current_user: Dict[str, Any] = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session)
+):
+    """
+    Deactivate (soft-delete) a user — sets is_active=False.
+
+    The user record is preserved in the database. They lose the ability to log in.
+
+    **Permissions:** OWNER or GLOBAL_ADMIN only.
+    **Note:** Users cannot deactivate their own account.
+    """
+    _validator = create_consolidated_validator(EntityType.USER, Action.DELETE)
+    user_context = await _validator(current_user, session)
+
+    # Prevent self-deactivation
+    if str(user_id) == current_user.get("sub"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You cannot deactivate your own account"
+        )
+
+    user_service = UserService(session)
+    user = await user_service.get_user_by_id(user_id)
+
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+
+    # OWNER can only deactivate users in their own school
+    if user.school_id:
+        await ValidationHelper.validate_owner_school_access_for_entity(
+            user_context, current_user, session, user.school_id, "user"
+        )
+
+    if not user.is_active:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="User is already deactivated")
+
+    updated = await user_service.update_user(user_id=user_id, is_active=False)
+    if not updated:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Failed to deactivate user")
+
+    return {"message": "User deactivated successfully"}
+
+
+@router.post("/{user_id}/activate")
+async def activate_user(
+    user_id: UUID,
+    current_user: Dict[str, Any] = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session)
+):
+    """
+    Re-activate a previously deactivated user — sets is_active=True.
+
+    **Permissions:** OWNER or GLOBAL_ADMIN only.
+    """
+    _validator = create_consolidated_validator(EntityType.USER, Action.UPDATE)
+    user_context = await _validator(current_user, session)
+
+    user_service = UserService(session)
+    user = await user_service.get_user_by_id(user_id)
+
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+
+    # OWNER can only activate users in their own school
+    if user.school_id:
+        await ValidationHelper.validate_owner_school_access_for_entity(
+            user_context, current_user, session, user.school_id, "user"
+        )
+
+    if user.is_active:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="User is already active")
+
+    updated = await user_service.update_user(user_id=user_id, is_active=True)
+    if not updated:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Failed to activate user")
+
+    return {"message": "User activated successfully"}

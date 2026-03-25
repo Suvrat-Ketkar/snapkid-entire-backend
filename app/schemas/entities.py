@@ -361,3 +361,10 @@ class SchoolClassListResponse(BaseModel):
     page: int
     page_size: int
     total_pages: int
+
+
+class DashboardStatsResponse(BaseModel):
+    """Schema for school dashboard statistics."""
+    photos_this_month: int
+    total_active_students: int
+    total_active_staff: int

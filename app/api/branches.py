@@ -167,6 +167,7 @@ async def list_branches(
     page_size: int = Query(20, ge=1, le=100, description="Items per page"),
     search: str = Query(None, description="Search term"),
     school_id: UUID = Query(None, description="Filter by school ID"),
+    include_archived: bool = Query(False, description="Include archived branches (soft-deleted) in results"),
     user_context: Dict[str, Any] = Depends(_branch_list_context),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
@@ -220,7 +221,7 @@ async def list_branches(
     branch_service = BranchService(session)
     params = EntityListParams(page=page, page_size=page_size, search=search)
     branches, total = await branch_service.get_branches_with_pagination(
-        params, filtered_school_id, branch_ids_filter, include_archived=False
+        params, filtered_school_id, branch_ids_filter, include_archived=include_archived
     )
     
     # Add student counts to each branch
