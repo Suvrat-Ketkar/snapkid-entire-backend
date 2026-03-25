@@ -233,6 +233,7 @@ static/
 .AppleDouble
 .LSOverride
 
+/docs
 # Windows
 Thumbs.db
 Thumbs.db:encryptable
