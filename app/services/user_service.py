@@ -164,7 +164,8 @@ class UserService:
         role: Optional[UserRole] = None,
         school_id: Optional[UUID] = None,
         branch_ids_filter: Optional[List[UUID]] = None,
-        is_active: Optional[bool] = None
+        is_active: Optional[bool] = None,
+        exclude_roles: Optional[List[UserRole]] = None
     ) -> Tuple[List[User], int]:
         """List users with pagination and filtering, including branch IDs filter.
         
@@ -193,6 +194,9 @@ class UserService:
         
         if role is not None:
             conditions.append(User.role == role)
+        
+        if exclude_roles:
+            conditions.append(User.role.notin_(exclude_roles))
         
         if school_id is not None:
             conditions.append(User.school_id == school_id)

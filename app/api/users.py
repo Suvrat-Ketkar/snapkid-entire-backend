@@ -194,6 +194,11 @@ async def list_users(
         filtered_branch_id = UUID(user_context["user_branch_id"]) 
     
     # Get users using the service
+    # When no specific role filter is requested (i.e. the Staff Directory view),
+    # automatically exclude parent and global_admin accounts.
+    STAFF_EXCLUDED_ROLES = [UserRole.PARENT, UserRole.GLOBAL_ADMIN]
+    exclude_roles = STAFF_EXCLUDED_ROLES if role is None else None
+
     user_service = UserService(session)
     users, total = await user_service.list_users_with_branch_filter(
         page=page,
@@ -202,7 +207,8 @@ async def list_users(
         role=role,
         school_id=filtered_school_id,
         branch_ids_filter=branch_ids_filter,
-        is_active=is_active
+        is_active=is_active,
+        exclude_roles=exclude_roles
     )
     # Attach a single assigned_branch_id to each user (batched lookup to avoid N+1)
     users_out = []
@@ -693,7 +699,8 @@ async def archive_user(
 
     The user record is preserved in the database. They lose the ability to log in.
 
-    **Permissions:** OWNER or GLOBAL_ADMIN only.
+    **Permissions:** OWNER, BRANCH_ADMIN, or GLOBAL_ADMIN.
+    - BRANCH_ADMIN can only archive users assigned to their branches.
     **Note:** Users cannot deactivate their own account.
     """
     _validator = create_consolidated_validator(EntityType.USER, Action.DELETE)
@@ -712,14 +719,33 @@ async def archive_user(
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
-    # OWNER can only deactivate users in their own school
-    if user.school_id:
+    # OWNER: can only deactivate users in their own school
+    if user_context["user_role"] == UserRole.OWNER and user.school_id:
         await ValidationHelper.validate_owner_school_access_for_entity(
             user_context, current_user, session, user.school_id, "user"
         )
 
+    # BRANCH_ADMIN: can only deactivate users assigned to their branches
+    if user_context["user_role"] == UserRole.BRANCH_ADMIN:
+        my_branch_ids = await ValidationHelper.get_user_filtered_branch_ids(current_user, session)
+        if my_branch_ids is not None:
+            target_branches = await BranchAssignmentService(session).get_user_assigned_branches(user.id)
+            target_branch_ids = [b.id for b in target_branches]
+            if not any(bid in my_branch_ids for bid in target_branch_ids):
+                # Also allow if user has no branch assignments but belongs to same school
+                # (e.g. an OWNER-level user in the school — but BRANCH_ADMIN shouldn't archive OWNER)
+                if user.role in [UserRole.OWNER, UserRole.GLOBAL_ADMIN]:
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail="Branch Admins cannot deactivate Owner or Global Admin accounts"
+                    )
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="You can only deactivate users assigned to your branches"
+                )
+
     if not user.is_active:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="User is already deactivated")
+        return {"message": "User is already deactivated"}
 
     updated = await user_service.update_user(user_id=user_id, is_active=False)
     if not updated:

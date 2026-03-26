@@ -61,7 +61,7 @@ class PermissionChecker:
             EntityType.SCHOOL: [Action.READ],
             EntityType.BRANCH: [Action.READ, Action.UPDATE, Action.LIST],  # Only assigned branches
             EntityType.STUDENT: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # Only in assigned branches
-            EntityType.USER: [Action.CREATE, Action.READ, Action.UPDATE, Action.LIST],  # Can create Teachers, Parents in assigned branches
+            EntityType.USER: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # Can manage Teachers, Parents in assigned branches
             EntityType.MEDIA: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST, Action.APPROVE, Action.PUBLISH],  # Only in assigned branches
             EntityType.MEDIA_FOLDER: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # Only in assigned branches
             EntityType.SCHOOL_CLASS: [Action.CREATE, Action.READ, Action.UPDATE, Action.DELETE, Action.LIST],  # Classes in assigned branches
