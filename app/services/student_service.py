@@ -11,8 +11,9 @@ from sqlalchemy import func, desc, and_
 
 from app.models.student import Student
 from app.models.branch import Branch
-from app.models.user import User
+from app.models.user import User, UserRole
 from app.schemas.entities import StudentCreate, StudentUpdate, EntityListParams
+from app.core.phone_utils import normalize_phone
 
 
 class StudentService:
@@ -22,7 +23,7 @@ class StudentService:
         self.session = session
     
     async def create_student(self, student_data: StudentCreate) -> Optional[Student]:
-        """Create a new student."""
+        """Create a new student and ensure parent User accounts exist."""
         try:
             # Verify branch exists
             branch_exists = await self.session.execute(
@@ -47,6 +48,36 @@ class StudentService:
             )
             
             self.session.add(student)
+            await self.session.flush()  # get student.id without committing yet
+
+            # Auto-create parent User accounts for each parent phone provided.
+            # Existing accounts (same phone) are left untouched.
+            parent_pairs = []
+            father_phone = getattr(student_data, 'father_phone', None)
+            father_name  = getattr(student_data, 'father_name', None)
+            mother_phone = getattr(student_data, 'mother_phone', None)
+            mother_name  = getattr(student_data, 'mother_name', None)
+
+            if father_phone:
+                parent_pairs.append((father_phone, father_name or "Father"))
+            if mother_phone:
+                parent_pairs.append((mother_phone, mother_name or "Mother"))
+
+            for phone, name in parent_pairs:
+                # Check whether a user with this phone already exists
+                existing = await self.session.execute(
+                    select(User).where(User.phone == phone)
+                )
+                if existing.scalar_one_or_none() is None:
+                    parent_user = User(
+                        name=name,
+                        phone=phone,
+                        role=UserRole.PARENT,
+                        school_id=getattr(student_data, 'school_id', None),
+                        is_active=True,
+                    )
+                    self.session.add(parent_user)
+
             await self.session.commit()
             await self.session.refresh(student)
             return student
@@ -173,7 +204,7 @@ class StudentService:
         student_id: UUID, 
         student_data: StudentUpdate
     ) -> Optional[Student]:
-        """Update a student."""
+        """Update a student, ensuring parent User accounts exist for any new phones."""
         student = await self.get_student_by_id(student_id)
         if not student:
             return None
@@ -186,6 +217,33 @@ class StudentService:
         student.updated_at = datetime.utcnow()
         
         try:
+            # Auto-create parent User accounts for any new/changed phones
+            parent_pairs = []
+            if 'father_phone' in update_data and update_data['father_phone']:
+                parent_pairs.append((
+                    update_data['father_phone'],
+                    update_data.get('father_name') or student.father_name or "Father"
+                ))
+            if 'mother_phone' in update_data and update_data['mother_phone']:
+                parent_pairs.append((
+                    update_data['mother_phone'],
+                    update_data.get('mother_name') or student.mother_name or "Mother"
+                ))
+
+            for phone, name in parent_pairs:
+                existing = await self.session.execute(
+                    select(User).where(User.phone == phone)
+                )
+                if existing.scalar_one_or_none() is None:
+                    parent_user = User(
+                        name=name,
+                        phone=phone,
+                        role=UserRole.PARENT,
+                        school_id=student.school_id,
+                        is_active=True,
+                    )
+                    self.session.add(parent_user)
+
             await self.session.commit()
             await self.session.refresh(student)
             return student

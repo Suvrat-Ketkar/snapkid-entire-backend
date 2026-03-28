@@ -8,7 +8,7 @@ import time
 import json
 from pathlib import Path
 
-from .api import auth, schools, branches, students, users, media, backoffice_auth, backoffice_schools, admin
+from .api import auth, schools, branches, students, users, media, backoffice_auth, backoffice_schools, admin, telegram
 from .api import school_classes
 from .core.settings import settings
 
@@ -136,6 +136,9 @@ app.include_router(backoffice_schools.router, prefix=settings.API_V1_STR)
 
 # Admin utilities (Global Admin only)
 app.include_router(admin.router, prefix=settings.API_V1_STR)
+
+# Telegram bot webhook and setup
+app.include_router(telegram.router, prefix=settings.API_V1_STR)
 
 # Serve uploaded files (for development)
 uploads_dir = Path("uploads")

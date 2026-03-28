@@ -58,6 +58,9 @@ class Settings(BaseSettings):
     TWILIO_AUTH_TOKEN: Optional[str] = Field(None, env="TWILIO_AUTH_TOKEN")
     TWILIO_PHONE_NUMBER: Optional[str] = Field(None, env="TWILIO_PHONE_NUMBER")
     
+    # Telegram Bot
+    TELEGRAM_HTTP_API: Optional[str] = Field(None, env="TELEGRAM_HTTP_API")
+    
     @validator("CORS_ORIGINS", pre=True)
     def assemble_cors_origins(cls, v):
         """Parse CORS origins from string or list."""

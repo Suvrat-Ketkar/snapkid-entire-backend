@@ -27,6 +27,7 @@ from app.schemas.media import (
 from app.models.media import MediaType, MediaStatus
 from app.models.user import UserRole
 from app.services.ai_service import AIService, run_media_processing_background
+from app.services.telegram_service import notify_parents_for_media
 from fastapi import BackgroundTasks
 
 
@@ -1092,6 +1093,7 @@ async def reject_media(
 @router.post("/{media_id}/publish", response_model=MediaResponse)
 async def publish_media(
     media_id: UUID,
+    background_tasks: BackgroundTasks,
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -1125,10 +1127,20 @@ async def publish_media(
     await session.commit()
     await session.refresh(media)
     
-    # Return enriched response with presigned URL
-    folder_service = MediaFolderService(session)
+    # Enrich response and schedule Telegram notifications in background
     enriched = await enrich_media_with_presigned_urls([media], session)
-    return enriched[0]
+    enriched_item = enriched[0]
+    presigned_url = enriched_item.get("presigned_url") or ""
+    if presigned_url:
+        caption = f"📸 New photo from school is ready for you to view!"
+        background_tasks.add_task(
+            notify_parents_for_media,
+            media_id=media_id,
+            presigned_url=presigned_url,
+            caption=caption,
+            session=session,
+        )
+    return enriched_item
 
 
 # ==================== BULK ACTION ENDPOINTS ====================
@@ -1204,6 +1216,7 @@ async def bulk_reject_media(
 @router.post("/bulk-publish", response_model=BulkActionResponse)
 async def bulk_publish_media(
     request: BulkMediaRequest,
+    background_tasks: BackgroundTasks,
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -1215,6 +1228,7 @@ async def bulk_publish_media(
     media_service = MediaService(session)
     success_count = 0
     failed_ids = []
+    published_media = []
     
     from datetime import datetime, timedelta
     
@@ -1225,10 +1239,26 @@ async def bulk_publish_media(
             # P0 FIX Issue 6.2: Reset expiry to +30 days from publish date
             media.expires_at = datetime.utcnow() + timedelta(days=30)
             success_count += 1
+            published_media.append(media)
         else:
             failed_ids.append(media_id)
     
     await session.commit()
+
+    # Schedule Telegram notifications for each successfully published item
+    enriched_list = await enrich_media_with_presigned_urls(published_media, session) if published_media else []
+    for enriched_item in enriched_list:
+        presigned_url = enriched_item.get("presigned_url") or ""
+        if presigned_url:
+            caption = "📸 New photo from school is ready for you to view!"
+            background_tasks.add_task(
+                notify_parents_for_media,
+                media_id=enriched_item["id"],
+                presigned_url=presigned_url,
+                caption=caption,
+                session=session,
+            )
+
     return BulkActionResponse(success_count=success_count, failed_ids=failed_ids)
 
 

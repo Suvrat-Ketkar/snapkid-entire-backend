@@ -40,6 +40,9 @@ class User(BaseTable, table=True):
     otp_secret: Optional[str] = Field(None, max_length=100)  # Increased for bcrypt hashes
     last_login: Optional[datetime] = Field(None)
     
+    # Telegram Integration
+    telegram_chat_id: Optional[str] = Field(None, max_length=50, index=True)
+    
     # Foreign Keys with proper constraints based on role  
     # For Global Admin, school_id will be NULL, for others it will reference actual schools
     school_id: Optional[UUID] = Field(None, foreign_key="school.id", index=True, description="NULL for Global Admin, specific school ID for others")
