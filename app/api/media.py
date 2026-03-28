@@ -574,6 +574,62 @@ async def list_media(
     )
 
 
+@router.get("/dashboard-gallery")
+async def get_dashboard_gallery(
+    current_user: Dict[str, Any] = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session)
+):
+    """
+    Get the 5 most recent approved/published photos for the admin dashboard gallery.
+
+    Returns media with status AI_APPROVED, ADMIN_APPROVED, or PUBLISHED_TO_PARENTS,
+    filtered by the user's accessible branch(es). Includes presigned S3 URLs.
+
+    **Permissions:** Global Admin, Owner, Branch Admin.
+    """
+    user_role = current_user.get("role")
+
+    allowed_roles = [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]
+    if user_role not in allowed_roles:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Insufficient permissions to access gallery"
+        )
+
+    # Resolve which branches this user can see
+    branch_ids = await ValidationHelper.get_user_filtered_branch_ids(current_user, session)
+
+    from sqlalchemy import select
+    from app.models.media import Media, MediaFolder
+
+    approved_statuses = [
+        MediaStatus.AI_APPROVED,
+        MediaStatus.ADMIN_APPROVED,
+        MediaStatus.PUBLISHED_TO_PARENTS,
+    ]
+
+    query = (
+        select(Media)
+        .join(MediaFolder, Media.folder_id == MediaFolder.id)
+        .where(Media.status.in_(approved_statuses))
+        .where(Media.media_type == MediaType.PHOTO)
+        .order_by(Media.created_at.desc())
+        .limit(5)
+    )
+
+    # branch_ids == None means "all branches" (e.g. global admin with no filter)
+    if branch_ids is not None:
+        query = query.where(MediaFolder.branch_id.in_(branch_ids))
+
+    result = await session.execute(query)
+    media_list = list(result.scalars().all())
+
+    # Enrich with presigned URLs, branch_id, and ai_metadata
+    enriched = await enrich_media_with_presigned_urls(media_list, session)
+
+    return {"photos": enriched}
+
+
 @router.get("/{media_id}", response_model=MediaResponse)
 async def get_media(
     media_id: UUID,
