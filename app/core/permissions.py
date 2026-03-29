@@ -232,11 +232,11 @@ class PermissionChecker:
                     detail="Branch Admins cannot delete users"
                 )
             
-            # Branch Admins can only create Teachers and Parents
-            if target_user_role not in [UserRole.TEACHER, UserRole.PARENT] and action == Action.CREATE:
+            # Branch Admins can create Teachers and other Branch Admins
+            if action == Action.CREATE and target_user_role not in [UserRole.TEACHER, UserRole.BRANCH_ADMIN]:
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
-                    detail="Branch Admins can only create Teachers and Parents"
+                    detail="Branch Admins can only create Teachers and Branch Admins"
                 )
         
         elif user_role in [UserRole.TEACHER, UserRole.PARENT]:

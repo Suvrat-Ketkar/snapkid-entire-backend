@@ -126,6 +126,10 @@ class StudentUpdate(BaseModel):
     mother_name: Optional[str] = Field(None, max_length=255)
     mother_phone: Optional[str] = Field(None, min_length=10, max_length=20)
     medical_notes: Optional[str] = Field(None, max_length=1000)
+    school_class_id: Optional[UUID] = Field(
+        None,
+        description="Optional class ID to assign the student to."
+    )
 
     @validator('date_of_birth')
     def validate_date_of_birth(cls, v):
@@ -140,6 +144,7 @@ class StudentResponse(StudentBase):
     id: UUID
     branch_id: UUID
     school_id: Optional[UUID]
+    school_class_id: Optional[UUID]
     created_at: datetime
     updated_at: datetime
 
@@ -169,6 +174,7 @@ class UserCreateRequest(BaseModel):
     branch_id: Optional[UUID] = None
     email: Optional[str] = Field(None, max_length=255)
     is_active: bool = True
+    class_ids: Optional[List[UUID]] = Field(None, description="Class IDs to assign (for TEACHER role only)")
 
     @validator('phone')
     def validate_phone(cls, v):

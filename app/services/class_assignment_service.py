@@ -1,6 +1,6 @@
 """Class assignment service for managing TEACHER assignments."""
 
-from typing import List
+from typing import Dict, List
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -49,11 +49,10 @@ class ClassAssignmentService:
 
             if assignments:
                 self.session.add_all(assignments)
-                await self.session.commit()
-                return True
-            else:
-                await self.session.rollback()
-                return False
+
+            # Always commit — even if assignments is empty (clears all existing)
+            await self.session.commit()
+            return True
 
         except IntegrityError:
             await self.session.rollback()
@@ -67,6 +66,26 @@ class ClassAssignmentService:
             .order_by(SchoolClass.name)
         )
         return result.scalars().all()
+
+    async def get_class_assignments_for_user_ids(self, user_ids: List[UUID]) -> Dict[UUID, List[UUID]]:
+        """Get class assignment mapping for multiple user IDs.
+
+        Returns a dict mapping user_id -> list of class UUIDs
+        """
+        if not user_ids:
+            return {}
+
+        result = await self.session.execute(
+            select(ClassAssignment.user_id, ClassAssignment.school_class_id)
+            .where(ClassAssignment.user_id.in_(user_ids))
+        )
+
+        mapping: Dict[UUID, List[UUID]] = {}
+        for row in result.fetchall():
+            uid, cid = row
+            mapping.setdefault(uid, []).append(cid)
+
+        return mapping
 
     async def get_class_assigned_users(self, school_class_id: UUID) -> List[User]:
         result = await self.session.execute(

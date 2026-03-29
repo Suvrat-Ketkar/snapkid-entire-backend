@@ -17,6 +17,7 @@ from app.core.storage import storage, FileValidator
 from app.core.settings import settings
 from app.services.student_service import StudentService
 from app.services.branch_service import BranchService
+from app.services.school_class_service import SchoolClassService
 from app.models.user import UserRole
 from app.models.student import StudentFace
 from app.schemas.entities import (
@@ -183,14 +184,31 @@ async def create_student(
             detail="Student school_id must match the branch's school_id"
         )
 
-    # --- 5️⃣ Handle class assignment for TEACHER role ---
-    if current_user["role"] == UserRole.TEACHER and student_data.school_class_id:
-        await ValidationHelper.validate_teacher_class_access(
-            UUID(current_user["sub"]),
-            student_data.school_class_id,
-            session
-        )
-        # If no class_id provided, we'll create the student without a class
+    # --- 5️⃣ Handle class assignment validation ---
+    if student_data.school_class_id:
+        class_service = SchoolClassService(session)
+        school_class = await class_service.get_class_by_id(student_data.school_class_id)
+        
+        if not school_class:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Class with ID {student_data.school_class_id} not found"
+            )
+        
+        # Verify class belongs to the student's school
+        if school_class.school_id != branch.school_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Selected class does not belong to the student's school"
+            )
+        
+        # If teacher, also validate teacher has access to this class
+        if current_user["role"] == UserRole.TEACHER:
+            await ValidationHelper.validate_teacher_class_access(
+                UUID(current_user["sub"]),
+                student_data.school_class_id,
+                session
+            )
 
     # --- 6️⃣ Create student ---
     student_service = StudentService(session)
@@ -623,6 +641,24 @@ async def update_student(
     await ValidationHelper.validate_student_access(
         current_user, session, student.branch_id, (student.father_phone, student.mother_phone)
     )
+    
+    # Validate school_class_id if provided
+    if student_data.school_class_id:
+        class_service = SchoolClassService(session)
+        school_class = await class_service.get_class_by_id(student_data.school_class_id)
+        
+        if not school_class:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Class with ID {student_data.school_class_id} not found"
+            )
+        
+        # Verify class belongs to student's school
+        if school_class.school_id != student.school_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Selected class does not belong to the student's school"
+            )
     
     # Update student
     updated_student = await student_service.update_student(student_id, student_data)

@@ -15,6 +15,7 @@ from app.services.user_service import UserService
 from app.services.branch_service import BranchService
 from app.services.school_service import SchoolService
 from app.services.branch_assignment_service import BranchAssignmentService
+from app.services.class_assignment_service import ClassAssignmentService
 from app.models.user import UserRole
 from app.schemas.entities import (
     UserCreateRequest,
@@ -132,6 +133,12 @@ async def create_user(
                 detail="Failed to create branch assignment for the user"
             )
 
+    # Assign classes to teacher if class_ids provided
+    if user and user.role == UserRole.TEACHER and user_data.class_ids:
+        from app.services.class_assignment_service import ClassAssignmentService
+        class_service = ClassAssignmentService(session)
+        await class_service.assign_classes_to_user(user.id, user_data.class_ids)
+
     return user
 
 
@@ -217,6 +224,11 @@ async def list_users(
         user_ids = [u.id for u in users]
         assign_map = await assignment_service.get_assignments_for_user_ids(user_ids)
 
+        # Batch-fetch class assignments for all teachers in the page
+        class_assignment_service = ClassAssignmentService(session)
+        teacher_ids = [u.id for u in users if u.role == UserRole.TEACHER]
+        class_map = await class_assignment_service.get_class_assignments_for_user_ids(teacher_ids)
+
         for u in users:
             assigned_list = assign_map.get(u.id) or []
             selected_branch = None
@@ -234,6 +246,7 @@ async def list_users(
             # Build a Pydantic response object instead of mutating the ORM instance
             u_data = u.dict()
             u_data['assigned_branch_id'] = selected_branch
+            u_data['assigned_class_ids'] = class_map.get(u.id, [])
             users_out.append(UserResponse(**u_data))
     else:
         users_out = []
@@ -788,3 +801,63 @@ async def activate_user(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Failed to activate user")
 
     return {"message": "User activated successfully"}
+
+
+from pydantic import BaseModel as _BaseModel
+from typing import List as _List
+
+class ClassAssignmentRequest(_BaseModel):
+    class_ids: _List[UUID]
+
+
+@router.post("/{user_id}/assign-classes")
+async def assign_classes_to_user(
+    user_id: UUID,
+    body: ClassAssignmentRequest,
+    current_user: dict = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session)
+):
+    """
+    Assign (replace) classes for a TEACHER user.
+
+    **Permissions:** OWNER, BRANCH_ADMIN, GLOBAL_ADMIN.
+    - Replaces all existing class assignments with the provided list.
+    """
+    _validator = create_consolidated_validator(EntityType.USER, Action.UPDATE)
+    user_context = await _validator(current_user, session)
+
+    user_service = UserService(session)
+    user = await user_service.get_user_by_id(user_id)
+
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+
+    if user.role != UserRole.TEACHER:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Class assignments are only applicable to TEACHER users"
+        )
+
+    # BRANCH_ADMIN: ensure target user is in one of their branches
+    if user_context["user_role"] == UserRole.BRANCH_ADMIN:
+        my_branch_ids = await ValidationHelper.get_user_filtered_branch_ids(current_user, session)
+        if my_branch_ids is not None:
+            target_branches = await BranchAssignmentService(session).get_user_assigned_branches(user.id)
+            target_branch_ids = [b.id for b in target_branches]
+            if not any(bid in my_branch_ids for bid in target_branch_ids):
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="You can only manage classes for teachers in your branches"
+                )
+
+    from app.services.class_assignment_service import ClassAssignmentService
+    class_assignment_service = ClassAssignmentService(session)
+    success = await class_assignment_service.assign_classes_to_user(user.id, body.class_ids)
+
+    if not success and body.class_ids:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Failed to assign classes. Ensure the class IDs are valid and belong to the teacher's school."
+        )
+
+    return {"message": "Classes assigned successfully"}
