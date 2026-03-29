@@ -15,7 +15,7 @@ from .core.settings import settings
 # Configure logging for debug mode
 if settings.DEBUG:
     logging.basicConfig(
-        level=logging.DEBUG,
+        level=logging.INFO,
         format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
         handlers=[
             logging.StreamHandler(),
