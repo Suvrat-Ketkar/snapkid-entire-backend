@@ -25,28 +25,6 @@ from app.schemas.entities import (
 # Create router
 router = APIRouter(prefix="/branches", tags=["branches"])
 
-# Consolidated validators (use as Depends in endpoint signatures)
-_branch_create_validator = create_consolidated_validator(EntityType.BRANCH, Action.CREATE)
-_branch_list_validator = create_consolidated_validator(EntityType.BRANCH, Action.LIST)
-_branch_read_validator = create_consolidated_validator(EntityType.BRANCH, Action.READ)
-_branch_update_validator = create_consolidated_validator(EntityType.BRANCH, Action.UPDATE)
-_branch_delete_validator = create_consolidated_validator(EntityType.BRANCH, Action.DELETE)
-
-async def _branch_create_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
-    return await _branch_create_validator(current_user, session)
-
-async def _branch_list_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
-    return await _branch_list_validator(current_user, session)
-
-async def _branch_read_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
-    return await _branch_read_validator(current_user, session)
-
-async def _branch_update_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
-    return await _branch_update_validator(current_user, session)
-
-async def _branch_delete_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
-    return await _branch_delete_validator(current_user, session)
-
 
 # @router.post("/", response_model=BranchResponse, status_code=status.HTTP_201_CREATED)
 # async def create_branch(
@@ -108,7 +86,7 @@ async def _branch_delete_context(current_user: Dict[str, Any] = Depends(get_curr
 @router.post("/", response_model=BranchResponse, status_code=status.HTTP_201_CREATED)
 async def create_branch(
     branch_data: BranchCreate,
-    user_context: Dict[str, Any] = Depends(_branch_create_context),
+    user_context: Dict[str, Any] = Depends(create_consolidated_validator(EntityType.BRANCH, Action.CREATE)),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -168,7 +146,7 @@ async def list_branches(
     search: str = Query(None, description="Search term"),
     school_id: UUID = Query(None, description="Filter by school ID"),
     include_archived: bool = Query(False, description="Include archived branches (soft-deleted) in results"),
-    user_context: Dict[str, Any] = Depends(_branch_list_context),
+    user_context: Dict[str, Any] = Depends(create_consolidated_validator(EntityType.BRANCH, Action.LIST)),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -193,9 +171,9 @@ async def list_branches(
     """
     # user_context provided by dependency injection
     
-    # Get branch filtering based on user role
+    # Get branch filtering based on user role (pass pre-loaded user_context to avoid repeat DB hit)
     branch_ids_filter = await ValidationHelper.get_user_filtered_branch_ids(
-        current_user, session
+        current_user, session, user_context=user_context
     )
     
     # Handle empty access case for BRANCH_ADMIN with no assignments
@@ -246,7 +224,7 @@ async def list_branches(
 @router.get("/{branch_id}", response_model=BranchResponse)
 async def get_branch(
     branch_id: UUID,
-    user_context: Dict[str, Any] = Depends(_branch_read_context),
+    user_context: Dict[str, Any] = Depends(create_consolidated_validator(EntityType.BRANCH, Action.READ)),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -297,7 +275,7 @@ async def get_branch(
 async def update_branch(
     branch_id: UUID,
     branch_data: BranchUpdate,
-    user_context: Dict[str, Any] = Depends(_branch_update_context),
+    user_context: Dict[str, Any] = Depends(create_consolidated_validator(EntityType.BRANCH, Action.UPDATE)),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -352,7 +330,7 @@ async def update_branch(
 @router.delete("/{branch_id}")
 async def delete_branch(
     branch_id: UUID,
-    user_context: Dict[str, Any] = Depends(_branch_delete_context),
+    user_context: Dict[str, Any] = Depends(create_consolidated_validator(EntityType.BRANCH, Action.DELETE)),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -411,7 +389,7 @@ async def delete_branch(
 @router.post("/{branch_id}/archive")
 async def archive_branch(
     branch_id: UUID,
-    user_context: Dict[str, Any] = Depends(_branch_delete_context),
+    user_context: Dict[str, Any] = Depends(create_consolidated_validator(EntityType.BRANCH, Action.DELETE)),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -461,7 +439,7 @@ async def archive_branch(
 @router.post("/{branch_id}/unarchive")
 async def unarchive_branch(
     branch_id: UUID,
-    user_context: Dict[str, Any] = Depends(_branch_update_context),
+    user_context: Dict[str, Any] = Depends(create_consolidated_validator(EntityType.BRANCH, Action.UPDATE)),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -514,29 +492,27 @@ async def list_archived_branches(
     page_size: int = Query(20, ge=1, le=100, description="Items per page"),
     search: str = Query(None, description="Search term"),
     school_id: UUID = Query(None, description="Filter by school ID"),
+    user_context: Dict[str, Any] = Depends(create_consolidated_validator(EntityType.BRANCH, Action.LIST)),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
     """
     List archived branches with pagination.
-    
+
     **Permissions:**
     - **GLOBAL_ADMIN**: Can see all archived branches in the system
     - **OWNER**: Can see archived branches within their school only
-    
+
     **Query Parameters:**
     - **page**: Page number (default: 1)
     - **page_size**: Items per page (1-100, default: 20)
     - **search**: Search term for branch names
     - **school_id**: Filter by school ID (optional)
-    
+
     **Access Control:**
     - Only owners and global admins can view archived branches
     - OWNER users see only archived branches from their school
     """
-    # Check permissions and get user context
-    user_context = await _branch_list_context()
-    
     # Only owners and global admins can view archived branches
     if user_context["user_role"] not in [UserRole.GLOBAL_ADMIN, UserRole.OWNER]:
         raise HTTPException(

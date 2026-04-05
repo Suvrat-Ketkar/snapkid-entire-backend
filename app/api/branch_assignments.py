@@ -19,28 +19,6 @@ from pydantic import BaseModel
 # Create router
 router = APIRouter(prefix="/branch-assignments", tags=["branch-assignments"])
 
-# Consolidated validators
-_user_update_validator = create_consolidated_validator(EntityType.USER, Action.UPDATE)
-_user_read_validator = create_consolidated_validator(EntityType.USER, Action.READ)
-_branch_read_validator = create_consolidated_validator(EntityType.BRANCH, Action.READ)
-_school_read_validator = create_consolidated_validator(EntityType.SCHOOL, Action.READ)
-_user_delete_validator = create_consolidated_validator(EntityType.USER, Action.DELETE)
-
-async def _user_update_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
-    return await _user_update_validator(current_user, session)
-
-async def _user_read_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
-    return await _user_read_validator(current_user, session)
-
-async def _branch_read_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
-    return await _branch_read_validator(current_user, session)
-
-async def _school_read_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
-    return await _school_read_validator(current_user, session)
-
-async def _user_delete_context(current_user: Dict[str, Any] = Depends(get_current_user), session: AsyncSession = Depends(get_session)) -> Dict[str, Any]:
-    return await _user_delete_validator(current_user, session)
-
 
 class BranchAssignmentRequest(BaseModel):
     """Schema for assigning branches to a BRANCH_ADMIN user."""
@@ -48,21 +26,10 @@ class BranchAssignmentRequest(BaseModel):
     branch_ids: List[UUID]
 
 
-class BranchAssignmentResponse(BaseModel):
-    """Schema for branch assignment response."""
-    id: UUID
-    user_id: UUID
-    branch_id: UUID
-    user_name: str
-    branch_name: str
-    created_at: str
-    updated_at: str
-
-
 @router.post("/assign", status_code=status.HTTP_201_CREATED)
 async def assign_branches_to_user(
     assignment_data: BranchAssignmentRequest,
-    user_context: Dict[str, Any] = Depends(_user_update_context),
+    user_context: Dict[str, Any] = Depends(create_consolidated_validator(EntityType.USER, Action.UPDATE)),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -123,7 +90,7 @@ async def assign_branches_to_user(
 @router.get("/user/{user_id}/branches")
 async def get_user_assigned_branches(
     user_id: UUID,
-    user_context: Dict[str, Any] = Depends(_user_read_context),
+    user_context: Dict[str, Any] = Depends(create_consolidated_validator(EntityType.USER, Action.READ)),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -172,7 +139,7 @@ async def get_user_assigned_branches(
 @router.get("/branch/{branch_id}/users")
 async def get_branch_assigned_users(
     branch_id: UUID,
-    user_context: Dict[str, Any] = Depends(_branch_read_context),
+    user_context: Dict[str, Any] = Depends(create_consolidated_validator(EntityType.BRANCH, Action.READ)),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -219,7 +186,7 @@ async def get_branch_assigned_users(
 @router.get("/school/{school_id}")
 async def get_school_assignments(
     school_id: UUID,
-    user_context: Dict[str, Any] = Depends(_school_read_context),
+    user_context: Dict[str, Any] = Depends(create_consolidated_validator(EntityType.SCHOOL, Action.READ)),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):
@@ -248,7 +215,7 @@ async def get_school_assignments(
 async def remove_user_from_branch(
     user_id: UUID,
     branch_id: UUID,
-    user_context: Dict[str, Any] = Depends(_user_delete_context),
+    user_context: Dict[str, Any] = Depends(create_consolidated_validator(EntityType.USER, Action.DELETE)),
     current_user: Dict[str, Any] = Depends(get_current_user),
     session: AsyncSession = Depends(get_session)
 ):

@@ -54,6 +54,7 @@ class MediaCreate(BaseModel):
     file_size: Optional[int] = None
     mime_type: Optional[str] = None
     folder_id: UUID
+    branch_id: Optional[UUID] = None  # Denormalized from folder; set on upload
     student_id: Optional[UUID] = None
     uploaded_by: UUID
     status: MediaStatus = MediaStatus.PENDING
@@ -144,3 +145,37 @@ class MediaDownloadResponse(BaseModel):
     download_url: str
     expires_at: datetime
     filename: str
+
+
+# ---------------------------------------------------------------------------
+# Bulk action schemas (Issue 15 fix — moved from app/api/media.py)
+# ---------------------------------------------------------------------------
+
+class BulkMediaRequest(BaseModel):
+    """Request body for bulk media actions."""
+    media_ids: List[UUID]
+
+
+class BulkActionResponse(BaseModel):
+    """Response for bulk approve/reject/publish operations."""
+    success_count: int
+    failed_ids: List[UUID]
+
+
+# ---------------------------------------------------------------------------
+# Admin maintenance job schemas (Issue 15 fix — moved from app/api/media.py)
+# ---------------------------------------------------------------------------
+
+class RetryPendingResponse(BaseModel):
+    success_count: int
+    failed_count: int
+    processed_ids: List[str]
+    total_processed: int
+
+
+class CleanupExpiredResponse(BaseModel):
+    success_count: int
+    failed_count: int
+    deleted_ids: List[str]
+    errors: List[dict]
+    total_processed: int

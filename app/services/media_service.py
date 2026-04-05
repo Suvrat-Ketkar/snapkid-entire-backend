@@ -53,39 +53,6 @@ class MediaFolderService:
         )
         return result.scalar_one_or_none()
     
-    async def get_folders_by_branch(
-        self, 
-        branch_id: UUID, 
-        params: MediaFolderListParams
-    ) -> Tuple[List[MediaFolder], int]:
-        """Get media folders for a specific branch with pagination."""
-        
-        # Build base query
-        query = select(MediaFolder).where(MediaFolder.branch_id == branch_id)
-        
-        # Add search filter
-        if params.search:
-            query = query.where(
-                or_(
-                    MediaFolder.name.ilike(f"%{params.search}%"),
-                    MediaFolder.description.ilike(f"%{params.search}%")
-                )
-            )
-        
-        # Get total count
-        count_query = select(func.count()).select_from(query.subquery())
-        total_result = await self.session.execute(count_query)
-        total = total_result.scalar()
-        
-        # Add pagination
-        offset = (params.page - 1) * params.page_size
-        query = query.offset(offset).limit(params.page_size)
-        query = query.order_by(MediaFolder.created_at.desc())
-        
-        result = await self.session.execute(query)
-        folders = result.scalars().all()
-        
-        return list(folders), total
     
     async def get_all_folders(
         self, 
@@ -231,6 +198,7 @@ class MediaService:
                 file_size=media_data.file_size,
                 mime_type=media_data.mime_type,
                 folder_id=media_data.folder_id,
+                branch_id=media_data.branch_id,
                 student_id=media_data.student_id,
                 uploaded_by=media_data.uploaded_by,
                 status=media_data.status or MediaStatus.PENDING
@@ -251,43 +219,6 @@ class MediaService:
             select(Media).where(Media.id == media_id)
         )
         return result.scalar_one_or_none()
-    
-    async def get_media_by_folder(
-        self, 
-        folder_id: UUID, 
-        params: MediaListParams
-    ) -> Tuple[List[Media], int]:
-        """Get media for a specific folder with pagination."""
-        
-        # Build base query
-        query = select(Media).where(Media.folder_id == folder_id)
-        
-        # Add filters
-        if params.media_type:
-            query = query.where(Media.media_type == params.media_type)
-        
-        if params.student_id:
-            query = query.where(Media.student_id == params.student_id)
-        
-        if params.search:
-            query = query.where(
-                Media.original_filename.ilike(f"%{params.search}%")
-            )
-        
-        # Get total count
-        count_query = select(func.count()).select_from(query.subquery())
-        total_result = await self.session.execute(count_query)
-        total = total_result.scalar()
-        
-        # Add pagination
-        offset = (params.page - 1) * params.page_size
-        query = query.offset(offset).limit(params.page_size)
-        query = query.order_by(Media.created_at.desc())
-        
-        result = await self.session.execute(query)
-        media = result.scalars().all()
-        
-        return list(media), total
     
     async def get_all_media(
         self, 
@@ -390,16 +321,6 @@ class MediaService:
         await self.session.commit()
         return media
     
-    async def get_media_by_student(
-        self, 
-        student_id: UUID, 
-        params: MediaListParams
-    ) -> Tuple[List[Media], int]:
-        """Get all media for a specific student."""
-        # Set student_id in params and use get_all_media
-        params.student_id = student_id
-        return await self.get_all_media(params)
-    
     async def get_expired_media(self, batch_size: int = 100) -> List[Media]:
         """Get media that has expired (for cleanup jobs)."""
         query = select(Media).where(
@@ -409,18 +330,41 @@ class MediaService:
         result = await self.session.execute(query)
         return list(result.scalars().all())
     
-    async def get_media_for_review(self, branch_id: Optional[UUID] = None) -> List[Media]:
-        """Get media items that require review."""
-        query = select(Media).where(Media.status == MediaStatus.REVIEW_REQUIRED)
-        
-        if branch_id:
-            # Join with folder to filter by branch
-            query = query.join(MediaFolder).where(MediaFolder.branch_id == branch_id)
-            
+    async def get_media_for_review(
+        self,
+        status: Optional[MediaStatus] = None,
+        folder_id: Optional[UUID] = None,
+        branch_ids: Optional[List[UUID]] = None,
+        params: Optional[MediaListParams] = None,
+    ) -> Tuple[List[Media], int]:
+        """Get media for review with optional status, folder, and branch filtering."""
+        effective_status = status or MediaStatus.REVIEW_REQUIRED
+        query = select(Media).where(Media.status == effective_status)
+
+        if folder_id:
+            query = query.where(Media.folder_id == folder_id)
+
+        if branch_ids:
+            # Issue 10 fix: filter by branch_id column (no join required)
+            query = query.where(Media.branch_id.in_(branch_ids))
+
+        if params and params.media_type:
+            query = query.where(Media.media_type == params.media_type)
+        if params and params.search:
+            query = query.where(Media.original_filename.ilike(f"%{params.search}%"))
+
         query = query.order_by(Media.created_at.desc())
-        
+
+        count_query = select(func.count()).select_from(query.subquery())
+        total_result = await self.session.execute(count_query)
+        total = total_result.scalar()
+
+        if params:
+            offset = (params.page - 1) * params.page_size
+            query = query.offset(offset).limit(params.page_size)
+
         result = await self.session.execute(query)
-        return result.scalars().all()
+        return list(result.scalars().all()), total
     
     async def bulk_create_media(self, media_list: List[MediaCreate]) -> List[Media]:
         """Bulk create media records."""
@@ -454,86 +398,3 @@ class MediaService:
             await self.session.rollback()
             return []
 
-
-async def cleanup_expired_media(batch_size: int = 100) -> dict:
-    """
-    P1 FIX: Cleanup expired media (30-day retention policy).
-    
-    This function should be called periodically (e.g., daily via cron).
-    It finds media that has passed its expires_at date and:
-    1. Deletes the file from S3 storage
-    2. Deletes associated MediaStudentLink records
-    3. Deletes the media record from database
-    
-    Args:
-        batch_size: Maximum number of media items to process per run
-        
-    Returns:
-        Dict with success_count, failed_count, and processed details
-    """
-    import logging
-    from app.core.database import AsyncSessionLocal
-    from app.core.storage import storage
-    from app.models.media_student_link import MediaStudentLink
-    from sqlalchemy import delete
-    
-    logger = logging.getLogger(__name__)
-    
-    success_count = 0
-    failed_count = 0
-    deleted_ids = []
-    errors = []
-    
-    async with AsyncSessionLocal() as session:
-        media_service = MediaService(session)
-        folder_service = MediaFolderService(session)
-        
-        # Get expired media
-        expired_media = await media_service.get_expired_media(batch_size)
-        
-        logger.info(f"Found {len(expired_media)} expired media items to cleanup")
-        
-        for media in expired_media:
-            try:
-                # Get folder for S3 path
-                folder = await folder_service.get_folder_by_id(media.folder_id)
-                if not folder:
-                    logger.warning(f"Folder not found for media {media.id}, skipping S3 cleanup")
-                else:
-                    # Delete from S3
-                    s3_folder = f"branch_{folder.branch_id}"
-                    try:
-                        await storage.delete_file(media.filename, s3_folder)
-                        logger.info(f"Deleted S3 object: {s3_folder}/{media.filename}")
-                    except Exception as s3_err:
-                        logger.warning(f"Failed to delete S3 file for media {media.id}: {s3_err}")
-                        # Continue anyway - we still want to clean DB
-                
-                # Delete MediaStudentLink associations
-                await session.execute(
-                    delete(MediaStudentLink).where(MediaStudentLink.media_id == media.id)
-                )
-                
-                # Delete media record
-                await session.delete(media)
-                await session.commit()
-                
-                deleted_ids.append(str(media.id))
-                success_count += 1
-                logger.info(f"Successfully cleaned up expired media {media.id}")
-                
-            except Exception as e:
-                await session.rollback()
-                logger.error(f"Failed to cleanup media {media.id}: {e}")
-                errors.append({"media_id": str(media.id), "error": str(e)})
-                failed_count += 1
-    
-    logger.info(f"Cleanup complete: {success_count} deleted, {failed_count} failed")
-    
-    return {
-        "success_count": success_count,
-        "failed_count": failed_count,
-        "deleted_ids": deleted_ids,
-        "errors": errors,
-        "total_processed": len(expired_media)
-    }

@@ -83,6 +83,9 @@ class Media(BaseTable, table=True):
     
     # Foreign Keys
     folder_id: UUID = Field(foreign_key="mediafolder.id", index=True)
+    # Denormalized branch_id — mirrors folder.branch_id for O(1) S3-key and URL
+    # construction without a folder join (Issue 6 fix).
+    branch_id: Optional[UUID] = Field(None, foreign_key="branch.id", index=True)
     student_id: Optional[UUID] = Field(None, foreign_key="student.id", index=True)
     uploaded_by: UUID = Field(foreign_key="user.id", index=True)
     

@@ -11,6 +11,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.user import UserRole
 from app.core.permissions import PermissionChecker, EntityType, Action
+from app.services.branch_assignment_service import BranchAssignmentService
+from app.services.class_assignment_service import ClassAssignmentService
 
 
 class ValidationHelper:
@@ -25,18 +27,37 @@ class ValidationHelper:
     ) -> Dict[str, Any]:
         """
         Standard permission check with user context extraction.
-        Eliminates repeated permission + context extraction pattern.
+        For BRANCH_ADMIN users, pre-loads assigned branches into the context
+        so downstream validators don't repeat the DB call.
         """
         user_role = UserRole(current_user["role"])
         PermissionChecker.check_permission(user_role, entity_type, action)
-        
-        return {
+
+        context: Dict[str, Any] = {
             "user_role": user_role,
             "user_id": UUID(current_user["sub"]),
             "user_school_id": current_user.get("school_id"),
             "user_branch_id": current_user.get("branch_id"),
             "user_phone": current_user.get("phone")
         }
+
+        # Pre-load BRANCH_ADMIN assigned branches once per request so all
+        # downstream validators can read context["assigned_branch_ids"] without
+        # hitting the database again.
+        if user_role == UserRole.BRANCH_ADMIN:
+            assignment_service = BranchAssignmentService(session)
+            assigned_branches = await assignment_service.get_user_assigned_branches(context["user_id"])
+            if not assigned_branches:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="You have no branch assignments. Contact your Owner."
+                )
+            context["assigned_branches"] = assigned_branches
+            context["assigned_branch_ids"] = [b.id for b in assigned_branches]
+            # Derive school from first assigned branch (all must share the same school)
+            context["user_school_id"] = str(assigned_branches[0].school_id)
+
+        return context
     
     @staticmethod
     async def get_branch_admin_context(
@@ -50,7 +71,6 @@ class ValidationHelper:
         if current_user.get("role") != UserRole.BRANCH_ADMIN.value:
             return None
         
-        from app.services.branch_assignment_service import BranchAssignmentService
         assignment_service = BranchAssignmentService(session)
         user_id = UUID(current_user["sub"])
         
@@ -75,70 +95,57 @@ class ValidationHelper:
     ) -> None:
         """
         Validate if user can access the target branch based on their role.
-        Handles all role-based branch access logic in one place.
+        Uses branch data pre-loaded into user_context by
+        check_entity_permission_and_get_user_context when available.
         """
         user_role = user_context["user_role"]
-        
-        # Global admin has unrestricted access
+
         if user_role == UserRole.GLOBAL_ADMIN:
-            return  # No restrictions
-        
-        # OWNER - validate branch belongs to their school
-        elif user_role == UserRole.OWNER:
+            return
+
+        if user_role == UserRole.OWNER:
             user_school_id = user_context.get("user_school_id")
-            if user_school_id:
-                # Get the branch to check its school_id
-                from app.services.branch_service import BranchService
-                branch_service = BranchService(session)
-                branch = await branch_service.get_branch_by_id(target_branch_id)
-                
-                if not branch or branch.school_id != UUID(user_school_id):
-                    raise HTTPException(
-                        status_code=status.HTTP_403_FORBIDDEN,
-                        detail="You can only access branches in your assigned school"
-                    )
-            else:
+            if not user_school_id:
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail="OWNER user has no school assignment"
                 )
-        
-        # BRANCH_ADMIN - check assignments
+            from app.services.branch_service import BranchService
+            branch = await BranchService(session).get_branch_by_id(target_branch_id)
+            if not branch or branch.school_id != UUID(user_school_id):
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="You can only access branches in your assigned school"
+                )
+
         elif user_role == UserRole.BRANCH_ADMIN:
-            branch_admin_context = await ValidationHelper.get_branch_admin_context(
-                {"role": user_role.value, "sub": str(user_context["user_id"])}, 
-                session
-            )
-            if branch_admin_context and target_branch_id not in branch_admin_context["assigned_branch_ids"]:
+            # Use pre-loaded assignments from context; fall back to DB only if context
+            # was constructed manually (e.g. inside validate_student_access).
+            assigned_ids = user_context.get("assigned_branch_ids")
+            if assigned_ids is None:
+                branches = await BranchAssignmentService(session).get_user_assigned_branches(
+                    user_context["user_id"]
+                )
+                assigned_ids = [b.id for b in branches]
+            if target_branch_id not in assigned_ids:
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail="You can only access branches assigned to you by the Owner"
                 )
-        
-        # Teacher - use branch in context or assigned branches
+
         elif user_role == UserRole.TEACHER:
             user_branch_id = user_context.get("user_branch_id")
-            if user_branch_id:
-                if UUID(user_branch_id) != target_branch_id:
-                    raise HTTPException(
-                        status_code=status.HTTP_403_FORBIDDEN,
-                        detail="You can only access your assigned branch"
-                    )
+            if user_branch_id and UUID(user_branch_id) == target_branch_id:
                 return
-
-            from app.services.branch_assignment_service import BranchAssignmentService
-
-            assignment_service = BranchAssignmentService(session)
-            assigned_branches = await assignment_service.get_user_assigned_branches(user_context["user_id"])
-            assigned_branch_ids = {branch.id for branch in assigned_branches}
-
-            if target_branch_id not in assigned_branch_ids:
+            assigned_branches = await BranchAssignmentService(session).get_user_assigned_branches(
+                user_context["user_id"]
+            )
+            if target_branch_id not in {b.id for b in assigned_branches}:
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail="You can only access your assigned branch"
                 )
 
-        # Parent - single branch role
         elif user_role == UserRole.PARENT:
             user_branch_id = user_context.get("user_branch_id")
             if not user_branch_id or UUID(user_branch_id) != target_branch_id:
@@ -154,8 +161,6 @@ class ValidationHelper:
         session: AsyncSession
     ) -> None:
         """Validate that a teacher can assign students to the given class."""
-        from app.services.class_assignment_service import ClassAssignmentService
-
         class_assignment_service = ClassAssignmentService(session)
         teacher_classes = await class_assignment_service.get_user_assigned_classes(teacher_id)
 
@@ -176,31 +181,34 @@ class ValidationHelper:
     async def get_user_filtered_branch_ids(
         current_user: Dict[str, Any],
         session: AsyncSession,
-        requested_branch_id: Optional[UUID] = None
+        requested_branch_id: Optional[UUID] = None,
+        user_context: Optional[Dict[str, Any]] = None
     ) -> Optional[List[UUID]]:
         """
         Get branch IDs that should be used for filtering based on user role.
         Returns None for unrestricted access, empty list for no access.
-        
+
         Args:
-            requested_branch_id: If provided, validate user can access this specific branch
+            requested_branch_id: If provided, validate user can access this specific branch.
+            user_context: Optional pre-loaded context from check_entity_permission_and_get_user_context.
+                          When provided for BRANCH_ADMIN, skips the DB lookup for assigned branches.
         """
         user_role = current_user.get("role")
         user_branch_id = current_user.get("branch_id")
-        
-        # Unrestricted access
+
         if user_role in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value]:
             return None
-        
-        # BRANCH_ADMIN - get assigned branches
-        elif user_role == UserRole.BRANCH_ADMIN.value:
-            branch_admin_context = await ValidationHelper.get_branch_admin_context(current_user, session)
-            if not branch_admin_context:
-                return []
-            
-            assigned_branch_ids = branch_admin_context["assigned_branch_ids"]
-            
-            # If specific branch requested, validate access
+
+        if user_role == UserRole.BRANCH_ADMIN.value:
+            # Use pre-loaded branches from context when available
+            if user_context and "assigned_branch_ids" in user_context:
+                assigned_branch_ids = user_context["assigned_branch_ids"]
+            else:
+                branch_admin_ctx = await ValidationHelper.get_branch_admin_context(current_user, session)
+                if not branch_admin_ctx:
+                    return []
+                assigned_branch_ids = branch_admin_ctx["assigned_branch_ids"]
+
             if requested_branch_id:
                 if requested_branch_id not in assigned_branch_ids:
                     raise HTTPException(
@@ -208,23 +216,17 @@ class ValidationHelper:
                         detail="You can only access branches assigned to you by the Owner"
                     )
                 return [requested_branch_id]
-            
             return assigned_branch_ids
-        
-        # Single branch roles
-        elif user_role in [UserRole.TEACHER.value, UserRole.PARENT.value] and user_branch_id:
+
+        if user_role in [UserRole.TEACHER.value, UserRole.PARENT.value] and user_branch_id:
             branch_id = UUID(user_branch_id)
-            
-            # If specific branch requested, validate it matches user's branch
             if requested_branch_id and requested_branch_id != branch_id:
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail="You can only access your assigned branch"
                 )
-            
             return [branch_id]
-        
-        # No access
+
         return []
     
     @staticmethod
@@ -483,11 +485,14 @@ class ValidationHelper:
 
         # Branch Admin: use assigned branches context
         if role == UserRole.BRANCH_ADMIN.value:
-            branch_admin_ctx = await ValidationHelper.get_branch_admin_context(current_user, session)
-            if not branch_admin_ctx:
-                # No assignments
-                return None
-            admin_school_id = branch_admin_ctx.get("school_id")
+            # Use pre-loaded school_id from context when available
+            if user_context and user_context.get("user_school_id"):
+                admin_school_id = UUID(user_context["user_school_id"])
+            else:
+                branch_admin_ctx = await ValidationHelper.get_branch_admin_context(current_user, session)
+                if not branch_admin_ctx:
+                    return None
+                admin_school_id = branch_admin_ctx.get("school_id")
             if requested_school_id and requested_school_id != admin_school_id:
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
@@ -553,17 +558,24 @@ class ValidationHelper:
 
 def create_consolidated_validator(entity_type: EntityType, action: Action):
     """
-    Factory to create validators that combine permission checking with context extraction.
-    Eliminates the pattern of separate permission check + context extraction.
+    Factory that returns a FastAPI-injectable dependency function.
+    The returned function embeds Depends() on its parameters so it can be used
+    directly in endpoint signatures without intermediate wrapper functions:
+
+        user_context: Dict = Depends(create_consolidated_validator(EntityType.USER, Action.READ))
     """
+    from fastapi import Depends as _Depends
+    from app.core.database import get_session as _get_session
+    from app.core.dependencies import get_current_user as _get_current_user
+
     async def validator(
-        current_user: Dict[str, Any],
-        session: AsyncSession
+        current_user: Dict[str, Any] = _Depends(_get_current_user),
+        session: AsyncSession = _Depends(_get_session)
     ) -> Dict[str, Any]:
         return await ValidationHelper.check_entity_permission_and_get_user_context(
             current_user, session, entity_type, action
         )
-    
+
     return validator
 
   

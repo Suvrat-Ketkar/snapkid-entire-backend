@@ -1,6 +1,7 @@
 """Media API endpoints."""
 
 import math
+from datetime import datetime, timedelta
 from typing import Dict, Any, List, Optional
 from uuid import UUID
 
@@ -22,11 +23,13 @@ from app.services.student_service import StudentService
 from app.schemas.media import (
     MediaFolderCreate, MediaFolderUpdate, MediaFolderResponse, MediaFolderListResponse,
     MediaFolderListParams, MediaResponse, MediaListResponse, MediaListParams,
-    MediaUploadResponse, MediaDownloadResponse, MediaCreate, MediaUpdate
+    MediaUploadResponse, MediaDownloadResponse, MediaCreate, MediaUpdate,
+    BulkMediaRequest, BulkActionResponse, RetryPendingResponse, CleanupExpiredResponse,
 )
 from app.models.media import MediaType, MediaStatus
 from app.models.user import UserRole
-from app.services.ai_service import AIService, run_media_processing_background
+from app.services.ai_service import run_media_processing_background
+from app.jobs.media_jobs import cleanup_expired_media, retry_stuck_pending_media
 from app.services.telegram_service import notify_parents_for_media
 from fastapi import BackgroundTasks
 
@@ -41,49 +44,105 @@ async def enrich_media_with_presigned_urls(
     media_list: list,
     session: AsyncSession
 ) -> List[dict]:
+    """Add presigned URLs and ai_metadata to media items.
+
+    Issue 6 fix: uses media.branch_id directly — no folder join / cache needed.
     """
-    Add presigned URLs, branch_id, and ai_metadata to media items.
-    
-    This helper function enriches media responses with:
-    - presigned_url: Pre-signed S3 URL for direct image access
-    - branch_id: The branch ID from the media's folder
-    - ai_metadata: Full AI analysis metadata from the media record
-    """
-    folder_service = MediaFolderService(session)
     enriched = []
-    
-    # Cache folder -> branch_id mapping to avoid repeated queries
-    folder_branch_cache = {}
-    
     for media in media_list:
         media_dict = MediaResponse.from_orm(media).dict()
-        
-        # Get branch_id from folder (with caching)
-        if media.folder_id not in folder_branch_cache:
-            folder = await folder_service.get_folder_by_id(media.folder_id)
-            folder_branch_cache[media.folder_id] = folder.branch_id if folder else None
-        
-        branch_id = folder_branch_cache[media.folder_id]
+
+        branch_id = media.branch_id
         media_dict["branch_id"] = branch_id
-        
-        # Generate presigned URL for S3 access
+
         try:
             presigned_url = await storage.get_download_url(
                 media.filename,
                 f"branch_{branch_id}",
-                expires_in_seconds=3600  # 1 hour
+                expires_in_seconds=3600,
             )
             media_dict["presigned_url"] = presigned_url
         except Exception as e:
             logger.warning(f"Failed to generate presigned URL for media {media.id}: {e}")
             media_dict["presigned_url"] = None
-        
-        # Include ai_metadata from the media record
+
         media_dict["ai_metadata"] = media.ai_metadata
-        
         enriched.append(media_dict)
-    
+
     return enriched
+
+
+async def _assert_media_access(
+    media_id: UUID,
+    current_user: Dict[str, Any],
+    session: AsyncSession,
+) -> Any:
+    """Fetch media and assert the caller has read access.
+
+    Issue 7 & 8 fix: single fetch shared by get_media, download, and update.
+    """
+    media_service = MediaService(session)
+    media = await media_service.get_media_by_id(media_id)
+    if not media:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Media not found")
+
+    user_role = current_user.get("role")
+    user_branch_id = current_user.get("branch_id")
+
+    if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]:
+        if user_branch_id != str(media.branch_id):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied to this media")
+
+        if user_role == UserRole.PARENT.value and media.student_id:
+            from app.services.student_service import StudentService as _SS
+            student = await _SS(session).get_student_by_id(media.student_id)
+            if not student or student.parent_phone != current_user.get("phone"):
+                raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied to this media")
+
+    return media
+
+
+async def _resolve_upload_folder(
+    folder_id: Optional[UUID],
+    current_user: Dict[str, Any],
+    session: AsyncSession,
+) -> Any:
+    """Resolve upload target folder; auto-creates default for teachers.
+
+    Issue 9 fix: extracted from upload_media to keep handler focused.
+    """
+    folder_service = MediaFolderService(session)
+    if not folder_id:
+        user_role = current_user.get("role")
+        if user_role == UserRole.TEACHER.value:
+            from app.services.branch_assignment_service import BranchAssignmentService
+            teacher_branches = await BranchAssignmentService(session).get_user_assigned_branches(
+                UUID(current_user["sub"])
+            )
+            if not teacher_branches:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Teacher not assigned to any branch",
+                )
+            branch_id = teacher_branches[0].id
+        elif user_role in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="folder_id required for admin/owner roles (or create a folder first)",
+            )
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Parents cannot upload media",
+            )
+        folder = await folder_service.get_or_create_default_folder(branch_id, UUID(current_user["sub"]))
+        logger.info(f"Auto-created/reused default folder {folder.id} for teacher {current_user['sub']}")
+        return folder
+
+    folder = await folder_service.get_folder_by_id(folder_id)
+    if not folder:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Media folder not found")
+    return folder
 
 
 # ==================== MEDIA FOLDER ENDPOINTS ====================
@@ -249,17 +308,12 @@ async def update_media_folder(
             detail="Media folder not found"
         )
     
-    # Check access permissions
-    user_role = current_user.get("role")
-    user_branch_id = current_user.get("branch_id")
-    
-    if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]:
-        if user_branch_id != str(folder.branch_id):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You can only update folders in your assigned branch"
-            )
-    
+    # Issue 5 fix: replace inline role/branch guard with ValidationHelper
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.MEDIA_FOLDER, Action.UPDATE
+    )
+    await ValidationHelper.validate_branch_access_for_role(user_context, folder.branch_id, session)
+
     updated_folder = await folder_service.update_folder(folder_id, folder_data)
     if not updated_folder:
         raise HTTPException(
@@ -296,17 +350,12 @@ async def delete_media_folder(
             detail="Media folder not found"
         )
     
-    # Check access permissions
-    user_role = current_user.get("role")
-    user_branch_id = current_user.get("branch_id")
-    
-    if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]:
-        if user_branch_id != str(folder.branch_id):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You can only delete folders in your assigned branch"
-            )
-    
+    # Issue 5 fix: replace inline role/branch guard with ValidationHelper
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.MEDIA_FOLDER, Action.DELETE
+    )
+    await ValidationHelper.validate_branch_access_for_role(user_context, folder.branch_id, session)
+
     deleted = await folder_service.delete_folder(folder_id)
     if not deleted:
         raise HTTPException(
@@ -342,67 +391,18 @@ async def upload_media(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="No files provided"
         )
-    
-    folder_service = MediaFolderService(session)
+
     media_service = MediaService(session)
     student_service = StudentService(session)
-    
-    # Auto-create default folder if folder_id not provided
-    if not folder_id:
-        user_role = current_user.get("role")
-        
-        if user_role == UserRole.TEACHER.value:
-            # Get teacher's assigned branch
-            from app.services.branch_assignment_service import BranchAssignmentService
-            branch_assignment_service = BranchAssignmentService(session)
-            teacher_branches = await branch_assignment_service.get_user_assigned_branches(
-                UUID(current_user["sub"])
-            )
-            
-            if not teacher_branches:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="Teacher not assigned to any branch"
-                )
-            
-            branch_id = teacher_branches[0].id
-        elif user_role in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]:
-            # For admins, branch_id could be derived from student or require explicit folder
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="folder_id required for admin/owner roles (or create a folder first)"
-            )
-        else:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Parents cannot upload media"
-            )
-        
-        # Get or create default folder for this branch
-        default_folder = await folder_service.get_or_create_default_folder(
-            branch_id, UUID(current_user["sub"])
-        )
-        folder_id = default_folder.id
-        logger.info(f"Auto-created/reused default folder {folder_id} for teacher {current_user['sub']}")
-    
-    # Verify folder exists and user has access
-    folder = await folder_service.get_folder_by_id(folder_id)
-    if not folder:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Media folder not found"
-        )
-    
-    # Check folder access permissions
-    user_role = current_user.get("role")
-    user_branch_id = current_user.get("branch_id")
-    
-    if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]:
-        if user_branch_id != str(folder.branch_id):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You can only upload to folders in your assigned branch"
-            )
+
+    # Issue 9 fix: folder resolution extracted to helper
+    folder = await _resolve_upload_folder(folder_id, current_user, session)
+
+    # Issue 5 fix: replace inline branch guard with ValidationHelper
+    user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+        current_user, session, EntityType.MEDIA_FOLDER, Action.CREATE
+    )
+    await ValidationHelper.validate_branch_access_for_role(user_context, folder.branch_id, session)
     
     # Verify student exists if provided
     if student_id:
@@ -451,7 +451,8 @@ async def upload_media(
                 media_type=MediaType(media_type),
                 file_size=file_size,
                 mime_type=mime_type,
-                folder_id=folder_id,
+                folder_id=folder.id,
+                branch_id=folder.branch_id,
                 student_id=student_id,
                 uploaded_by=UUID(current_user["sub"])
             )
@@ -480,7 +481,6 @@ async def upload_media(
                 uploaded_media.append(media)
                 # Trigger AI processing in background
                 if background_tasks:
-                   from app.services.ai_service import run_media_processing_background
                    background_tasks.add_task(run_media_processing_background, media.id)
             else:
                 # DB creation failed - cleanup S3 file
@@ -601,7 +601,7 @@ async def get_dashboard_gallery(
     branch_ids = await ValidationHelper.get_user_filtered_branch_ids(current_user, session)
 
     from sqlalchemy import select
-    from app.models.media import Media, MediaFolder
+    from app.models.media import Media
 
     approved_statuses = [
         MediaStatus.AI_APPROVED,
@@ -609,18 +609,17 @@ async def get_dashboard_gallery(
         MediaStatus.PUBLISHED_TO_PARENTS,
     ]
 
+    # Issue 6: filter on Media.branch_id directly (no folder join needed)
     query = (
         select(Media)
-        .join(MediaFolder, Media.folder_id == MediaFolder.id)
         .where(Media.status.in_(approved_statuses))
         .where(Media.media_type == MediaType.PHOTO)
         .order_by(Media.created_at.desc())
         .limit(5)
     )
 
-    # branch_ids == None means "all branches" (e.g. global admin with no filter)
     if branch_ids is not None:
-        query = query.where(MediaFolder.branch_id.in_(branch_ids))
+        query = query.where(Media.branch_id.in_(branch_ids))
 
     result = await session.execute(query)
     media_list = list(result.scalars().all())
@@ -642,43 +641,7 @@ async def get_media(
     
     **Permissions:** Users can access media they have permission to view.
     """
-    media_service = MediaService(session)
-    
-    media = await media_service.get_media_by_id(media_id)
-    if not media:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Media not found"
-        )
-    
-    # Check access permissions
-    user_role = current_user.get("role")
-    user_branch_id = current_user.get("branch_id")
-    
-    # Get folder to check branch
-    folder_service = MediaFolderService(session)
-    folder = await folder_service.get_folder_by_id(media.folder_id)
-    
-    if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]:
-        if user_branch_id != str(folder.branch_id):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Access denied to this media"
-            )
-        
-        # For parents, check if media belongs to their child
-        if user_role == UserRole.PARENT.value:
-            parent_phone = current_user.get("phone")
-            if media.student_id:
-                from app.services.student_service import StudentService
-                student_service = StudentService(session)
-                student = await student_service.get_student_by_id(media.student_id)
-                if not student or student.parent_phone != parent_phone:
-                    raise HTTPException(
-                        status_code=status.HTTP_403_FORBIDDEN,
-                        detail="Access denied to this media"
-                    )
-    
+    media = await _assert_media_access(media_id, current_user, session)
     return MediaResponse.from_orm(media)
 
 
@@ -693,21 +656,13 @@ async def get_media_download_url(
     
     **Permissions:** Users can download media they have permission to view.
     """
-    # First verify access using the get_media endpoint logic
-    media_response = await get_media(media_id, current_user, session)
-    
-    # Get the actual media object
-    media_service = MediaService(session)
-    media = await media_service.get_media_by_id(media_id)
-    
-    # Generate download URL
-    folder_service = MediaFolderService(session)
-    folder = await folder_service.get_folder_by_id(media.folder_id)
-    
+    # Issue 7 fix: single fetch via _assert_media_access eliminates double-fetch
+    media = await _assert_media_access(media_id, current_user, session)
+
     download_url = await storage.get_download_url(
-        media.filename, 
-        f"branch_{folder.branch_id}",
-        expires_in_seconds=3600  # 1 hour
+        media.filename,
+        f"branch_{media.branch_id}",
+        expires_in_seconds=3600,
     )
     
     return MediaDownloadResponse(
@@ -730,18 +685,10 @@ async def update_media(
     **Permissions:** Teachers and above can update media in their accessible folders.
     """
     media_service = MediaService(session)
-    
-    # Verify media exists and get current media
-    media = await media_service.get_media_by_id(media_id)
-    if not media:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Media not found"
-        )
-    
-    # Check access permissions (reuse get_media logic)
-    await get_media(media_id, current_user, session)
-    
+
+    # Issue 8 fix: single fetch via _assert_media_access eliminates double-fetch
+    media = await _assert_media_access(media_id, current_user, session)
+
     # Validate new folder_id if provided
     if media_data.folder_id:
         folder_service = MediaFolderService(session)
@@ -752,16 +699,11 @@ async def update_media(
                 detail="New folder not found"
             )
         
-        # Check access to new folder
-        user_role = current_user.get("role")
-        user_branch_id = current_user.get("branch_id")
-        
-        if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]:
-            if user_branch_id != str(new_folder.branch_id):
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail="You can only move media to folders in your assigned branch"
-                )
+        # Issue 5 fix: replace inline role/branch guard with ValidationHelper
+        user_context = await ValidationHelper.check_entity_permission_and_get_user_context(
+            current_user, session, EntityType.MEDIA_FOLDER, Action.UPDATE
+        )
+        await ValidationHelper.validate_branch_access_for_role(user_context, new_folder.branch_id, session)
     
     # Validate new student_id if provided
     if media_data.student_id:
@@ -808,17 +750,14 @@ async def delete_media(
             detail="Media not found"
         )
     
-    # Delete from storage
+    # Delete from storage (Issue 6: use media.branch_id directly)
     try:
-        folder_service = MediaFolderService(session)
-        folder = await folder_service.get_folder_by_id(deleted_media.folder_id)
         await storage.delete_file(
-            deleted_media.filename, 
-            f"branch_{folder.branch_id}"
+            deleted_media.filename,
+            f"branch_{deleted_media.branch_id}"
         )
     except Exception as e:
-        # Log error but don't fail the request since DB record is already deleted
-        print(f"Warning: Failed to delete file from storage: {e}")
+        logger.warning(f"Failed to delete file from storage: {e}")
     
     return {"message": "Media deleted successfully"}
 
@@ -861,11 +800,11 @@ async def get_my_children_media(
     # Get media for all children (only PUBLISHED_TO_PARENTS photos)
     student_ids = [child.id for child in children]
     
-    # Enforce status filter for parents - only see published media
-    params.status = MediaStatus.PUBLISHED_TO_PARENTS
-    
+    # Issue 13 fix: pass status explicitly rather than mutating shared params object
+    review_params = params.copy(update={"status": MediaStatus.PUBLISHED_TO_PARENTS})
+
     media_service = MediaService(session)
-    media_list, total = await media_service.get_all_media(params, student_ids=student_ids)
+    media_list, total = await media_service.get_all_media(review_params, student_ids=student_ids)
     
     total_pages = math.ceil(total / params.page_size) if total > 0 else 0
     
@@ -916,53 +855,24 @@ async def get_media_for_review(
     if branch_ids is not None and len(branch_ids) == 0:
         return MediaListResponse(media=[], total=0, page=page, page_size=page_size, total_pages=0)
     
-    # Define reviewable statuses
-    reviewable_statuses = [
-        MediaStatus.AI_APPROVED,
-        MediaStatus.AI_REJECTED,
-        MediaStatus.REVIEW_REQUIRED
-    ]
-    
-    # Build query
-    from sqlalchemy import select
-    from app.models.media import Media, MediaFolder
-    
-    query = select(Media).join(MediaFolder)
-    
-    # Filter by reviewable statuses (or specific status if provided)
-    if status and status in reviewable_statuses:
-        query = query.where(Media.status == status)
-    else:
-        query = query.where(Media.status.in_(reviewable_statuses))
-    
-    # Filter by branch
-    if branch_ids:
-        query = query.where(MediaFolder.branch_id.in_(branch_ids))
-    elif branch_id:
-        query = query.where(MediaFolder.branch_id == branch_id)
-    
-    # Filter by folder
-    if folder_id:
-        query = query.where(Media.folder_id == folder_id)
-    
-    # Count total
-    from sqlalchemy import func
-    count_query = select(func.count()).select_from(query.subquery())
-    total_result = await session.execute(count_query)
-    total = total_result.scalar()
-    
-    # Pagination
-    offset = (page - 1) * page_size
-    query = query.offset(offset).limit(page_size).order_by(Media.created_at.desc())
-    
-    result = await session.execute(query)
-    media_list = result.scalars().all()
-    
+    media_service = MediaService(session)
+
+    # Issue 10 fix: delegate query to service layer instead of building inline
+    review_params = MediaListParams(page=page, page_size=page_size)
+    media_list, total = await media_service.get_media_for_review(
+        status=status if status in [
+            MediaStatus.AI_APPROVED, MediaStatus.AI_REJECTED, MediaStatus.REVIEW_REQUIRED
+        ] else None,
+        folder_id=folder_id,
+        branch_ids=branch_ids,
+        params=review_params,
+    )
+
     total_pages = math.ceil(total / page_size) if total > 0 else 0
-    
+
     # Enrich media with presigned URLs, branch_id, and ai_metadata
     enriched_media = await enrich_media_with_presigned_urls(media_list, session)
-    
+
     return MediaListResponse(
         media=enriched_media,
         total=total,
@@ -989,34 +899,19 @@ async def approve_media(
     )
         
     media_service = MediaService(session)
-    folder_service = MediaFolderService(session)
-    
+
     media = await media_service.get_media_by_id(media_id)
     if not media:
         raise HTTPException(status_code=404, detail="Media not found")
-    
-    # P1 FIX: Validate user has access to this media's branch
-    folder = await folder_service.get_folder_by_id(media.folder_id)    
-    # P0 FIX Issue 5.4: Proper branch access validation
-    # Check branch access with proper handling of empty branch lists
+
+    # Issue 6: use media.branch_id directly (no folder join)
     branch_ids = await ValidationHelper.get_user_filtered_branch_ids(current_user, session)
-    
-    # branch_ids can be:
-    # - None: unrestricted access (GLOBAL_ADMIN/OWNER)
-    # - []: no accessible branches (should deny)
-    # - [id1, id2, ...]: specific branches accessible
-    if branch_ids is not None:  # Branch-scoped user
-        if not branch_ids:  # No accessible branches
-            raise HTTPException(
-                status_code=403,
-                detail="You have no accessible branches"
-            )
-        if folder.branch_id not in branch_ids:
-            raise HTTPException(
-                status_code=403,
-                detail="You can only approve media in your accessible branches"
-            )
-    
+    if branch_ids is not None:
+        if not branch_ids:
+            raise HTTPException(status_code=403, detail="You have no accessible branches")
+        if media.branch_id not in branch_ids:
+            raise HTTPException(status_code=403, detail="You can only approve media in your accessible branches")
+
     # Validate current status
     valid_statuses = [MediaStatus.AI_APPROVED, MediaStatus.AI_REJECTED, MediaStatus.REVIEW_REQUIRED]
     if media.status not in valid_statuses:
@@ -1050,29 +945,19 @@ async def reject_media(
     )
         
     media_service = MediaService(session)
-    folder_service = MediaFolderService(session)
-    
+
     media = await media_service.get_media_by_id(media_id)
     if not media:
         raise HTTPException(status_code=404, detail="Media not found")
-    
-    # P1 FIX: Validate user has access to this media's branch
-    folder = await folder_service.get_folder_by_id(media.folder_id)
-    
-    # P0 FIX Issue 5.4: Proper branch access validation (same logic as approve_media)
+
+    # Issue 6: use media.branch_id directly (no folder join)
     branch_ids = await ValidationHelper.get_user_filtered_branch_ids(current_user, session)
-    if branch_ids is not None:  # Branch-scoped user
-        if not branch_ids:  # No accessible branches
-            raise HTTPException(
-                status_code=403,
-                detail="You have no accessible branches"
-            )
-        if folder.branch_id not in branch_ids:
-            raise HTTPException(
-                status_code=403,
-                detail="You can only reject media in your accessible branches"
-            )
-    
+    if branch_ids is not None:
+        if not branch_ids:
+            raise HTTPException(status_code=403, detail="You have no accessible branches")
+        if media.branch_id not in branch_ids:
+            raise HTTPException(status_code=403, detail="You can only reject media in your accessible branches")
+
     # Validate current status
     valid_statuses = [MediaStatus.AI_APPROVED, MediaStatus.AI_REJECTED, MediaStatus.REVIEW_REQUIRED, MediaStatus.ADMIN_APPROVED]
     if media.status not in valid_statuses:
@@ -1119,8 +1004,7 @@ async def publish_media(
             detail=f"Only ADMIN_APPROVED media can be published. Current status: '{media.status.value}'"
         )
     
-    # P0 FIX Issue 6.2: Reset expiry to +30 days from publish date
-    from datetime import datetime, timedelta
+    # Issue 14 fix: datetime already imported at module level
     media.status = MediaStatus.PUBLISHED_TO_PARENTS
     media.expires_at = datetime.utcnow() + timedelta(days=30)
     
@@ -1144,15 +1028,6 @@ async def publish_media(
 
 
 # ==================== BULK ACTION ENDPOINTS ====================
-
-from pydantic import BaseModel
-
-class BulkMediaRequest(BaseModel):
-    media_ids: List[UUID]
-
-class BulkActionResponse(BaseModel):
-    success_count: int
-    failed_ids: List[UUID]
 
 
 @router.post("/bulk-approve", response_model=BulkActionResponse)
@@ -1230,8 +1105,7 @@ async def bulk_publish_media(
     failed_ids = []
     published_media = []
     
-    from datetime import datetime, timedelta
-    
+    # Issue 14 fix: datetime already imported at module level
     for media_id in request.media_ids:
         media = await media_service.get_media_by_id(media_id)
         if media and media.status == MediaStatus.ADMIN_APPROVED:
@@ -1264,11 +1138,6 @@ async def bulk_publish_media(
 
 # ==================== ADMIN MAINTENANCE ENDPOINTS ====================
 
-class RetryPendingResponse(BaseModel):
-    success_count: int
-    failed_count: int
-    processed_ids: List[str]
-    total_processed: int
 
 @router.post("/admin/retry-pending", response_model=RetryPendingResponse)
 async def retry_pending_ai_jobs(
@@ -1294,18 +1163,10 @@ async def retry_pending_ai_jobs(
     if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value, UserRole.BRANCH_ADMIN.value]:
         raise HTTPException(status_code=403, detail="Only admins can trigger retry jobs")
     
-    from app.services.ai_service import retry_stuck_pending_media
-    
+    # Issue 17 fix: use app.jobs.media_jobs (already imported at module level)
     result = await retry_stuck_pending_media(max_age_minutes=max_age_minutes, batch_size=batch_size)
     return RetryPendingResponse(**result)
 
-
-class CleanupExpiredResponse(BaseModel):
-    success_count: int
-    failed_count: int
-    deleted_ids: List[str]
-    errors: List[Dict[str, Any]]
-    total_processed: int
 
 @router.post("/admin/cleanup-expired", response_model=CleanupExpiredResponse)
 async def cleanup_expired_media_endpoint(
@@ -1331,8 +1192,7 @@ async def cleanup_expired_media_endpoint(
     if user_role not in [UserRole.GLOBAL_ADMIN.value, UserRole.OWNER.value]:
         raise HTTPException(status_code=403, detail="Only global admins and owners can run cleanup jobs")
     
-    from app.services.media_service import cleanup_expired_media
-    
+    # Issue 17 fix: use app.jobs.media_jobs (already imported at module level)
     result = await cleanup_expired_media(batch_size=batch_size)
     return CleanupExpiredResponse(**result)
 
