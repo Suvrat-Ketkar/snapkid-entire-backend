@@ -9,22 +9,41 @@ async def cleanup_test_data():
     """Delete all test data created by verification scripts."""
     
     async with AsyncSessionLocal() as session:
-        print("🧹 Cleaning up test data from verify scripts...")
+        print("[CLEANUP] Cleaning up test data from verify scripts...")
         
-        # 1. Delete media_student_link entries for test media
-        result = await session.execute(text("""
-            DELETE FROM media_student_link 
-            WHERE media_id IN (
-                SELECT id FROM media WHERE filename LIKE 'test_ai_%' OR filename LIKE 'test_multi_%'
-            )
+        # Fetch all media records before deletion to delete corresponding S3 objects
+        media_result = await session.execute(text("""
+            SELECT m.filename, f.branch_id::text
+            FROM media m
+            JOIN mediafolder f ON m.folder_id = f.id
         """))
-        print(f"✅ Deleted {result.rowcount} media_student_link entries")
+        media_items = media_result.fetchall()
         
-        # 2. Delete test media
+        if media_items:
+            from app.core.storage import storage
+            print(f"[CLEANUP] Deleting {len(media_items)} files from S3/local storage...")
+            for item in media_items:
+                filename = item[0]
+                branch_id = item[1]
+                try:
+                    await storage.delete_file(filename, f"branch_{branch_id}")
+                    print(f"[OK] Deleted file {filename} from storage")
+                except Exception as e:
+                    print(f"[WARN] Failed to delete file {filename} from storage: {e}")
+        else:
+            print("[INFO] No media files found in database to delete from storage")
+
+        # 1. Delete all media_student_link entries
         result = await session.execute(text("""
-            DELETE FROM media WHERE filename LIKE 'test_ai_%' OR filename LIKE 'test_multi_%'
+            DELETE FROM media_student_link
         """))
-        print(f"✅ Deleted {result.rowcount} test media records")
+        print(f"[OK] Deleted {result.rowcount} media_student_link entries")
+        
+        # 2. Delete all media records
+        result = await session.execute(text("""
+            DELETE FROM media
+        """))
+        print(f"[OK] Deleted {result.rowcount} media records")
         
         # 3. Delete ALL StudentFace records for test students first (FK constraint)
         result = await session.execute(text("""
@@ -34,23 +53,23 @@ async def cleanup_test_data():
                 WHERE name LIKE 'Test Student%' OR name LIKE 'Student 1 %' OR name LIKE 'Student 2 %'
             )
         """))
-        print(f"✅ Deleted {result.rowcount} test StudentFace records")
+        print(f"[OK] Deleted {result.rowcount} test StudentFace records")
         
         # 4. Delete test Students (with name patterns from verify scripts)
         result = await session.execute(text("""
             DELETE FROM student 
             WHERE name LIKE 'Test Student%' OR name LIKE 'Student 1 %' OR name LIKE 'Student 2 %'
         """))
-        print(f"✅ Deleted {result.rowcount} test Student records")
+        print(f"[OK] Deleted {result.rowcount} test Student records")
         
         # 5. Delete test MediaFolders created by verify_ai_logic
         result = await session.execute(text("""
             DELETE FROM mediafolder WHERE name = 'Test Folder Logic'
         """))
-        print(f"✅ Deleted {result.rowcount} test MediaFolder records")
+        print(f"[OK] Deleted {result.rowcount} test MediaFolder records")
         
         await session.commit()
-        print("\n🎉 Cleanup complete! You can now run fresh tests.")
+        print("\n[DONE] Cleanup complete! You can now run fresh tests.")
 
 
 if __name__ == "__main__":
